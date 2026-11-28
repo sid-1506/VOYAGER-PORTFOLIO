@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
-import { Cursor } from "@/components/motion/Cursor";
 import { IntroProvider } from "@/components/motion/Intro";
 import { Preloader } from "@/components/motion/Preloader";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -62,7 +61,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div id="main" tabIndex={-1} className="outline-none">
               {children}
             </div>
-            <Cursor />
           </IntroProvider>
         </SmoothScroll>
       </body>

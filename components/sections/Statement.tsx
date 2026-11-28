@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import { GridGuides } from "@/components/layout/GridGuides";
+import { Doodle } from "@/components/motion/Doodle";
+import { ButtonLink } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Label";
-import { PillLink } from "@/components/ui/PillButton";
 import { statement } from "@/content/site";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
-/** Centred statement; each word goes 15% → 100% opacity as it passes through the viewport. */
+/** Statement; each word goes 15% → 100% opacity as it passes through the viewport. */
 export function Statement() {
   const root = useRef<HTMLElement>(null);
   const text = useRef<HTMLSpanElement>(null);
@@ -39,21 +41,27 @@ export function Statement() {
   );
 
   return (
-    <section
-      ref={root}
-      aria-label={statement.label}
-      className="px-page flex flex-col items-center py-[clamp(7rem,16vw,13rem)] text-center"
-    >
-      <Label>{statement.label}</Label>
-      <p className="text-statement mt-8 max-w-[28ch]">
-        <span className="sr-only">{statement.text}</span>
-        <span ref={text} aria-hidden="true">
-          {statement.text}
-        </span>
-      </p>
-      <PillLink href={statement.cta.href} className="mt-10">
-        {statement.cta.label}
-      </PillLink>
+    <section ref={root} aria-label={statement.label} className="px-page py-section relative isolate">
+      <GridGuides />
+      <Doodle kind="orbit" />
+      <div className="grid-12 gap-y-8">
+        <div className="col-span-12 md:col-span-2">
+          <div data-doodle-orbit className="w-fit">
+            <Label>{statement.label}</Label>
+          </div>
+        </div>
+        <div className="col-span-12 md:col-span-7 md:col-start-3 lg:col-span-6">
+          <p className="text-statement">
+            <span className="sr-only">{statement.text}</span>
+            <span ref={text} aria-hidden="true">
+              {statement.text}
+            </span>
+          </p>
+          <ButtonLink href={statement.cta.href} className="mt-12">
+            {statement.cta.label}
+          </ButtonLink>
+        </div>
+      </div>
     </section>
   );
 }

@@ -44,7 +44,7 @@ export const site = {
 export const nav = [
   { label: "Work", href: "/#work" },
   { label: "Services", href: "/#services" },
-  { label: "About", href: "/#about" },
+  { label: "Crew", href: "/crew" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
@@ -199,8 +199,11 @@ export type TeamMember = {
 };
 
 export const team = {
-  label: "The crew",
-  heading: "People behind Voyager",
+  label: "Crew",
+  heading: "The crew",
+  /** Compact row on the home page that links to /crew. */
+  row: { link: "Meet the people behind Voyager", href: "/crew" },
+  seo: { title: "Crew", description: "Meet the people behind Voyager." },
   // Founder and Co-Founder first, then the rest of the crew.
   members: [
     {
@@ -268,7 +271,6 @@ export const ui = {
   menuClose: "Close",
   menuLabel: "Site menu",
   homeLabel: "Voyager — home",
-  cursorView: "View",
   visitSite: "Visit site",
   backToTop: "Back to top",
 } as const;

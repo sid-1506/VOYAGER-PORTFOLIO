@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { Clock } from "@/components/layout/Clock";
+import { GridGuides } from "@/components/layout/GridGuides";
 import { Label } from "@/components/ui/Label";
 import { footer, isTodo, nav, site } from "@/content/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
@@ -31,7 +32,7 @@ export function Footer({ wordmark = true }: { wordmark?: boolean }) {
       }
       gsap.fromTo(
         letters,
-        { yPercent: 100 },
+        { yPercent: 130 },
         {
           yPercent: 0,
           ease: "none",
@@ -49,29 +50,30 @@ export function Footer({ wordmark = true }: { wordmark?: boolean }) {
   );
 
   return (
-    <footer ref={root} className="invert-section px-page overflow-hidden pt-16 md:pt-24">
+    <footer ref={root} className="invert-section px-page relative isolate overflow-hidden pt-16 md:pt-24">
+      <GridGuides />
       <div className="grid-12 text-nav gap-y-10 border-t border-hairline pt-10">
-        <div className="col-span-12 flex flex-col gap-3 sm:col-span-6 md:col-span-3">
+        <div className="col-span-12 flex flex-col gap-2 sm:col-span-6 md:col-span-3">
           <Label className="text-muted">{footer.columns.contact}</Label>
           {email ? (
-            <a href={`mailto:${email}`} className="inline-block w-fit py-1.5 hover:opacity-70">
+            <a href={`mailto:${email}`} className="flex min-h-12 min-w-12 w-fit items-center hover:opacity-70 md:min-h-8 md:min-w-0">
               {email}
             </a>
           ) : null}
         </div>
 
-        <div className="col-span-12 flex flex-col gap-3 sm:col-span-6 md:col-span-3">
+        <div className="col-span-12 flex flex-col gap-2 sm:col-span-6 md:col-span-3">
           <Label className="text-muted">{footer.columns.studio}</Label>
           <span>{site.location}</span>
           <Clock />
         </div>
 
-        <nav aria-label="Footer" className="col-span-6 flex flex-col gap-3 md:col-span-3">
+        <nav aria-label="Footer" className="col-span-6 flex flex-col gap-2 md:col-span-3">
           <Label className="text-muted">{footer.columns.navigate}</Label>
           <ul className="flex flex-col">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-block py-1.5 hover:opacity-70">
+                <Link href={item.href} className="flex min-h-12 min-w-12 w-fit items-center hover:opacity-70 md:min-h-8 md:min-w-0">
                   {item.label}
                 </Link>
               </li>
@@ -80,12 +82,12 @@ export function Footer({ wordmark = true }: { wordmark?: boolean }) {
         </nav>
 
         {socials.length > 0 ? (
-          <div className="col-span-6 flex flex-col gap-3 md:col-span-3">
+          <div className="col-span-6 flex flex-col gap-2 md:col-span-3">
             <Label className="text-muted">{footer.columns.social}</Label>
             <ul className="flex flex-col">
               {socials.map((s) => (
                 <li key={s.href}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:opacity-70">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="flex min-h-12 min-w-12 w-fit items-center hover:opacity-70 md:min-h-8 md:min-w-0">
                     {s.label}
                   </a>
                 </li>

@@ -9,14 +9,36 @@ import { useLenis } from "@/components/motion/SmoothScroll";
 import { nav, site, ui } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
+type Theme = "paper" | "ink";
+const NAV_PROBE_Y = 28; // vertical centre of the 56px bar
+
+/** Colour of whatever is under the nav: ink sections (.invert-section) or data-nav-theme. */
+function themeUnderNav(bar: HTMLElement): Theme {
+  const els = document.elementsFromPoint(window.innerWidth / 2, NAV_PROBE_Y);
+  for (const el of els) {
+    if (bar.contains(el)) continue;
+    let node: Element | null = el;
+    while (node && node !== document.body) {
+      const t = (node as HTMLElement).dataset?.navTheme;
+      if (t === "ink" || t === "paper") return t;
+      if (node.classList.contains("invert-section")) return "ink";
+      node = node.parentElement;
+    }
+    return "paper";
+  }
+  return "paper";
+}
+
 /**
- * Fixed minimal nav. Uses mix-blend-mode: difference so it reads on paper and ink.
- * Hides on scroll down, shows on scroll up. Mobile: full-screen ink menu.
+ * Fixed minimal nav, two colours only (no blend modes): ink text over paper,
+ * paper text over ink. Always visible during the hero; afterwards it hides on
+ * scroll down and shows on scroll up. Mobile: full-screen ink menu.
  */
 export function Nav() {
   const pathname = usePathname();
   const lenis = useLenis();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>("paper");
   const bar = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -34,22 +56,32 @@ export function Nav() {
     [pathname, lenis],
   );
 
-  // Hide on scroll down / show on scroll up.
+  // Hide/show + colour detection, both driven by scroll updates.
   useGSAP(
     () => {
       const el = bar.current!;
       const show = () => gsap.to(el, { yPercent: 0, duration: 0.6, ease: "power3.out", overwrite: true });
       const hide = () => gsap.to(el, { yPercent: -110, duration: 0.6, ease: "power3.out", overwrite: true });
-      ScrollTrigger.create({
+      const detect = () => setTheme(themeUnderNav(el));
+
+      const st = ScrollTrigger.create({
         start: 0,
         end: "max",
         onUpdate: (self) => {
-          if (self.scroll() < 80 || self.direction === -1) show();
+          detect();
+          const heroEnd = ScrollTrigger.getById("hero")?.end ?? 0;
+          if (self.scroll() < Math.max(80, heroEnd) || self.direction === -1) show();
           else hide();
         },
       });
+      ScrollTrigger.addEventListener("refresh", detect);
+      detect();
+      return () => {
+        st.kill();
+        ScrollTrigger.removeEventListener("refresh", detect);
+      };
     },
-    { scope: bar },
+    { scope: bar, dependencies: [pathname] },
   );
 
   // Mobile menu: lock scroll, trap focus, close on Escape, stagger links in.
@@ -64,7 +96,7 @@ export function Nav() {
     const reduced = prefersReducedMotion();
     const tween = gsap.fromTo(
       panel.querySelectorAll("[data-menu-item]"),
-      { yPercent: reduced ? 0 : 110, autoAlpha: reduced ? 0 : 1 },
+      { yPercent: reduced ? 0 : 150, autoAlpha: reduced ? 0 : 1 },
       { yPercent: 0, autoAlpha: 1, duration: reduced ? 0.4 : 1, stagger: 0.06, ease: "expo.out" },
     );
 
@@ -92,24 +124,26 @@ export function Nav() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setOpen(false), [pathname]);
 
+  const ink = open || theme === "ink";
+
   return (
     <header>
       <a
         href="#main"
-        className="text-nav fixed left-[var(--page-x)] top-3 z-[70] -translate-y-20 rounded-full bg-ink px-4 py-2 text-paper focus:translate-y-0"
+        className="text-nav fixed left-[var(--page-x)] top-2 z-[70] flex h-12 -translate-y-20 items-center bg-ink px-4 text-paper focus:translate-y-0"
       >
         {ui.skipLink}
       </a>
 
       <div
         ref={bar}
-        className="text-nav fixed inset-x-0 top-0 z-50 text-paper mix-blend-difference"
+        className={`text-nav fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${ink ? "text-paper" : "text-ink"}`}
       >
         <nav aria-label="Primary" className="px-page flex h-14 items-center justify-between">
           <Link
             href="/"
             aria-label={ui.homeLabel}
-            className="flex items-center gap-2"
+            className="flex h-12 items-center gap-2"
             onClick={(e) => {
               setOpen(false);
               if (pathname === "/" && lenis) {
@@ -119,7 +153,7 @@ export function Nav() {
             }}
           >
             <LogoMark className="size-[18px]" />
-            <span className="font-medium tracking-[-0.01em]">{site.name}</span>
+            <span className="font-medium">{site.name}</span>
           </Link>
 
           <Clock prefix={site.city} className="absolute left-1/2 hidden -translate-x-1/2 md:inline" />
@@ -130,7 +164,7 @@ export function Nav() {
                 <Link
                   href={item.href}
                   onClick={(e) => onNavClick(e, item.href)}
-                  className="relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-out-power3 hover:after:origin-left hover:after:scale-x-100"
+                  className="relative flex h-12 items-center after:absolute after:inset-x-0 after:bottom-3 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-out-power3 hover:after:origin-left hover:after:scale-x-100"
                   aria-current={item.href === pathname ? "page" : undefined}
                 >
                   {item.label}
@@ -142,7 +176,7 @@ export function Nav() {
           <button
             ref={toggle}
             type="button"
-            className="md:hidden"
+            className="-mr-2 flex h-12 items-center px-2 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
@@ -161,14 +195,14 @@ export function Nav() {
           aria-label={ui.menuLabel}
           className="invert-section px-page fixed inset-0 z-40 flex flex-col justify-between pb-[var(--page-x)] pt-24 md:hidden"
         >
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col">
             {nav.map((item) => (
               <li key={item.href} className="mask-line">
                 <Link
                   data-menu-item
                   href={item.href}
                   onClick={(e) => onNavClick(e, item.href)}
-                  className="block text-[clamp(3rem,15vw,5.5rem)] font-medium leading-[1] tracking-[-0.05em]"
+                  className="block py-2 text-[clamp(3rem,15vw,5.5rem)] font-medium uppercase leading-[0.9] tracking-[-0.03em]"
                 >
                   {item.label}
                 </Link>

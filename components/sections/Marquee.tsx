@@ -72,9 +72,9 @@ export function Marquee() {
     <section
       ref={root}
       aria-label="What we do"
-      className="overflow-hidden border-y border-hairline py-6 md:py-10"
+      className="overflow-hidden border-y border-hairline py-8 md:py-10"
     >
-      <div ref={track} className="text-heading flex w-max will-change-transform">
+      <div ref={track} className="text-heading flex w-max uppercase will-change-transform">
         {row(false)}
         {row(true)}
         {row(true)}

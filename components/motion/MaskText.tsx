@@ -47,11 +47,12 @@ export function MaskText({
         type: "words,chars", // words keep multi-line headings from breaking mid-word
         mask: "chars",
         charsClass: "mt-char", // masks become .mt-char-mask (see globals.css)
+        wordsClass: "mt-word", // never breaks inside a word (see globals.css)
         aria: "none", // the visual copy is aria-hidden; a screen-reader copy holds the text
         autoSplit: true,
         onSplit: (self) =>
           gsap.from(self.chars, {
-            yPercent: 110,
+            yPercent: 150, // fully below the (padded) mask at the start
             duration,
             delay,
             stagger,

@@ -1,0 +1,13 @@
+# Not needed to build or run the site on Vercel
+node_modules
+.next
+.env*
+!.env.example
+.DS_Store
+
+# Original source assets. The site uses the optimised copies in /public.
+Members
+PROJECT IMAGES
+Logo.svg
+LogoSpin.svg
+LogoWithName.svg

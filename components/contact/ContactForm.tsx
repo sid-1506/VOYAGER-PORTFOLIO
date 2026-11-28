@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { LogoMark, LogoSpin } from "@/components/brand/Mark";
 import { Calendar } from "@/components/contact/Calendar";
-import { PillButton } from "@/components/ui/PillButton";
+import { Button } from "@/components/ui/Button";
 import { contact, site } from "@/content/site";
 import {
   HONEYPOT,
@@ -22,7 +22,7 @@ const EMPTY: Required<ContactInput> = { name: "", company: "", email: "", date: 
 const ORDER: (keyof ContactInput)[] = ["name", "company", "email", "date", "time", "message"];
 
 const inputClass =
-  "mt-2 w-full rounded-none border-0 border-b border-hairline bg-transparent pb-3 text-[clamp(1.5rem,2.1vw,1.75rem)] leading-tight tracking-[-0.02em] outline-none transition-colors duration-300 placeholder:text-ink/30 focus:border-ink focus-visible:outline-none aria-[invalid=true]:border-ink";
+  "mt-2 w-full rounded-none border-0 border-b border-hairline bg-transparent pb-4 text-[clamp(1.5rem,2.1vw,1.75rem)] leading-tight tracking-[-0.02em] outline-none transition-colors duration-300 placeholder:text-ink/30 focus:border-ink focus-visible:outline-none aria-[invalid=true]:border-ink";
 
 export function ContactForm() {
   const [values, setValues] = useState(EMPTY);
@@ -216,10 +216,10 @@ export function ContactForm() {
             invalid={!!errors.date}
           />
         ) : (
-          <div className="aspect-[7/6] w-full max-w-[420px]" />
+          <div className="aspect-[7/6] w-full max-w-[448px]" />
         )}
         {values.date ? (
-          <p className="text-nav text-muted mt-3" aria-live="polite">
+          <p className="text-nav text-muted mt-4" aria-live="polite">
             {formatFullDate(values.date)}
           </p>
         ) : null}
@@ -231,7 +231,7 @@ export function ContactForm() {
           aria-labelledby="label-time"
           aria-describedby={errors.time ? "error-time" : undefined}
           aria-required="true"
-          className="mt-1 flex flex-wrap gap-2"
+          className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6"
         >
           {SLOTS.map((slot) => {
             const past = mounted && !!values.date && isSlotPast(values.date, slot);
@@ -239,7 +239,7 @@ export function ContactForm() {
             return (
               <label
                 key={slot}
-                className={`text-nav relative cursor-pointer rounded-full border px-3.5 py-2 tabular-nums transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 ${
+                className={`text-nav relative flex h-12 cursor-pointer items-center justify-center border tabular-nums transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 ${
                   checked ? "border-ink bg-ink text-paper" : "border-hairline hover:border-ink"
                 } ${past ? "pointer-events-none opacity-25" : ""}`}
               >
@@ -288,10 +288,10 @@ export function ContactForm() {
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center gap-5">
-        <PillButton type="submit" disabled={busy} className="px-5 py-3">
+      <div className="flex flex-wrap items-center gap-6">
+        <Button type="submit" disabled={busy}>
           {contact.submit}
-        </PillButton>
+        </Button>
         {busy ? <LogoSpin className="size-7" title="Sending" /> : null}
         <p role="alert" className="text-nav min-h-[1.2em]">
           {formError}
@@ -329,7 +329,7 @@ function Field({
   return (
     <div className="relative">
       {asGroup ? (
-        <p id={`label-${id}`} className="text-label text-muted mb-3">
+        <p id={`label-${id}`} className="text-label text-muted mb-4">
           {text}
         </p>
       ) : (

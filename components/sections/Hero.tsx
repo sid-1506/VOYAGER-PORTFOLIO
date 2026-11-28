@@ -9,19 +9,23 @@ import { gsap, useGSAP } from "@/lib/gsap";
 const INK = "#0b0b0b";
 const PAPER = "#eaeae7";
 
+/** Frame inset at rest: below the 56px nav, 8px from the other edges. */
+const INSET = { top: 56, side: 8 };
+const CLIP_START = `inset(${INSET.top}px ${INSET.side}px ${INSET.side}px ${INSET.side}px)`;
+const CLIP_END = "inset(0px 0px 0px 0px)";
+
 /**
- * Hero: a full-width rounded frame holding the particle scene, with
- * "Voyager ——— Mumbai" across the bottom.
- *
- * Scroll (pinned, scrubbed) = the journey:
- *   - particles release from the logo into a starfield (journey.progress)
- *   - the frame cross-fades paper → ink while points go ink → paper (journey.ink)
- *   - the hairline between the words grows
- * Reduced motion: no pin, no scrub; everything stays in its first state.
+ * Hero. The frame is a full-bleed layer clipped to an inset rectangle. Pinned scroll:
+ *   0.00–0.20  the clip expands to full-bleed (frame still paper: no paper band can show)
+ *   0.20–0.35  the frame cross-fades paper → ink, points ink → paper
+ *   0.00–1.00  particles release into the starfield; the hairline grows from 10vw
+ * The hero publishes its colour on data-nav-theme so the nav can switch to paper text.
+ * Reduced motion: no pin, no scrub; the inset frame stays as is.
  */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const edge = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const journey = useRef<Journey>({ progress: 0, ink: 0 });
 
@@ -29,20 +33,28 @@ export function Hero() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const el = section.current!;
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: section.current,
+            id: "hero",
+            trigger: el,
             start: "top top",
             end: "+=150%",
             pin: true,
             scrub: 0.8,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              el.dataset.navTheme = self.progress > 0.28 ? "ink" : "paper";
+            },
           },
         });
         tl.to(journey.current, { progress: 1, duration: 1 }, 0)
-          .fromTo(line.current, { scaleX: 0.12 }, { scaleX: 1, duration: 1 }, 0)
-          .to(frame.current, { backgroundColor: INK, color: PAPER, borderColor: INK, duration: 0.16 }, 0.24)
-          .to(journey.current, { ink: 1, duration: 0.16 }, 0.24);
+          .fromTo(frame.current, { clipPath: CLIP_START }, { clipPath: CLIP_END, duration: 0.2 }, 0)
+          .to(edge.current, { top: 0, left: 0, right: 0, bottom: 0, opacity: 0, duration: 0.2 }, 0)
+          .fromTo(line.current, { width: "10vw" }, { width: "100%", duration: 1 }, 0)
+          .to(frame.current, { backgroundColor: INK, color: PAPER, duration: 0.15 }, 0.2)
+          .to(journey.current, { ink: 1, duration: 0.15 }, 0.2);
       });
       return () => mm.revert();
     },
@@ -50,21 +62,38 @@ export function Hero() {
   );
 
   return (
-    <section ref={section} aria-label="Introduction" className="px-page h-svh pb-[var(--page-x)] pt-14">
+    <section ref={section} data-nav-theme="paper" aria-label="Introduction" className="relative h-svh">
       <div
         ref={frame}
-        className="@container relative isolate h-full overflow-hidden rounded-card border border-hairline bg-paper text-ink"
+        className="absolute inset-0 overflow-hidden bg-paper text-ink"
+        style={{ clipPath: CLIP_START }}
       >
         <HeroVisual journey={journey} />
 
-        <h1 className="absolute inset-x-0 bottom-0 flex items-baseline justify-between px-[1.6cqw] pb-[1.4cqw] text-[min(var(--text-display),12.4cqw)] font-medium leading-[0.88] tracking-[-0.05em]">
-          <MaskText text={hero.left} className="shrink-0" />
-          <span aria-hidden="true" className="mx-[0.25em] flex min-w-0 flex-1 translate-y-[-0.32em] justify-center">
-            <span ref={line} className="block h-px w-full origin-center scale-x-[0.12] bg-current motion-reduce:scale-x-100" />
+        {/* Fits the width at every breakpoint: one line from 768px, stacked below.
+            Sizes allow for the kerning lost when the words are split into characters. */}
+        <h1
+          aria-label={`${hero.left} — ${hero.right}`}
+          className="absolute inset-x-[var(--page-x)] bottom-[var(--page-x)] flex flex-col font-medium uppercase leading-[0.9] tracking-[-0.03em] text-[calc((100vw-2*var(--page-x))/5)] md:flex-row md:items-baseline md:justify-between md:text-[min(14rem,calc((78vw-2*var(--page-x))/8.6))]"
+        >
+          <MaskText text={hero.left} className="shrink-0 self-start" />
+          <span
+            aria-hidden="true"
+            className="my-[0.16em] flex min-w-0 flex-1 justify-center md:mx-[0.25em] md:my-0 md:self-center md:pb-[0.08em]"
+          >
+            <span ref={line} className="block h-px w-[10vw] bg-current motion-reduce:w-full" />
           </span>
-          <MaskText text={hero.right} delay={0.1} className="shrink-0" />
+          <MaskText text={hero.right} delay={0.1} className="shrink-0 self-end" />
         </h1>
       </div>
+
+      {/* 1px frame edge while the frame is inset (clip-path would hide a border). */}
+      <div
+        ref={edge}
+        aria-hidden="true"
+        className="pointer-events-none absolute border border-hairline"
+        style={{ top: INSET.top, left: INSET.side, right: INSET.side, bottom: INSET.side }}
+      />
     </section>
   );
 }

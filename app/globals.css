@@ -14,15 +14,16 @@
   --font-*: initial;
   --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 
-  /* Type scale */
+  /* Type scale. Display + heading are set in UPPERCASE (add `uppercase`):
+     looser tracking than lowercase so capitals never touch. */
   --text-display: clamp(4rem, 13vw, 14rem);
-  --text-display--line-height: 0.88;
-  --text-display--letter-spacing: -0.05em;
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.03em;
   --text-display--font-weight: 500;
 
   --text-heading: clamp(2.5rem, 6vw, 6rem);
-  --text-heading--line-height: 0.92;
-  --text-heading--letter-spacing: -0.045em;
+  --text-heading--line-height: 0.9;
+  --text-heading--letter-spacing: -0.03em;
   --text-heading--font-weight: 500;
 
   --text-statement: clamp(1.5rem, 2.4vw, 2.25rem);
@@ -37,8 +38,8 @@
   --text-nav: 0.8125rem; /* 13px */
   --text-nav--line-height: 1.2;
 
-  /* Shape */
-  --radius-card: 6px;
+  /* Shape: corner radius is 0 everywhere (no radius token). Shapes come only from
+     the logo: circle, arc, dot and 1px hairlines. */
 
   /* Motion */
   --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -50,14 +51,21 @@
   --paper: #eaeae7;
   --muted: rgb(11 11 11 / 0.55);
   --hairline: rgb(11 11 11 / 0.12);
+  --guide: rgb(11 11 11 / 0.05);
+  /* Foreground / background pair used by buttons; flipped on ink sections. */
+  --fg: var(--ink);
+  --bg: var(--paper);
   --page-x: 16px;
   --gutter: 16px;
+  /* The one spacing token between sections (8px scale). */
+  --section: 96px;
 }
 
 @media (min-width: 768px) {
   :root {
     --page-x: 24px;
     --gutter: 24px;
+    --section: 160px;
   }
 }
 
@@ -65,6 +73,9 @@
 .invert-section {
   --muted: rgb(234 234 231 / 0.55);
   --hairline: rgb(234 234 231 / 0.12);
+  --guide: rgb(234 234 231 / 0.08);
+  --fg: var(--paper);
+  --bg: var(--ink);
   background-color: var(--ink);
   color: var(--paper);
 }
@@ -96,11 +107,26 @@
   background-color: var(--hairline);
 }
 
-/* Clip wrapper used for "rise from a mask" reveals. */
+@utility py-section {
+  padding-block: var(--section);
+}
+
+@utility pt-section {
+  padding-top: var(--section);
+}
+
+@utility pb-section {
+  padding-bottom: var(--section);
+}
+
+/* Clip wrapper used for "rise from a mask" reveals. The padding gives ascenders and
+   descenders room at tight line-heights; the negative margin cancels it in layout,
+   so nothing is clipped at rest. Shared by every masked reveal. */
 @utility mask-line {
   display: block;
   overflow: clip;
-  overflow-clip-margin: 0.08em;
+  padding-block: 0.14em 0.26em;
+  margin-block: -0.14em -0.26em;
 }
 
 /* ---------- Base ---------- */
@@ -133,8 +159,7 @@
 
   :focus-visible {
     outline: 1px solid currentColor;
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline-offset: 4px;
   }
 
   img {
@@ -142,35 +167,76 @@
   }
 }
 
-/* SplitText char masks: extra room so descenders (y, g) aren't clipped at tight
-   display line-heights. Negative margins keep the layout unchanged. */
+/* Split characters are inline-blocks, which would allow line breaks inside a word. */
+.mt-word {
+  white-space: nowrap;
+}
+
+/* SplitText char masks (MaskText): same room as .mask-line. */
 .mt-char-mask {
-  padding-block: 0.08em 0.22em;
-  margin-block: -0.08em -0.22em;
+  padding-block: 0.14em 0.26em;
+  margin-block: -0.14em -0.26em;
 }
 
-/* ---------- Custom cursor (desktop only) ---------- */
+/* ---------- Button (the only button style) ---------- */
 
-html.has-cursor,
-html.has-cursor * {
-  cursor: none;
+.vy-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding-inline: 24px;
+  border: 1px solid var(--fg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.5s var(--ease-out-expo);
 }
 
-html.has-cursor :is(input:not([type="radio"]), textarea) {
-  cursor: text;
+.vy-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease-out-expo);
 }
 
-.cursor-dot {
-  background-color: var(--paper);
-  color: var(--ink);
-  mix-blend-mode: difference;
-  transition: background-color 0.3s;
+.vy-btn-arrow {
+  transition: transform 0.6s var(--ease-out-expo);
 }
 
-.cursor-dot[data-mode="view"] {
-  background-color: var(--ink);
-  color: var(--paper);
-  mix-blend-mode: normal;
+@media (hover: hover) {
+  .vy-btn:hover {
+    color: var(--bg);
+  }
+  .vy-btn:hover::before {
+    transform: scaleX(1);
+  }
+  .vy-btn:hover .vy-btn-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.vy-btn:focus-visible {
+  color: var(--bg);
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.vy-btn:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.vy-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 /* ---------- Preloader ---------- */

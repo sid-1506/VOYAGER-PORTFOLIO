@@ -120,13 +120,13 @@ export function Calendar({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       data-invalid={invalid || undefined}
-      className="w-full max-w-[420px]"
+      className="w-full max-w-[448px]"
     >
       <div className="flex items-center justify-between pb-4">
         <p className="text-nav font-medium" aria-live="polite">
           {title}
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <MonthButton
             label="Previous month"
             disabled={monthIndex(view.y, view.m) <= minMonth}
@@ -150,7 +150,7 @@ export function Calendar({
         ))}
       </div>
 
-      <div ref={grid} className="grid grid-cols-7 gap-1">
+      <div ref={grid} className="grid grid-cols-7">
         {cells.map((date, i) => {
           if (!date) return <span key={`blank-${i}`} aria-hidden="true" />;
           const disabled = date < today || date > lastDay;
@@ -170,7 +170,7 @@ export function Calendar({
                 onChange(date);
               }}
               onKeyDown={(e) => onKeyDown(e, date)}
-              className={`text-nav relative flex aspect-square items-center justify-center rounded-full tabular-nums transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-25 ${
+              className={`text-nav relative flex aspect-square min-h-11 items-center justify-center tabular-nums transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-25 ${
                 selected ? "bg-ink text-paper" : "hover:bg-hairline"
               }`}
             >
@@ -203,7 +203,7 @@ function MonthButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="text-nav flex size-8 items-center justify-center rounded-full transition-colors hover:bg-hairline disabled:opacity-25"
+      className="text-nav flex size-12 items-center justify-center transition-colors hover:bg-hairline disabled:opacity-25"
     >
       <span aria-hidden="true">{children}</span>
     </button>

@@ -202,17 +202,18 @@ export default function HeroScene({
   onReady: () => void;
 }) {
   // Fewer points on small screens. Aspect is read once; the field is resolution independent.
-  const { count, aspect } = useMemo(
-    () => ({
-      count: window.innerWidth < 768 ? 2600 : 6000,
+  const { count, aspect, dprMax } = useMemo(() => {
+    const mobile = window.innerWidth < 768;
+    return {
+      count: mobile ? 2600 : 6000,
       aspect: window.innerWidth / Math.max(window.innerHeight, 1),
-    }),
-    [],
-  );
+      dprMax: mobile ? 1.25 : 1.5, // lower pixel-ratio cap on phones
+    };
+  }, []);
   return (
     <Canvas
       style={{ position: "absolute", inset: 0 }}
-      dpr={[1, 1.5]}
+      dpr={[1, dprMax]}
       frameloop={active ? "always" : "never"}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       camera={{ position: [0, 0, CAMERA_Z], fov: FOV, near: 0.1, far: 60 }}

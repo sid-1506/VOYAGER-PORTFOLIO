@@ -65,20 +65,21 @@ If the three email variables are missing, the form still validates, but `/api/co
 
 ```
 app/
-  layout.tsx            fonts, metadata, Lenis, preloader, nav, cursor
+  layout.tsx            fonts, metadata, Lenis, preloader, nav
   page.tsx              home page sections
   contact/page.tsx      contact page
+  crew/page.tsx         the crew
   api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit)
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
   brand/       logo mark + spinner as inline SVG components
-  motion/      Preloader, SmoothScroll (Lenis↔ScrollTrigger), MaskText, Reveal, Cursor, Intro state
-  layout/      Nav (+ mobile menu), Footer, Clock
-  sections/    Hero, HeroVisual, HeroScene (Three.js), Statement, Marquee, Services, Projects, Approach, Team, CTA
+  motion/      Preloader, SmoothScroll (Lenis↔ScrollTrigger), MaskText, Reveal, Doodle (scroll line), Intro state
+  layout/      Nav (+ mobile menu), Footer, Clock, GridGuides
+  sections/    Hero, HeroVisual, HeroScene (Three.js), Statement, Marquee, Services, Projects, Approach, CrewRow, Team (crew grid), CTA
   contact/     ContactForm, Calendar, ContactParallax
-  ui/          Label "( … )", PillLink / PillButton "● …"
+  ui/          Label "( … )", Button / ButtonLink (the one button style)
 content/site.ts         ALL editable content
-lib/                    gsap setup, loading registry, logo point sampling, contact schema, ics, rate limit, site URL
+lib/                    config (grid guides flag), gsap setup, loading registry, logo point sampling, contact schema, ics, rate limit, site URL
 ```
 
 ## Design system
@@ -87,7 +88,11 @@ lib/                    gsap setup, loading registry, logo point sampling, conta
   - Muted text is ink at 55%; hairlines are ink at 12%.
   - `.invert-section` flips both for ink sections.
 - **Type:** Inter, variable, with the optical-size axis. Utilities: `text-display`, `text-heading`, `text-statement`, `text-label`, `text-nav`.
-- **Layout:** `px-page` (16px / 24px), `grid-12`, `rounded-card` (6px).
+- **Layout:** `px-page` (16px / 24px), `grid-12` (every element starts and ends on a column line; section labels in columns 1–2, headings from column 3), `py-section` (one spacing token between sections: 96px mobile / 160px desktop, all spacing on an 8px scale).
+- **Shapes:** only those from the logo (circle, arc, dot, 1px hairlines). Corner radius is 0 everywhere.
+- **Display type** (`text-display`, `text-heading`) is set in UPPERCASE with -0.03em tracking and 0.9 line-height.
+- **Grid guides:** faint column lines on desktop, toggled by `showGridGuides` in `lib/config.ts`.
+- **Scroll doodle** (home page): `components/motion/Doodle.tsx`. Each section that hosts a segment needs `relative isolate`; mark the label to orbit with `data-doodle-orbit` and the final button with `data-doodle-target`.
 - **Motion:** easings are power3.out / expo.out, with durations of 0.8–1.4s. Every animation has a `prefers-reduced-motion` fallback: no pinning, scrubbing or WebGL, just simple fades.
 
 ## How the welcome screen works

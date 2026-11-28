@@ -63,8 +63,8 @@ export function HeroVisual({ journey }: { journey: RefObject<Journey> }) {
           <span className="sr-only">{hero.sceneAlt}</span>
         </>
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center pb-[12cqw]">
-          <LogoMark title={hero.sceneAlt} className="size-[min(26cqw,34svh)]" />
+        <div className="absolute inset-0 flex items-center justify-center pb-[16svh]">
+          <LogoMark title={hero.sceneAlt} className="size-[min(40vw,34svh)]" />
         </div>
       )}
     </div>
