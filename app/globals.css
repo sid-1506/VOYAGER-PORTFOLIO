@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+ * VOYAGER design tokens.
+ * Two colours only: ink + paper. Everything else is one of them at reduced opacity.
+ * The default Tailwind palette is removed so no other hue can slip in.
+ */
+@theme {
+  --color-*: initial;
+  --color-ink: #0b0b0b;
+  --color-paper: #eaeae7;
+
+  --font-*: initial;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale */
+  --text-display: clamp(4rem, 13vw, 14rem);
+  --text-display--line-height: 0.88;
+  --text-display--letter-spacing: -0.05em;
+  --text-display--font-weight: 500;
+
+  --text-heading: clamp(2.5rem, 6vw, 6rem);
+  --text-heading--line-height: 0.92;
+  --text-heading--letter-spacing: -0.045em;
+  --text-heading--font-weight: 500;
+
+  --text-statement: clamp(1.5rem, 2.4vw, 2.25rem);
+  --text-statement--line-height: 1.15;
+  --text-statement--letter-spacing: -0.02em;
+  --text-statement--font-weight: 400;
+
+  --text-label: 0.6875rem; /* 11px */
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.01em;
+
+  --text-nav: 0.8125rem; /* 13px */
+  --text-nav--line-height: 1.2;
+
+  /* Shape */
+  --radius-card: 6px;
+
+  /* Motion */
+  --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --ink: #0b0b0b;
+  --paper: #eaeae7;
+  --muted: rgb(11 11 11 / 0.55);
+  --hairline: rgb(11 11 11 / 0.12);
+  --page-x: 16px;
+  --gutter: 16px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-x: 24px;
+    --gutter: 24px;
+  }
+}
+
+/* Inverted sections flip the semantic tokens so children can stay generic. */
+.invert-section {
+  --muted: rgb(234 234 231 / 0.55);
+  --hairline: rgb(234 234 231 / 0.12);
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* Real hover devices only (mouse / trackpad). */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+/* ---------- Utilities ---------- */
+
+@utility px-page {
+  padding-inline: var(--page-x);
+}
+
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+@utility text-muted {
+  color: var(--muted);
+}
+
+@utility border-hairline {
+  border-color: var(--hairline);
+}
+
+@utility bg-hairline {
+  background-color: var(--hairline);
+}
+
+/* Clip wrapper used for "rise from a mask" reveals. */
+@utility mask-line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .invert-section ::selection {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img {
+    user-select: none;
+  }
+}
+
+/* SplitText char masks: extra room so descenders (y, g) aren't clipped at tight
+   display line-heights. Negative margins keep the layout unchanged. */
+.mt-char-mask {
+  padding-block: 0.08em 0.22em;
+  margin-block: -0.08em -0.22em;
+}
+
+/* ---------- Custom cursor (desktop only) ---------- */
+
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+
+html.has-cursor :is(input:not([type="radio"]), textarea) {
+  cursor: text;
+}
+
+.cursor-dot {
+  background-color: var(--paper);
+  color: var(--ink);
+  mix-blend-mode: difference;
+  transition: background-color 0.3s;
+}
+
+.cursor-dot[data-mode="view"] {
+  background-color: var(--ink);
+  color: var(--paper);
+  mix-blend-mode: normal;
+}
+
+/* ---------- Preloader ---------- */
+
+/* Lock native scroll while the preloader is on screen (Lenis is stopped separately). */
+html:has([data-preloader]) {
+  overflow: hidden;
+}
+
+/* LogoSpin.svg animation, for small inline spinners. */
+.vy-spin-ring {
+  transform-origin: 50px 50px;
+  animation: vy-spin 1.2s linear infinite;
+}
+
+@keyframes vy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .vy-spin-ring {
+    animation-duration: 4s;
+  }
+}
