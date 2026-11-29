@@ -62,7 +62,13 @@ export function Nav() {
       const el = bar.current!;
       const show = () => gsap.to(el, { yPercent: 0, duration: 0.6, ease: "power3.out", overwrite: true });
       const hide = () => gsap.to(el, { yPercent: -110, duration: 0.6, ease: "power3.out", overwrite: true });
-      const detect = () => setTheme(themeUnderNav(el));
+      // Read after this frame's ScrollTrigger callbacks have run (the hero may update
+      // its colour in the same frame), coalesced to one read per frame.
+      let raf = 0;
+      const detect = () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => setTheme(themeUnderNav(el)));
+      };
 
       const st = ScrollTrigger.create({
         start: 0,
@@ -75,10 +81,13 @@ export function Nav() {
         },
       });
       ScrollTrigger.addEventListener("refresh", detect);
+      window.addEventListener("voyager:nav-theme", detect);
       detect();
       return () => {
+        cancelAnimationFrame(raf);
         st.kill();
         ScrollTrigger.removeEventListener("refresh", detect);
+        window.removeEventListener("voyager:nav-theme", detect);
       };
     },
     { scope: bar, dependencies: [pathname] },

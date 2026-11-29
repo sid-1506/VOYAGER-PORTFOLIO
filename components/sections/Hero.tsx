@@ -45,7 +45,11 @@ export function Hero() {
             scrub: 0.8,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              el.dataset.navTheme = self.progress > 0.28 ? "ink" : "paper";
+              const next = self.progress > 0.28 ? "ink" : "paper";
+              if (el.dataset.navTheme !== next) {
+                el.dataset.navTheme = next;
+                window.dispatchEvent(new Event("voyager:nav-theme")); // tell the nav to re-check
+              }
             },
           },
         });
