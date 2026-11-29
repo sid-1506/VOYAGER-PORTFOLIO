@@ -116,7 +116,7 @@ export function Footer({ wordmark = true }: { wordmark?: boolean }) {
           </p>
         </div>
       ) : (
-        <div className="h-[var(--page-x)]" />
+        <div className="h-(--page-x)" />
       )}
     </footer>
   );

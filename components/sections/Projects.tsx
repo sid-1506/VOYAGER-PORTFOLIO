@@ -83,7 +83,7 @@ const cardBase =
 
 function ProjectCard({ project: p, index }: { project: Project; index: number }) {
   return (
-    <article data-card aria-labelledby={`project-${p.slug}`} className={`${cardBase} px-page flex flex-col pb-[var(--page-x)] pt-20`}>
+    <article data-card aria-labelledby={`project-${p.slug}`} className={`${cardBase} px-page flex flex-col pb-(--page-x) pt-20`}>
       <header className="grid-12 items-baseline gap-y-2 pb-6">
         <span className="text-label text-muted col-span-3 md:col-span-2">( 0{index + 1} )</span>
         <h3

@@ -53,7 +53,7 @@ export function Approach() {
       ref={root}
       id="approach"
       aria-labelledby="approach-label"
-      className="invert-section py-section relative isolate flex flex-col md:motion-safe:h-svh md:motion-safe:overflow-hidden md:motion-safe:pb-[var(--page-x)] md:motion-safe:pt-24"
+      className="invert-section py-section relative isolate flex flex-col md:motion-safe:h-svh md:motion-safe:overflow-hidden md:motion-safe:pb-(--page-x) md:motion-safe:pt-24"
     >
       <GridGuides />
       <div className="px-page grid-12 items-baseline gap-y-6">
@@ -68,13 +68,13 @@ export function Approach() {
       <div ref={viewport} className="px-page mt-16 flex min-h-0 md:motion-safe:flex-1">
         <ol
           ref={track}
-          className="flex w-full flex-col gap-[var(--gutter)] md:motion-safe:h-full md:motion-safe:w-max md:motion-safe:flex-row md:motion-safe:will-change-transform"
+          className="flex w-full flex-col gap-(--gutter) md:motion-safe:h-full md:motion-safe:w-max md:motion-safe:flex-row md:motion-safe:will-change-transform"
         >
           {approach.phases.map((p) => (
             <li
               key={p.number}
               style={{ ["--panel-w" as string]: PANEL_W }}
-              className="flex w-full shrink-0 flex-col gap-10 border-t border-hairline pt-6 md:motion-safe:h-full md:motion-safe:w-[var(--panel-w)] md:motion-safe:justify-between md:motion-safe:gap-0 md:motion-safe:border-l md:motion-safe:border-t-0 md:motion-safe:pl-6 md:motion-safe:pt-0"
+              className="flex w-full shrink-0 flex-col gap-10 border-t border-hairline pt-6 md:motion-safe:h-full md:motion-safe:w-(--panel-w) md:motion-safe:justify-between md:motion-safe:gap-0 md:motion-safe:border-l md:motion-safe:border-t-0 md:motion-safe:pl-6 md:motion-safe:pt-0"
             >
               <span className="text-label text-muted">( {p.number} )</span>
               <div>

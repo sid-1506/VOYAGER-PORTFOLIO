@@ -280,14 +280,14 @@ export function Preloader() {
       data-preloader=""
       role="status"
       aria-label={copy.ariaLabel}
-      className="fixed inset-0 z-[100] bg-paper text-ink"
+      className="fixed inset-0 z-100 bg-paper text-ink"
     >
       <svg
         ref={svg}
         viewBox="0 0 360 100"
         aria-hidden="true"
         focusable="false"
-        className="absolute left-1/2 top-1/2 aspect-[36/10] h-[clamp(56px,7vw,96px)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+        className="absolute left-1/2 top-1/2 aspect-36/10 h-[clamp(56px,7vw,96px)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
       >
         <defs>
           {LETTERS.map((_, i) => (

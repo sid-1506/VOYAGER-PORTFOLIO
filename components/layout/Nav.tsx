@@ -139,7 +139,7 @@ export function Nav() {
     <header>
       <a
         href="#main"
-        className="text-nav fixed left-[var(--page-x)] top-2 z-[70] flex h-12 -translate-y-20 items-center bg-ink px-4 text-paper focus:translate-y-0"
+        className="text-nav fixed left-(--page-x) top-2 z-70 flex h-12 -translate-y-20 items-center bg-ink px-4 text-paper focus:translate-y-0"
       >
         {ui.skipLink}
       </a>
@@ -161,7 +161,7 @@ export function Nav() {
               }
             }}
           >
-            <LogoMark className="size-[18px]" />
+            <LogoMark className="size-4.5" />
             <span className="font-medium">{site.name}</span>
           </Link>
 
@@ -202,7 +202,7 @@ export function Nav() {
           role="dialog"
           aria-modal="true"
           aria-label={ui.menuLabel}
-          className="invert-section px-page fixed inset-0 z-40 flex flex-col justify-between pb-[var(--page-x)] pt-24 md:hidden"
+          className="invert-section px-page fixed inset-0 z-40 flex flex-col justify-between pb-(--page-x) pt-24 md:hidden"
         >
           <ul className="flex flex-col">
             {nav.map((item) => (

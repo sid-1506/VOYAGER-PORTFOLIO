@@ -78,7 +78,7 @@ export function Hero() {
             Sizes allow for the kerning lost when the words are split into characters. */}
         <h1
           aria-label={`${hero.left} — ${hero.right}`}
-          className="absolute inset-x-[var(--page-x)] bottom-[var(--page-x)] flex flex-col font-medium uppercase leading-[0.9] tracking-[-0.03em] text-[calc((100vw-2*var(--page-x))/5)] md:flex-row md:items-baseline md:justify-between md:text-[min(14rem,calc((78vw-2*var(--page-x))/8.6))]"
+          className="absolute inset-x-(--page-x) bottom-(--page-x) flex flex-col font-medium uppercase leading-[0.9] tracking-[-0.03em] text-[calc((100vw-2*var(--page-x))/5)] md:flex-row md:items-baseline md:justify-between md:text-[min(14rem,calc((78vw-2*var(--page-x))/8.6))]"
         >
           <MaskText text={hero.left} className="shrink-0 self-start" />
           <span
