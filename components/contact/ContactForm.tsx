@@ -161,12 +161,8 @@ export function ContactForm() {
 
   const f = contact.fields;
   const busy = status === "submitting";
-  // suppressHydrationWarning: autofill and email-alias browser extensions write
-  // attributes (style, data-*) onto inputs before React hydrates. It applies to
-  // the input element only, one level deep.
   const input = (key: "name" | "email" | "company" | "phone", extra: Record<string, string> = {}) => (
     <input
-      suppressHydrationWarning
       id={`field-${key}`}
       name={key}
       value={values[key]}
@@ -215,7 +211,6 @@ export function ContactForm() {
         <div className="grid gap-x-(--gutter) gap-y-8 sm:grid-cols-2">
           <Field id="date" label={f.date.label} error={errors.date} hideError>
             <input
-              suppressHydrationWarning
               id="field-date"
               name="date"
               type="date"
@@ -253,7 +248,6 @@ export function ContactForm() {
 
       <Field id="message" label={f.message.label} required error={errors.message}>
         <textarea
-          suppressHydrationWarning
           id="field-message"
           name="message"
           rows={4}

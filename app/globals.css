@@ -51,7 +51,7 @@
   --page-x: 16px;
   --gutter: 16px;
   --section: 120px;
-  --nav-h: 64px;
+  --nav-h: 56px;
 }
 
 @media (min-width: 768px) {
@@ -128,9 +128,6 @@
 
 @layer base {
   html {
-    /* Anything scrolled into view (anchors, focus, Next's own scroll on
-       navigation) lands below the fixed nav. */
-    scroll-padding-top: var(--nav-h);
     background-color: var(--color-paper);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
@@ -191,42 +188,7 @@
   }
 }
 
-/* ---------- Nav links ---------- */
-
-/* 1px underline: drawn in from the left on hover, always on for the current page. */
-.nav-link > span {
-  position: relative;
-}
-
-.nav-link > span::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -3px;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.45s var(--ease-out-power3);
-}
-
-.nav-link[aria-current="page"] > span::after {
-  transform: scaleX(1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nav-link:hover > span::after {
-    transform: scaleX(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-link > span::after {
-    transition: none;
-  }
-}
-
-/* ---------- Text link ---------- */
+/* ---------- Text link (the only button style) ---------- */
 
 /* "Start a project →": plain text, 1px underline, arrow nudges on hover.
    44px tall hit area without changing the visual size. */
@@ -322,64 +284,4 @@
   .vy-spin-ring {
     animation-duration: 4s;
   }
-}
-
-/* ---------- Home hero headline ---------- */
-
-/* Display size, capped by the viewport height so the three lines always sit
-   inside the mosaic's bottom row. */
-.hero-headline {
-  font-size: min(var(--text-display), 11.5svh);
-}
-
-@media (max-width: 639px) {
-  .hero-headline {
-    font-size: min(3rem, 11svh);
-  }
-}
-
-/* ---------- Footer wordmark ---------- */
-
-/* Sized to its container so it never overflows. The bottom padding gives the
-   descenders of "y" and "g" room above the hairline below. */
-.wordmark {
-  --strip-x: 0cqw;
-  font-size: 30cqw;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-  padding-bottom: 0.14em;
-  color: var(--color-paper);
-}
-
-/* Filled with the image strip (four 16:9 images, each 50cqw wide), with the
-   same treatment as the hero tiles. Paper shows until the images load. */
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .wordmark {
-    color: transparent;
-    background-color: var(--color-paper);
-    background-repeat: no-repeat;
-    background-size: 50cqw 100%;
-    background-position:
-      var(--strip-x) 0,
-      calc(var(--strip-x) + 50cqw) 0,
-      calc(var(--strip-x) + 100cqw) 0,
-      calc(var(--strip-x) + 150cqw) 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    filter: grayscale(0.7) contrast(0.9) brightness(0.8);
-  }
-}
-
-/* ---------- Footer reveal (Curtain.tsx) ---------- */
-
-.site-footer[data-curtain] {
-  position: sticky;
-  bottom: 0;
-  z-index: 0;
-}
-
-main:has(+ .site-footer[data-curtain]) {
-  position: relative;
-  z-index: 1;
-  background-color: var(--color-paper);
 }

@@ -16,7 +16,7 @@ export default function Home() {
         <WhatWeBuild />
         <WorkList />
         <Process />
-        <ClosingQuote drift />
+        <ClosingQuote />
         <Trajectory />
       </main>
       <Footer />

@@ -25,12 +25,12 @@ Animations run slower in `pnpm dev` than in a production build. Judge timing wit
 
 ## Editing content
 
-All text and data live in **`content/site.ts`**: copy, services, projects, image data, contact form labels and UI wording. Components don't hard-code text.
+All text and data live in **`content/site.ts`**: copy, services, projects, team, contact form labels and UI wording. Components don't hard-code text.
 
 - Values marked `// TODO:` are guesses waiting for confirmation; strings starting with `[TODO` are unknown and hidden.
 - Use typographic punctuation in copy: ’ “ ” — –.
 - **Add a project:** put a screenshot in `public/projects/`, then add an entry to `projects`. It appears in the home work list and in About → Work abroad (the first project is the large feature).
-- **Who runs Voyager** (About): edit `about.people`. Keep it to facts you can stand behind; there is no team grid.
+- **Add a team member:** put a portrait in `public/team/` (kebab-case `.jpg`), then add an entry to `about.team.members` with the image's width and height.
 - **Social links:** add entries to `site.socials`; the footer shows the column only when the list has entries.
 
 ## Environment variables
@@ -65,46 +65,33 @@ If the three email variables are missing, the form still validates, but `/api/co
 ```
 app/
   layout.tsx            fonts, metadata, nav
-  page.tsx              home: image-mosaic hero, feature image, what we build, work, how we work, closing quote
+  page.tsx              home: hero, feature image, what we build, work, how we work, closing quote
   about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
   contact/page.tsx      contact
   api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
-  sitemap.ts, robots.ts, opengraph-image.tsx, twitter-image.tsx
+  sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
   brand/       logo mark + spinner as inline SVG components
-  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal, Drift
-  layout/      Nav (+ mobile menu), Footer, Wordmark (image-filled), Curtain (footer reveal), BackToTop
+  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal, Reveal
+  layout/      Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote
   contact/     ContactForm, ServiceSelector (Doto)
   ui/          TextLink / TextButton (the one link style)
-content/site.ts         ALL editable content, including image paths, sizes and alt text
-content/credits.ts      source, credit line and licence for every image
-public/images/space/    NASA/JPL imagery (hero mosaic, closing quote)
-public/images/tech/     footer wordmark strip
-public/favicon*.svg     favicons (ink in light mode, paper in dark), apple-icon.png
-_sources/               original image downloads; gitignored and not deployed
+content/site.ts         ALL editable content
 lib/                    gsap setup, native scroll helpers, fonts (Doto), contact schema, ics, rate limit, site URL
 ```
-
-## Images
-
-Every image is listed in `content/credits.ts` with its source page, credit line and licence. NASA and JPL imagery is used decoratively; never use the NASA or JPL logos or suggest endorsement. The footer carries the credit line. To add an image: keep the original in `_sources/`, export a web copy with `sips` (long side at most 2400px, JPEG quality about 80, sRGB) into `public/images/`, then add it to `content/site.ts` and `content/credits.ts`.
 
 ## Design system
 
 - **Colour:** ink `#0B0B0B` and paper `#EAEAE7`, defined once in `app/globals.css`. Muted text is ink at 60% (55% fails WCAG AA at 13px); hairlines are ink at 12%. The footer is the one ink block.
 - **Type:** the system SF Pro on Apple devices, Inter (via `next/font`) elsewhere. Large sizes are weight 400. Six sizes only: `text-display`, `text-heading`, `text-title`, `text-lead`, body (16px), `text-meta` (13px). Sentence case everywhere. Doto (`font-dot`) is used only by the contact service selector.
-- **Nav:** a solid 64px paper bar with a hairline on every page. Links at 15px/500; a small ink “Start a project” button (hidden on /contact).
 - **Layout:** `px-page` (16 / 32 / 48px), `grid-12`, `py-section` (120 / 160 / 200px). On desktop, column 1 is a margin for the trajectory line and content starts at column 2. Corners are 0; rules are 1px hairlines.
 - **Banned:** numbered labels (01, /01, Phase 01), “( label )” labels, counters and stat blocks, gradients, shadows, glows, rounded cards, pills, uppercase headings, filler words.
 
 ## Motion
 
-- Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 64px nav via `scroll-margin-top` and `scroll-padding-top`.
+- Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 56px nav via `scroll-margin-top`.
 - Scroll-linked tweens use `scrub: true`, never a number. Reveal-on-enter tweens play once. No pinning.
-- Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview.
-- **Hero mosaic** (`components/sections/home/HeroMosaic.tsx`): each tile breathes 1 → 1.05 over 20s (phases offset) and drifts inside its frame at its own speed on scroll. Every tile has the same filter (`grayscale-70 contrast-90 brightness-80`); the two bottom tiles are darker so the paper headline passes WCAG AA (3:1 minimum for large text, checked at 375–1728px).
-- **Closing quote** (home): three space images drift past the still quote at different speeds (`Drift`).
-- **Footer**: the wordmark is filled with the four images in `wordmarkStrip`, which slide through the letters as the footer is revealed. The footer sits under the page and is uncovered as you reach the end (`Curtain`, `position: sticky`), but only when the whole footer fits in the viewport and reduced motion is off; otherwise it is a normal footer.
-- **Trajectory** (`components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (the lead paragraph under the hero), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
-- Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal, no tile or quote-image motion, no curtain.
+- Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview, the team fades in once.
+- **Trajectory** (`components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
+- Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal.

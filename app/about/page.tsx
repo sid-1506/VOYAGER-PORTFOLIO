@@ -3,7 +3,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Intro } from "@/components/sections/about/Intro";
 import { ServiceSpecs } from "@/components/sections/about/ServiceSpecs";
 import { Story } from "@/components/sections/about/Story";
-import { People } from "@/components/sections/about/People";
+import { Team } from "@/components/sections/about/Team";
 import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
 import { ClosingQuote } from "@/components/sections/ClosingQuote";
 import { seo } from "@/content/site";
@@ -19,7 +19,7 @@ export default function AboutPage() {
         <Story />
         <ServiceSpecs />
         <WorkAbroad />
-        <People />
+        <Team />
         <ClosingQuote />
       </main>
       <Footer />

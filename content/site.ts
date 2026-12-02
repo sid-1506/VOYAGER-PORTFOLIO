@@ -44,7 +44,7 @@ export const seo = {
   about: {
     title: "About",
     description:
-      "Why we named the studio after Voyager 1, what we build, our work abroad and who runs the studio in Mumbai.",
+      "Why we named the studio after Voyager 1, what we build, our work abroad and the team in Mumbai.",
   },
   contact: {
     title: "Contact",
@@ -69,8 +69,6 @@ export const ui = {
   homeLabel: "Voyager — home",
   backToTop: "Back to top",
   newTab: ", opens in a new tab",
-  /** The small ink button in the nav (hidden on /contact). */
-  startProject: { label: "Start a project", href: "/contact" },
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -227,88 +225,6 @@ export const footer = {
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Imagery (credits for every file: content/credits.ts)                */
-/* ------------------------------------------------------------------ */
-
-export type SiteImage = { src: string; width: number; height: number; alt: string };
-
-/** NASA/JPL space set: home hero mosaic and the closing-quote parallax. */
-export const space = {
-  spacecraft: {
-    src: "/images/space/voyager-spacecraft.jpg",
-    width: 2400,
-    height: 1350,
-    alt: "An artist’s impression of the Voyager 1 spacecraft, its white dish antenna turned towards a dark field of stars.",
-  },
-  goldenRecord: {
-    src: "/images/space/golden-record-cover.jpg",
-    width: 2389,
-    height: 2389,
-    alt: "The cover of the Voyager Golden Record, a gold disc engraved with diagrams showing how to play it and where Earth is.",
-  },
-  paleBlueDot: {
-    src: "/images/space/pale-blue-dot.jpg",
-    width: 2400,
-    height: 2374,
-    alt: "The Pale Blue Dot: Earth as a tiny speck inside a band of scattered sunlight, photographed by Voyager 1 from 6 billion kilometres away.",
-  },
-  jupiter: {
-    src: "/images/space/jupiter.jpg",
-    width: 1000,
-    height: 1000,
-    alt: "Jupiter and its banded clouds with three of its moons, photographed by Voyager 1 in 1979.",
-  },
-  saturn: {
-    src: "/images/space/saturn.jpg",
-    width: 1200,
-    height: 1500,
-    alt: "Saturn and its rings against black space, photographed by Voyager 2.",
-  },
-  neptune: {
-    src: "/images/space/neptune-triton.jpg",
-    width: 800,
-    height: 600,
-    alt: "Thin crescents of Neptune and its moon Triton, photographed by Voyager 2 as it left the planet behind.",
-  },
-  uranus: {
-    src: "/images/space/uranus.jpg",
-    width: 1720,
-    height: 1720,
-    alt: "The pale, almost featureless disc of Uranus, photographed by Voyager 2 in 1986.",
-  },
-  milkyWay: {
-    src: "/images/space/milky-way.jpg",
-    width: 2400,
-    height: 1600,
-    alt: "The Milky Way over the Atlantic shoreline at night, framed by the silhouettes of sea oats.",
-  },
-  earthTwilight: {
-    src: "/images/space/earth-twilight.jpg",
-    width: 2400,
-    height: 1600,
-    alt: "A thin line of twilight along Earth’s horizon above a dark ocean, seen from the International Space Station.",
-  },
-  earthHorizon: {
-    src: "/images/space/earth-horizon.jpg",
-    width: 2400,
-    height: 1600,
-    alt: "A faint band of atmospheric glow along Earth’s night-time horizon, with stars above, seen from the International Space Station.",
-  },
-} satisfies Record<string, SiteImage>;
-
-/**
- * Footer wordmark fill: one horizontal strip, read left to right as the footer
- * scrolls into view. Decorative (the wordmark carries the label), so no alt text.
- * All four are 16:9 at 1600×900.
- */
-export const wordmarkStrip = [
-  "/images/tech/ceragres.jpg",
-  "/images/tech/circuit-board.jpg",
-  "/images/tech/golden-record.jpg",
-  "/images/tech/internest-realty.jpg",
-] as const;
-
-/* ------------------------------------------------------------------ */
 /* Home                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -319,6 +235,7 @@ export const home = {
     descriptor:
       "Custom CRMs, HRMS, business web apps and websites. Based in Mumbai, working worldwide.",
     lead: "We design, build and look after the software your business runs on, and stay with it long after launch.",
+    cta: { label: "Start a project", href: "/contact" },
   },
   feature: {
     image: {
@@ -367,6 +284,12 @@ export const home = {
 /* About                                                               */
 /* ------------------------------------------------------------------ */
 
+export type TeamMember = {
+  name: string;
+  role: string;
+  image: { src: string; width: number; height: number };
+};
+
 export const about = {
   title: ["About"],
   facts: [
@@ -395,13 +318,52 @@ export const about = {
       website: "Website",
     },
   },
-  people: {
-    heading: "Who runs Voyager",
-    body: [
-      "Voyager is run by a small team of experienced engineers and designers who have built and maintained business software for years.",
-      "You work directly with the people building your product. The same people scope it, build it and support it once it’s live, with no hand-offs along the way.",
-    ],
-    // TODO: add one real, checkable fact here if you want one (for example the year the studio started).
+  team: {
+    heading: "The team",
+    intro: "The people who will build your software and look after it.",
+    // Founder and co-founder first, then the rest of the team.
+    members: [
+      {
+        name: "Krishnakant Rout",
+        role: "Founder",
+        image: { src: "/team/krishnakant-rout.jpg", width: 1194, height: 1600 },
+      },
+      {
+        name: "Chinmay Khatu",
+        role: "Co-founder",
+        image: { src: "/team/chinmay-khatu.jpg", width: 1194, height: 1600 },
+      },
+      {
+        name: "Neeharika Jha",
+        role: "Lead developer",
+        image: { src: "/team/neeharika-jha.jpg", width: 1086, height: 1448 },
+      },
+      {
+        name: "Mayuresh Khanvilkar",
+        role: "App developer",
+        image: { src: "/team/mayuresh-khanvilkar.jpg", width: 1190, height: 1322 },
+      },
+      {
+        name: "Parth Mahadik",
+        role: "Agentic AI developer",
+        image: { src: "/team/parth-mahadik.jpg", width: 1032, height: 1524 },
+      },
+      {
+        name: "Pulkita Tyagi",
+        role: "Marketing head",
+        image: { src: "/team/pulkita-tyagi.jpg", width: 1086, height: 1448 },
+      },
+      {
+        name: "Rajiv Jha",
+        role: "Junior PERN developer",
+        image: { src: "/team/rajiv-jha.jpg", width: 693, height: 943 },
+      },
+      {
+        name: "Priaranjan Bera",
+        role: "Logistics",
+        image: { src: "/team/priaranjan-bera.jpg", width: 1303, height: 1445 },
+      },
+    ] satisfies TeamMember[],
   },
 } as const;
 
