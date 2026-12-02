@@ -9,7 +9,7 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { scrollToId, scrollToTop } from "@/lib/scroll";
 
 /**
- * Fixed 64px nav on paper. A hairline appears under it once the page scrolls.
+ * Fixed nav on paper: 64px on mobile, 72px from md. A hairline appears under it once the page scrolls.
  * Mobile: a full-screen ink menu.
  */
 export function Nav() {
@@ -94,7 +94,7 @@ export function Nav() {
           <Link
             href="/"
             aria-label={ui.homeLabel}
-            className="-ml-1 flex h-11 items-center gap-2.5 px-1 text-ink"
+            className="-ml-1 flex h-11 items-center gap-2.5 px-1 text-ink md:gap-3"
             onClick={(e) => {
               setOpen(false);
               if (pathname === "/") {
@@ -104,17 +104,17 @@ export function Nav() {
             }}
           >
             {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
-            <LogoMark className="block size-[22px] shrink-0 md:size-[26px]" />
-            <span className="text-[18px] font-medium leading-none">{site.name}</span>
+            <LogoMark className="block size-[22px] shrink-0 md:size-[30px]" />
+            <span className="text-[18px] font-medium leading-none md:text-[20px]">{site.name}</span>
           </Link>
 
-          <ul className="hidden items-center gap-6 md:flex">
+          <ul className="hidden items-center gap-10 md:flex">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={(e) => onNavClick(e, item.href)}
-                  className="flex h-11 items-center underline-offset-4 hover:underline aria-[current=page]:underline"
+                  className="flex h-11 items-center text-[17px] font-medium text-ink underline-offset-4 hover:underline aria-[current=page]:underline"
                   aria-current={item.href === pathname ? "page" : undefined}
                 >
                   {item.label}
