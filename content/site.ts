@@ -66,6 +66,8 @@ export const ui = {
   menuOpen: "Menu",
   menuClose: "Close",
   menuLabel: "Site menu",
+  /** Bottom of the mobile menu. */
+  menuCta: { label: "Start a project", href: "/contact" },
   homeLabel: "Voyager — home",
   backToTop: "Back to top",
   newTab: ", opens in a new tab",

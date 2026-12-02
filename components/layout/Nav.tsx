@@ -2,20 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { LogoMark } from "@/components/brand/Mark";
+import { TextLink } from "@/components/ui/TextLink";
 import { nav, site, ui } from "@/content/site";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { scrollToId, scrollToTop } from "@/lib/scroll";
 
 /**
- * Fixed nav on paper: 64px on mobile, 72px from md. A hairline appears under it once the page scrolls.
- * Mobile: a full-screen ink menu.
+ * Fixed nav on paper: 64px on mobile, 72px from md. A hairline appears under it
+ * once the page scrolls (and while the mobile menu is open).
+ *
+ * Mobile: a full-screen paper menu below the bar. On open it is revealed from the
+ * top with a clip-path, the hairlines draw in left to right and the links rise
+ * from their masks one after another (≈0.6s in all). On close it fades quickly.
+ * Reduced motion: a plain fade both ways.
  */
 export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const isOpen = useRef(false);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -26,35 +34,54 @@ export function Nav() {
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
 
+  const openMenu = useCallback(() => {
+    isOpen.current = true;
+    setClosing(false);
+    setOpen(true);
+  }, []);
+
+  // Closing keeps the panel mounted for its short fade.
+  const closeMenu = useCallback(() => {
+    if (!isOpen.current) return;
+    isOpen.current = false;
+    setOpen(false);
+    setClosing(true);
+  }, []);
+
   // Same-page anchors scroll natively; other links navigate as usual.
   const onNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
-    setOpen(false);
+    closeMenu();
     if (pathname === "/" && href.startsWith("/#") && scrollToId(href.slice(2))) {
       e.preventDefault();
       history.replaceState(null, "", href);
     }
   };
 
-  // Mobile menu: lock scroll, trap focus, close on Escape, bring links in.
-  useEffect(() => {
+  // Open: lock scroll, trap focus, close on Escape, play the entrance.
+  useLayoutEffect(() => {
     if (!open) return;
     const root = document.documentElement;
     root.style.overflow = "hidden";
     const panel = menu.current!;
     const links = Array.from(panel.querySelectorAll<HTMLElement>("a"));
     const focusables = [toggle.current!, ...links];
-    links[0]?.focus();
 
-    const reduced = prefersReducedMotion();
-    const tween = gsap.fromTo(
-      panel.querySelectorAll("[data-menu-item]"),
-      { yPercent: reduced ? 0 : 100, autoAlpha: reduced ? 0 : 1 },
-      { yPercent: 0, autoAlpha: 1, duration: reduced ? 0.3 : 0.8, stagger: 0.05, ease: "expo.out" },
-    );
+    // Visible before focusing (the panel mounts hidden, so it never flashes).
+    gsap.set(panel, { autoAlpha: 1 });
+    const tl = gsap.timeline();
+    if (prefersReducedMotion()) {
+      tl.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" });
+    } else {
+      tl.fromTo(panel, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "expo.out" }, 0)
+        .fromTo(panel.querySelectorAll("[data-menu-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.42, stagger: 0.06, ease: "power3.out" }, 0.05)
+        .fromTo(panel.querySelectorAll("[data-menu-link]"), { yPercent: 110 }, { yPercent: 0, duration: 0.42, stagger: 0.06, ease: "expo.out" }, 0.06)
+        .fromTo(panel.querySelector("[data-menu-foot]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "none" }, 0.25);
+    }
+    links[0]?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
+        closeMenu();
         toggle.current?.focus();
         return;
       }
@@ -67,14 +94,27 @@ export function Nav() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      tween.kill();
+      tl.kill();
       root.style.overflow = "";
     };
-  }, [open]);
+  }, [open, closeMenu]);
+
+  // Close: a quick fade, then unmount.
+  useLayoutEffect(() => {
+    if (!closing) return;
+    const tween = gsap.to(menu.current, {
+      autoAlpha: 0,
+      duration: 0.2,
+      ease: "none",
+      onComplete: () => setClosing(false),
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [closing]);
 
   // Close the menu on route change.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => closeMenu(), [pathname, closeMenu]);
 
   return (
     <header>
@@ -87,7 +127,7 @@ export function Nav() {
 
       <div
         className={`text-meta fixed inset-x-0 top-0 z-50 border-b bg-paper transition-colors duration-300 ${
-          scrolled && !open ? "border-hairline" : "border-transparent"
+          scrolled || open ? "border-hairline" : "border-transparent"
         }`}
       >
         <nav aria-label="Primary" className="px-page relative flex h-(--nav-h) items-center justify-between">
@@ -96,7 +136,7 @@ export function Nav() {
             aria-label={ui.homeLabel}
             className="-ml-1 flex h-11 items-center gap-2.5 px-1 text-ink md:gap-3"
             onClick={(e) => {
-              setOpen(false);
+              closeMenu();
               if (pathname === "/") {
                 e.preventDefault();
                 scrollToTop();
@@ -104,8 +144,8 @@ export function Nav() {
             }}
           >
             {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
-            <LogoMark className="block size-[22px] shrink-0 md:size-[30px]" />
-            <span className="text-[18px] font-medium leading-none md:text-[20px]">{site.name}</span>
+            <LogoMark className="block size-[26px] shrink-0 md:size-[30px]" />
+            <span className="text-[19px] font-medium leading-none md:text-[20px]">{site.name}</span>
           </Link>
 
           <ul className="hidden items-center gap-10 md:flex">
@@ -126,44 +166,60 @@ export function Nav() {
           <button
             ref={toggle}
             type="button"
-            className="-mr-2 flex h-11 items-center px-2 md:hidden"
+            className="-mr-2 flex h-11 min-w-11 items-center justify-center px-2 text-[16px] font-medium text-ink md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => (isOpen.current ? closeMenu() : openMenu())}
           >
             {open ? ui.menuClose : ui.menuOpen}
           </button>
         </nav>
       </div>
 
-      {open ? (
+      {open || closing ? (
         <div
           ref={menu}
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
           aria-label={ui.menuLabel}
-          className="invert-section px-page fixed inset-x-0 bottom-0 top-(--nav-h) z-40 flex flex-col justify-between pb-6 pt-10 md:hidden"
+          className="px-page invisible fixed inset-x-0 top-(--nav-h) z-40 flex h-[calc(100dvh-var(--nav-h))] flex-col bg-paper text-ink md:hidden"
         >
-          <ul className="flex flex-col">
-            {nav.map((item) => (
-              <li key={item.href} className="overflow-clip border-b border-hairline">
-                <Link
-                  data-menu-item
-                  href={item.href}
-                  onClick={(e) => onNavClick(e, item.href)}
-                  aria-current={item.href === pathname ? "page" : undefined}
-                  className="text-heading block py-4"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="flex flex-1 flex-col">
+            {nav.map((item) => {
+              const current = item.href === pathname;
+              return (
+                <li key={item.href} className="relative flex flex-1 items-end overflow-clip">
+                  <Link
+                    data-menu-link
+                    href={item.href}
+                    onClick={(e) => onNavClick(e, item.href)}
+                    aria-current={current ? "page" : undefined}
+                    className="flex w-full items-center gap-[0.2em] pb-[0.14em] text-[clamp(3.5rem,16vw,5rem)] leading-none tracking-[-0.03em]"
+                  >
+                    {/* Current page: the probe dot from the logo. */}
+                    {current ? <span aria-hidden="true" className="size-[0.14em] shrink-0 rounded-full bg-ink" /> : null}
+                    {item.label}
+                  </Link>
+                  <span aria-hidden="true" data-menu-line className="absolute inset-x-0 bottom-0 h-px origin-left bg-hairline" />
+                </li>
+              );
+            })}
           </ul>
-          <div className="text-meta text-muted flex items-center">
-            <a href={`mailto:${site.contact.email}`} className="flex min-h-11 items-center">
-              {site.contact.email}
-            </a>
+
+          <div
+            data-menu-foot
+            className="flex items-end justify-between gap-4 pt-8 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-[15px]"
+          >
+            <div>
+              <a href={`mailto:${site.contact.email}`} className="flex min-h-11 items-center">
+                {site.contact.email}
+              </a>
+              <p className="text-muted">{site.location}</p>
+            </div>
+            <TextLink href={ui.menuCta.href} onClick={() => closeMenu()}>
+              {ui.menuCta.label}
+            </TextLink>
           </div>
         </div>
       ) : null}
