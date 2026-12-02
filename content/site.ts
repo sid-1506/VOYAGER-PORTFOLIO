@@ -229,11 +229,12 @@ export type CreditedImage = {
   source: string;
   credit: string;
   /**
-   * Evens out brightness across the set: a flat grey laid over the image with
-   * `screen` (lifts a dark image) or `multiply` (tones down a light one).
-   * 0–1, where 0 is black and 1 is white.
+   * Output levels, 0–1 (0 black, 1 white), applied as an SVG filter: black in the
+   * image becomes `floor`, white becomes `ceiling`. Evens out brightness across
+   * the set, and a floor well above the footer's ink keeps every part of every
+   * letter visible.
    */
-  tone: { blend: "screen" | "multiply"; grey: number };
+  tone: { floor: number; ceiling: number };
 };
 
 export const footer = {
@@ -255,7 +256,7 @@ export const footer = {
       alt: "Artist’s concept of the Voyager 1 spacecraft entering interstellar space, its white dish antenna facing a field of stars.",
       source: "https://science.nasa.gov/photojournal/voyager-1-entering-interstellar-space-artist-concept/", // PIA17462
       credit: "NASA/JPL-Caltech",
-      tone: { blend: "screen", grey: 0.38 },
+      tone: { floor: 0.38, ceiling: 1 },
     },
     {
       src: "/images/voyager/voyager-1-kennedy-1977.jpg",
@@ -264,7 +265,7 @@ export const footer = {
       alt: "Black-and-white photo of the Voyager 1 spacecraft, dish antenna above its instrument bus, at Kennedy Space Center in August 1977.",
       source: "https://images.nasa.gov/details/101-KSC-77P-229",
       credit: "NASA",
-      tone: { blend: "multiply", grey: 0.78 },
+      tone: { floor: 0.2, ceiling: 0.72 },
     },
     {
       src: "/images/voyager/voyager-artist-concept.jpg",
@@ -273,7 +274,7 @@ export const footer = {
       alt: "Artist’s concept of a Voyager spacecraft in deep space, its dish antenna pointed back towards Earth.",
       source: "https://science.nasa.gov/photojournal/artists-concept-of-voyager/", // PIA04495
       credit: "NASA/JPL",
-      tone: { blend: "screen", grey: 0.38 },
+      tone: { floor: 0.38, ceiling: 1 },
     },
   ] satisfies CreditedImage[],
 } as const;

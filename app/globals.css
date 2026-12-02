@@ -268,26 +268,6 @@
   }
 }
 
-/* ---------- Footer wordmark (FooterWordmark) ---------- */
-
-/* Paper letters until the images are attached, and wherever background-clip: text
-   is unsupported. With it, the letters show the images (one shared, slight
-   desaturation) over a paper base, so they never go blank while images load. */
-.vy-wordmark {
-  color: var(--color-paper);
-}
-
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .vy-wordmark[data-fill] {
-    background-color: var(--color-paper);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    filter: grayscale(0.35);
-  }
-}
-
 /* LogoSpin.svg animation, for the small sending indicator. */
 .vy-spin-ring {
   transform-origin: 50px 50px;
