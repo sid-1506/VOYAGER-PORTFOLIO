@@ -44,7 +44,7 @@ export const seo = {
   about: {
     title: "About",
     description:
-      "Why we named the studio after Voyager 1, what we build, our work abroad and the team in Mumbai.",
+      "Why we named the studio after Voyager 1, what we build, our work abroad and who runs the studio in Mumbai.",
   },
   contact: {
     title: "Contact",
@@ -367,12 +367,6 @@ export const home = {
 /* About                                                               */
 /* ------------------------------------------------------------------ */
 
-export type TeamMember = {
-  name: string;
-  role: string;
-  image: { src: string; width: number; height: number };
-};
-
 export const about = {
   title: ["About"],
   facts: [
@@ -401,52 +395,13 @@ export const about = {
       website: "Website",
     },
   },
-  team: {
-    heading: "The team",
-    intro: "The people who will build your software and look after it.",
-    // Founder and co-founder first, then the rest of the team.
-    members: [
-      {
-        name: "Krishnakant Rout",
-        role: "Founder",
-        image: { src: "/team/krishnakant-rout.jpg", width: 1194, height: 1600 },
-      },
-      {
-        name: "Chinmay Khatu",
-        role: "Co-founder",
-        image: { src: "/team/chinmay-khatu.jpg", width: 1194, height: 1600 },
-      },
-      {
-        name: "Neeharika Jha",
-        role: "Lead developer",
-        image: { src: "/team/neeharika-jha.jpg", width: 1086, height: 1448 },
-      },
-      {
-        name: "Mayuresh Khanvilkar",
-        role: "App developer",
-        image: { src: "/team/mayuresh-khanvilkar.jpg", width: 1190, height: 1322 },
-      },
-      {
-        name: "Parth Mahadik",
-        role: "Agentic AI developer",
-        image: { src: "/team/parth-mahadik.jpg", width: 1032, height: 1524 },
-      },
-      {
-        name: "Pulkita Tyagi",
-        role: "Marketing head",
-        image: { src: "/team/pulkita-tyagi.jpg", width: 1086, height: 1448 },
-      },
-      {
-        name: "Rajiv Jha",
-        role: "Junior PERN developer",
-        image: { src: "/team/rajiv-jha.jpg", width: 693, height: 943 },
-      },
-      {
-        name: "Priaranjan Bera",
-        role: "Logistics",
-        image: { src: "/team/priaranjan-bera.jpg", width: 1303, height: 1445 },
-      },
-    ] satisfies TeamMember[],
+  people: {
+    heading: "Who runs Voyager",
+    body: [
+      "Voyager is run by a small team of experienced engineers and designers who have built and maintained business software for years.",
+      "You work directly with the people building your product. The same people scope it, build it and support it once it’s live, with no hand-offs along the way.",
+    ],
+    // TODO: add one real, checkable fact here if you want one (for example the year the studio started).
   },
 } as const;
 

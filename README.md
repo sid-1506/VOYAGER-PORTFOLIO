@@ -30,7 +30,7 @@ All text and data live in **`content/site.ts`**: copy, services, projects, team,
 - Values marked `// TODO:` are guesses waiting for confirmation; strings starting with `[TODO` are unknown and hidden.
 - Use typographic punctuation in copy: ’ “ ” — –.
 - **Add a project:** put a screenshot in `public/projects/`, then add an entry to `projects`. It appears in the home work list and in About → Work abroad (the first project is the large feature).
-- **Add a team member:** put a portrait in `public/team/` (kebab-case `.jpg`), then add an entry to `about.team.members` with the image's width and height.
+- **Who runs Voyager** (About): edit `about.people`. Keep it to facts you can stand behind; there is no team grid.
 - **Social links:** add entries to `site.socials`; the footer shows the column only when the list has entries.
 
 ## Environment variables
