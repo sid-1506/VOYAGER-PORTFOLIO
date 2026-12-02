@@ -9,7 +9,7 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
  * Rail: through the middle of grid column 1 on desktop (content starts at
  * column 2), 8px from the right edge on mobile (inside the page padding).
  * Three gestures, measured from the live layout:
- *   start — a short line under the hero headline that turns into the rail
+ *   start — a short line under the lead paragraph below the hero, turning into the rail
  *   loop  — one loop around the "Start a project" link under the work list
  *   exit  — under the closing quote it sweeps out past the right edge; the dot
  *           keeps going and disappears, the line stays drawn
@@ -78,12 +78,15 @@ export function Trajectory() {
           return pathEl.getTotalLength();
         };
 
-        // (a) start: a short line under the headline, turning down into the rail.
-        const h1 = rel(startEl);
-        const next = startEl.parentElement?.nextElementSibling;
-        const nextTop = next ? rel(next).y : h1.y + h1.h + 96;
-        const yU = h1.y + h1.h + (nextTop - h1.y - h1.h) * 0.45;
-        const x0 = desktop ? h1.x + Math.min(200, h1.w * 0.25) : railX - 96;
+        // (a) start: a short line under the hero's lead paragraph (in the gap
+        // below its row), turning down into the rail.
+        const s = rel(startEl);
+        const row = rel(startEl.parentElement ?? startEl);
+        const sec = startEl.closest("section");
+        const rowBottom = row.y + row.h;
+        const secBottom = sec ? rel(sec).y + rel(sec).h : rowBottom + 120;
+        const yU = rowBottom + (secBottom - rowBottom) * 0.45;
+        const x0 = desktop ? s.x + Math.min(200, s.w * 0.25) : railX - 96;
         parts.push(
           `M ${x0} ${yU}`,
           `H ${railX + side * R}`,

@@ -317,7 +317,6 @@ export const home = {
     descriptor:
       "Custom CRMs, HRMS, business web apps and websites. Based in Mumbai, working worldwide.",
     lead: "We design, build and look after the software your business runs on, and stay with it long after launch.",
-    cta: { label: "Start a project", href: "/contact" },
   },
   feature: {
     image: {

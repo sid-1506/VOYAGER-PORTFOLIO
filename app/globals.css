@@ -285,3 +285,17 @@
     animation-duration: 4s;
   }
 }
+
+/* ---------- Home hero headline ---------- */
+
+/* Display size, capped by the viewport height so the three lines always sit
+   inside the mosaic's bottom row. */
+.hero-headline {
+  font-size: min(var(--text-display), 11.5svh);
+}
+
+@media (max-width: 639px) {
+  .hero-headline {
+    font-size: min(3rem, 11svh);
+  }
+}
