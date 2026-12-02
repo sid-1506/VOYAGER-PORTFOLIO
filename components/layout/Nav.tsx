@@ -4,28 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LogoMark } from "@/components/brand/Mark";
-import { Clock } from "@/components/layout/Clock";
 import { nav, site, ui } from "@/content/site";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { scrollToId, scrollToTop } from "@/lib/scroll";
 
 /**
- * Fixed 56px nav on paper. A hairline appears under it once the page scrolls.
- * Mobile: a full-screen ink menu.
+ * A solid 64px paper bar with a hairline under it, the same on every page and
+ * over the dark hero: no transparency, no hide-on-scroll, no colour switching.
+ * Desktop: logo left; links and a small ink "Start a project" button right.
+ * Mobile: logo left, "Menu" right, opening a full-screen ink menu.
  */
 export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 4);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, [pathname]);
+  const showCta = pathname !== ui.startProject.href;
 
   // Same-page anchors scroll natively; other links navigate as usual.
   const onNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -86,12 +80,8 @@ export function Nav() {
         {ui.skipLink}
       </a>
 
-      <div
-        className={`text-meta fixed inset-x-0 top-0 z-50 border-b bg-paper transition-colors duration-300 ${
-          scrolled && !open ? "border-hairline" : "border-transparent"
-        }`}
-      >
-        <nav aria-label="Primary" className="px-page relative flex h-(--nav-h) items-center justify-between">
+      <div className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-paper">
+        <nav aria-label="Primary" className="px-page flex h-(--nav-h) items-center justify-between text-[15px] font-medium">
           <Link
             href="/"
             aria-label={ui.homeLabel}
@@ -105,25 +95,33 @@ export function Nav() {
             }}
           >
             <LogoMark className="size-4" />
-            <span className="font-medium">{site.name}</span>
+            <span>{site.name}</span>
           </Link>
 
-          <Clock prefix={site.city} className="absolute left-1/2 hidden -translate-x-1/2 md:inline" />
-
-          <ul className="hidden items-center gap-6 md:flex">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={(e) => onNavClick(e, item.href)}
-                  className="flex h-11 items-center underline-offset-4 hover:underline aria-[current=page]:underline"
-                  aria-current={item.href === pathname ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="hidden items-center gap-8 md:flex">
+            <ul className="flex items-center gap-8">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={(e) => onNavClick(e, item.href)}
+                    className="nav-link flex h-11 items-center"
+                    aria-current={item.href === pathname ? "page" : undefined}
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {showCta ? (
+              <Link
+                href={ui.startProject.href}
+                className="flex h-9 items-center bg-ink px-4 text-paper transition-opacity duration-300 can-hover:hover:opacity-85"
+              >
+                {ui.startProject.label}
+              </Link>
+            ) : null}
+          </div>
 
           <button
             ref={toggle}
@@ -162,11 +160,19 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <div className="text-meta text-muted flex items-center justify-between">
-            <a href={`mailto:${site.contact.email}`} className="flex min-h-11 items-center">
+          <div className="flex flex-col gap-6">
+            {showCta ? (
+              <Link
+                href={ui.startProject.href}
+                onClick={() => setOpen(false)}
+                className="flex h-12 items-center justify-center bg-paper px-4 text-[15px] font-medium text-ink"
+              >
+                {ui.startProject.label}
+              </Link>
+            ) : null}
+            <a href={`mailto:${site.contact.email}`} className="text-meta text-muted flex min-h-11 w-fit items-center">
               {site.contact.email}
             </a>
-            <Clock prefix={site.city} />
           </div>
         </div>
       ) : null}

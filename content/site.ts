@@ -69,6 +69,8 @@ export const ui = {
   homeLabel: "Voyager — home",
   backToTop: "Back to top",
   newTab: ", opens in a new tab",
+  /** The small ink button in the nav (hidden on /contact). */
+  startProject: { label: "Start a project", href: "/contact" },
 } as const;
 
 /* ------------------------------------------------------------------ */

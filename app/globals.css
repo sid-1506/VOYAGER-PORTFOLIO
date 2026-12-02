@@ -51,7 +51,7 @@
   --page-x: 16px;
   --gutter: 16px;
   --section: 120px;
-  --nav-h: 56px;
+  --nav-h: 64px;
 }
 
 @media (min-width: 768px) {
@@ -128,6 +128,9 @@
 
 @layer base {
   html {
+    /* Anything scrolled into view (anchors, focus, Next's own scroll on
+       navigation) lands below the fixed nav. */
+    scroll-padding-top: var(--nav-h);
     background-color: var(--color-paper);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
@@ -188,7 +191,42 @@
   }
 }
 
-/* ---------- Text link (the only button style) ---------- */
+/* ---------- Nav links ---------- */
+
+/* 1px underline: drawn in from the left on hover, always on for the current page. */
+.nav-link > span {
+  position: relative;
+}
+
+.nav-link > span::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-power3);
+}
+
+.nav-link[aria-current="page"] > span::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover > span::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link > span::after {
+    transition: none;
+  }
+}
+
+/* ---------- Text link ---------- */
 
 /* "Start a project →": plain text, 1px underline, arrow nudges on hover.
    44px tall hit area without changing the visual size. */

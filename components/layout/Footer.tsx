@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BackToTop } from "@/components/layout/BackToTop";
-import { Clock } from "@/components/layout/Clock";
 import { footer, isTodo, nav, site } from "@/content/site";
 
 const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4";
@@ -26,7 +25,6 @@ export function Footer() {
         <div className="col-span-6 md:col-span-3">
           <p className="text-muted">{footer.labels.studio}</p>
           <p className="mt-3">{site.location}</p>
-          <Clock className="mt-1 block" />
         </div>
 
         <nav aria-label="Footer" className="col-span-6 md:col-span-2">
