@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  async redirects() {
+    return [{ source: "/crew", destination: "/about", permanent: true }];
+  },
   partialPrefetching: true,
   experimental: {
     // Turbopack's persistent cache (on by default) produced a stale globals.css on

@@ -1,25 +1,14 @@
 import { Footer } from "@/components/layout/Footer";
-import { Approach } from "@/components/sections/Approach";
-import { CrewRow } from "@/components/sections/CrewRow";
-import { CTA } from "@/components/sections/CTA";
-import { Hero } from "@/components/sections/Hero";
-import { Marquee } from "@/components/sections/Marquee";
-import { Projects } from "@/components/sections/Projects";
-import { Services } from "@/components/sections/Services";
-import { Statement } from "@/components/sections/Statement";
+import { MaskText } from "@/components/motion/MaskText";
+import { home } from "@/content/site";
 
 export default function Home() {
   return (
     <>
-      <main>
-        <Hero />
-        <Statement />
-        <Marquee />
-        <Services />
-        <Projects />
-        <Approach />
-        <CrewRow />
-        <CTA />
+      <main className="px-page pb-section pt-[calc(var(--nav-h)+80px)]">
+        <div className="grid-12">
+          <MaskText as="h1" lines={home.hero.headline} className="text-display col-span-12 md:col-start-2 md:col-span-11" />
+        </div>
       </main>
       <Footer />
     </>

@@ -1,10 +1,10 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
 /*
  * VOYAGER design tokens.
- * Two colours only: ink + paper. Everything else is one of them at reduced opacity.
+ * Two colours only: ink + paper. Everything else is ink at reduced opacity.
  * The default Tailwind palette is removed so no other hue can slip in.
+ * The hex values live here and nowhere else (layout themeColor excepted).
  */
 @theme {
   --color-*: initial;
@@ -12,34 +12,34 @@
   --color-paper: #eaeae7;
 
   --font-*: initial;
-  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
+    "Helvetica Neue", Arial, sans-serif;
+  /* Dotted face. Contact page service selector only. */
+  --font-dot: var(--font-doto), ui-monospace, monospace;
 
-  /* Type scale. Display + heading are set in UPPERCASE (add `uppercase`):
-     looser tracking than lowercase so capitals never touch. */
-  --text-display: clamp(4rem, 13vw, 14rem);
-  --text-display--line-height: 0.9;
-  --text-display--letter-spacing: -0.03em;
-  --text-display--font-weight: 500;
+  /* Type scale. Six sizes, used with discipline. Large sizes are weight 400. */
+  --text-display: clamp(3.5rem, 11vw, 11rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.04em;
 
-  --text-heading: clamp(2.5rem, 6vw, 6rem);
-  --text-heading--line-height: 0.9;
+  --text-heading: clamp(2.25rem, 5vw, 4.5rem);
+  --text-heading--line-height: 1;
   --text-heading--letter-spacing: -0.03em;
-  --text-heading--font-weight: 500;
 
-  --text-statement: clamp(1.5rem, 2.4vw, 2.25rem);
-  --text-statement--line-height: 1.15;
-  --text-statement--letter-spacing: -0.02em;
-  --text-statement--font-weight: 400;
+  --text-title: clamp(1.75rem, 3.2vw, 3rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.02em;
 
-  --text-label: 0.6875rem; /* 11px */
-  --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.01em;
+  --text-lead: clamp(1.25rem, 1.8vw, 1.625rem);
+  --text-lead--line-height: 1.3;
+  --text-lead--letter-spacing: -0.01em;
 
-  --text-nav: 0.8125rem; /* 13px */
-  --text-nav--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
 
-  /* Shape: corner radius is 0 everywhere (no radius token). Shapes come only from
-     the logo: circle, arc, dot and 1px hairlines. */
+  --text-meta: 0.8125rem; /* 13px */
+  --text-meta--line-height: 1.35;
 
   /* Motion */
   --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -47,37 +47,37 @@
 }
 
 :root {
-  --ink: #0b0b0b;
-  --paper: #eaeae7;
-  --muted: rgb(11 11 11 / 0.55);
-  --hairline: rgb(11 11 11 / 0.12);
-  --guide: rgb(11 11 11 / 0.05);
-  /* Foreground / background pair used by buttons; flipped on ink sections. */
-  --fg: var(--ink);
-  --bg: var(--paper);
+  /* Muted is ink at 60%, not 55%: 55% measures 4.2:1 on paper, below WCAG AA for
+     13px text. 60% measures 4.9:1. */
+  --muted: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  --hairline: color-mix(in srgb, var(--color-ink) 12%, transparent);
   --page-x: 16px;
   --gutter: 16px;
-  /* The one spacing token between sections (8px scale). */
-  --section: 96px;
+  --section: 120px;
+  --nav-h: 56px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --page-x: 24px;
+    --page-x: 32px;
     --gutter: 24px;
     --section: 160px;
   }
 }
 
-/* Inverted sections flip the semantic tokens so children can stay generic. */
+@media (min-width: 1280px) {
+  :root {
+    --page-x: 48px;
+    --section: 200px;
+  }
+}
+
+/* The one ink block (footer, mobile menu) flips the semantic tokens. */
 .invert-section {
-  --muted: rgb(234 234 231 / 0.55);
-  --hairline: rgb(234 234 231 / 0.12);
-  --guide: rgb(234 234 231 / 0.08);
-  --fg: var(--paper);
-  --bg: var(--ink);
-  background-color: var(--ink);
-  color: var(--paper);
+  --muted: color-mix(in srgb, var(--color-paper) 62%, transparent);
+  --hairline: color-mix(in srgb, var(--color-paper) 16%, transparent);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 /* Real hover devices only (mouse / trackpad). */
@@ -89,6 +89,8 @@
   padding-inline: var(--page-x);
 }
 
+/* 12 columns, full bleed minus page padding. On desktop (md+) column 1 is the
+   margin the home-page trajectory runs through; content starts at column 2. */
 @utility grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -119,27 +121,19 @@
   padding-bottom: var(--section);
 }
 
-/* Clip wrapper used for "rise from a mask" reveals. The padding gives ascenders and
-   descenders room at tight line-heights; the negative margin cancels it in layout,
-   so nothing is clipped at rest. Shared by every masked reveal. */
-@utility mask-line {
-  display: block;
-  overflow: clip;
-  padding-block: 0.14em 0.26em;
-  margin-block: -0.14em -0.26em;
-}
-
 /* ---------- Base ---------- */
 
 @layer base {
   html {
-    background-color: var(--paper);
-    color: var(--ink);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -147,14 +141,38 @@
     overflow-x: clip;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Anchor targets land below the fixed nav. */
+  [id] {
+    scroll-margin-top: var(--nav-h);
+  }
+
   ::selection {
-    background-color: var(--ink);
-    color: var(--paper);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .invert-section ::selection {
-    background-color: var(--paper);
-    color: var(--ink);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   :focus-visible {
@@ -167,86 +185,85 @@
   }
 }
 
-/* Split characters are inline-blocks, which would allow line breaks inside a word. */
-.mt-word {
-  white-space: nowrap;
-}
+/* ---------- Text link (the only button style) ---------- */
 
-/* SplitText char masks (MaskText): same room as .mask-line. */
-.mt-char-mask {
-  padding-block: 0.14em 0.26em;
-  margin-block: -0.14em -0.26em;
-}
-
-/* ---------- Button (the only button style) ---------- */
-
-.vy-btn {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+/* "Start a project →": plain text, 1px underline, arrow nudges on hover.
+   44px tall hit area without changing the visual size. */
+.vy-link {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
-  height: 48px;
-  padding-inline: 24px;
-  border: 1px solid var(--fg);
-  color: var(--fg);
-  font-size: 14px;
-  line-height: 1;
-  white-space: nowrap;
-  transition: color 0.5s var(--ease-out-expo);
+  gap: 0.5em;
+  min-height: 44px;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: currentColor;
+  transition: text-decoration-color 0.4s var(--ease-out-power3);
 }
 
-.vy-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--fg);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.6s var(--ease-out-expo);
+.vy-link-arrow {
+  display: inline-block;
+  text-decoration: none;
+  transition: transform 0.5s var(--ease-out-expo);
 }
 
-.vy-btn-arrow {
-  transition: transform 0.6s var(--ease-out-expo);
-}
-
-@media (hover: hover) {
-  .vy-btn:hover {
-    color: var(--bg);
+@media (hover: hover) and (pointer: fine) {
+  .vy-link:hover {
+    text-decoration-color: transparent;
   }
-  .vy-btn:hover::before {
-    transform: scaleX(1);
-  }
-  .vy-btn:hover .vy-btn-arrow {
-    transform: translateX(4px);
+  .vy-link:hover .vy-link-arrow {
+    transform: translateX(0.25em);
   }
 }
 
-.vy-btn:focus-visible {
-  color: var(--bg);
-  outline: 1px solid var(--fg);
-  outline-offset: 4px;
-}
-
-.vy-btn:focus-visible::before {
-  transform: scaleX(1);
-}
-
-.vy-btn:disabled {
+.vy-link:disabled {
   opacity: 0.4;
   pointer-events: none;
 }
 
-/* ---------- Preloader ---------- */
+/* ---------- Mask rise (MaskText) ---------- */
 
-/* Lock native scroll while the preloader is on screen (Lenis is stopped separately). */
-html:has([data-preloader]) {
-  overflow: hidden;
+/* Each line rises from its own mask once, on first paint. Pure CSS, so there is
+   no flash before hydration. The padding gives descenders room at tight
+   line-heights; the negative margin cancels it in layout. */
+.mask-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.16em;
 }
 
-/* LogoSpin.svg animation, for small inline spinners. */
+.mask-line > span {
+  display: block;
+  animation: vy-rise 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+
+@keyframes vy-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-line > span {
+    animation: vy-fade 0.4s linear both;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes vy-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* LogoSpin.svg animation, for the small sending indicator. */
 .vy-spin-ring {
   transform-origin: 50px 50px;
   animation: vy-spin 1.2s linear infinite;
@@ -259,12 +276,6 @@ html:has([data-preloader]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-  }
-
   .vy-spin-ring {
     animation-duration: 4s;
   }

@@ -1,25 +1,20 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, useGSAP, EASE, DUR, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 /**
- * Fade + rise when the element enters the viewport.
- * With reduced motion it only fades.
+ * Direct children fade in, staggered, once, when the group enters the viewport.
+ * Not scroll-linked. Reduced motion: no animation.
  */
 export function Reveal({
   children,
   className = "",
-  delay = 0,
-  y = 24,
-  stagger = 0,
+  stagger = 0.06,
   as: Tag = "div",
 }: {
   children: ReactNode;
   className?: string;
-  delay?: number;
-  y?: number;
-  /** If > 0, direct children are staggered instead of the wrapper. */
   stagger?: number;
   as?: ElementType;
 }) {
@@ -28,17 +23,14 @@ export function Reveal({
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el) return;
-      const targets = stagger > 0 ? Array.from(el.children) : el;
-      const reduced = prefersReducedMotion();
-      gsap.from(targets, {
+      if (!el || prefersReducedMotion()) return;
+      gsap.from(el.children, {
         autoAlpha: 0,
-        y: reduced ? 0 : y,
-        duration: reduced ? 0.6 : DUR.base,
-        ease: EASE.out,
-        delay,
+        y: 16,
+        duration: 0.8,
+        ease: "power3.out",
         stagger,
-        scrollTrigger: { trigger: el, start: "top 85%", once: true },
+        scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none", once: true },
       });
     },
     { scope: ref },

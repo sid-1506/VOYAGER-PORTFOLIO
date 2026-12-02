@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Doto, Inter } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
-import { IntroProvider } from "@/components/motion/Intro";
-import { Preloader } from "@/components/motion/Preloader";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { site } from "@/content/site";
+import { seo, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
+/** Fallback for non-Apple devices; Apple devices use the system SF Pro. */
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -15,27 +13,36 @@ const inter = Inter({
   display: "swap",
 });
 
+/** Dotted face, used only by the contact page's service selector. */
+const doto = Doto({
+  variable: "--font-doto",
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: site.seo.title,
+    default: seo.home.title,
     template: `%s — ${site.name}`,
   },
-  description: site.seo.description,
+  description: seo.home.description,
   applicationName: site.name,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: site.name,
-    title: site.seo.title,
-    description: site.seo.description,
+    title: seo.home.title,
+    description: seo.home.description,
     locale: "en_IN",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: site.seo.title,
-    description: site.seo.description,
+    title: seo.home.title,
+    description: seo.home.description,
   },
 };
 
@@ -46,23 +53,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${doto.variable}`}>
       <body>
-        {/* Without JS the preloader could never finish, so hide it. */}
-        <noscript>
-          <style>{"[data-preloader]{display:none!important}"}</style>
-        </noscript>
-        <SmoothScroll>
-          <IntroProvider>
-            <Preloader />
-            <Nav />
-            {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
-                per-page ids would be duplicated. */}
-            <div id="main" tabIndex={-1} className="outline-none">
-              {children}
-            </div>
-          </IntroProvider>
-        </SmoothScroll>
+        <Nav />
+        {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
+            per-page ids would be duplicated. */}
+        <div id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
       </body>
     </html>
   );
