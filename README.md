@@ -25,12 +25,11 @@ Animations run slower in `pnpm dev` than in a production build. Judge timing wit
 
 ## Editing content
 
-All text and data live in **`content/site.ts`**: copy, services, projects, team, contact form labels and UI wording. Components don't hard-code text.
+All text and data live in **`content/site.ts`**: copy, services, projects, contact form labels and UI wording. Components don't hard-code text.
 
 - Values marked `// TODO:` are guesses waiting for confirmation; strings starting with `[TODO` are unknown and hidden.
 - Use typographic punctuation in copy: ’ “ ” — –.
 - **Add a project:** put a screenshot in `public/projects/`, then add an entry to `projects`. It appears in the home work list and in About → Work abroad (the first project is the large feature).
-- **Add a team member:** put a portrait in `public/team/` (kebab-case `.jpg`), then add an entry to `about.team.members` with the image's width and height.
 - **Social links:** add entries to `site.socials`; the footer shows the column only when the list has entries.
 
 ## Environment variables
@@ -72,7 +71,7 @@ app/
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
   brand/       logo mark + spinner as inline SVG components
-  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal, Reveal
+  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
   layout/      Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote
   contact/     ContactForm, ServiceSelector (Doto)
@@ -92,6 +91,6 @@ lib/                    gsap setup, native scroll helpers, fonts (Doto), contact
 
 - Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 56px nav via `scroll-margin-top`.
 - Scroll-linked tweens use `scrub: true`, never a number. Reveal-on-enter tweens play once. No pinning.
-- Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview, the team fades in once.
+- Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview.
 - **Trajectory** (`components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
 - Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal.
