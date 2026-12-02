@@ -4,13 +4,9 @@ import { Footer } from "@/components/layout/Footer";
 import { MaskText } from "@/components/motion/MaskText";
 import { TitleStroke } from "@/components/motion/TitleStroke";
 import { contact, seo, site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: seo.contact.title,
-  description: seo.contact.description,
-  alternates: { canonical: "/contact" },
-  openGraph: { url: "/contact", title: `${seo.contact.title} — Voyager`, description: seo.contact.description },
-};
+export const metadata: Metadata = pageMetadata({ path: "/contact", ...seo.contact });
 
 export default function ContactPage() {
   return (

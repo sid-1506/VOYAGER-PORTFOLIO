@@ -7,13 +7,9 @@ import { Team } from "@/components/sections/about/Team";
 import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
 import { ClosingQuote } from "@/components/sections/ClosingQuote";
 import { seo } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: seo.about.title,
-  description: seo.about.description,
-  alternates: { canonical: "/about" },
-  openGraph: { url: "/about", title: `${seo.about.title} — Voyager`, description: seo.about.description },
-};
+export const metadata: Metadata = pageMetadata({ path: "/about", ...seo.about });
 
 export default function AboutPage() {
   return (

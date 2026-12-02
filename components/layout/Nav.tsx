@@ -162,7 +162,7 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <div className="text-meta text-muted flex items-end justify-between">
+          <div className="text-meta text-muted flex items-center justify-between">
             <a href={`mailto:${site.contact.email}`} className="flex min-h-11 items-center">
               {site.contact.email}
             </a>

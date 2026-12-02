@@ -1,7 +1,7 @@
 # Voyager — website
 
 Marketing site for Voyager, a Mumbai-based tech studio.
-Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · GSAP (ScrollTrigger, SplitText) · Lenis · Three.js via React Three Fiber · Resend · zod.
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · GSAP (ScrollTrigger, DrawSVG, MotionPath) · Resend · zod. Native browser scrolling, no smoothing library.
 
 ## Run it locally
 
@@ -25,21 +25,20 @@ Animations run slower in `pnpm dev` than in a production build. Judge timing wit
 
 ## Editing content
 
-All text lives in **`content/site.ts`**: copy, services, projects, team, contact form labels and UI wording. Components don't hard-code text.
+All text and data live in **`content/site.ts`**: copy, services, projects, team, contact form labels and UI wording. Components don't hard-code text.
 
-- Search that file for `[TODO` to find anything still missing.
-- To add social links, add entries to `site.socials`. The footer only shows the Social column when the list has entries.
-- To add a team member, drop a photo in `public/team/` (kebab-case `.jpg`, portrait), then add an entry to `team.members` with the image's width and height.
-- To add a project, add a screenshot to `public/projects/`, then add an entry to `projects.items`. The stacked-card animation adapts to any number of cards.
-
-Brand assets live in `public/brand/`. The logo is also inlined as React components in `components/brand/Mark.tsx`, so the preloader and the 3D scene can animate its parts.
+- Values marked `// TODO:` are guesses waiting for confirmation; strings starting with `[TODO` are unknown and hidden.
+- Use typographic punctuation in copy: ’ “ ” — –.
+- **Add a project:** put a screenshot in `public/projects/`, then add an entry to `projects`. It appears in the home work list and in About → Work abroad (the first project is the large feature).
+- **Add a team member:** put a portrait in `public/team/` (kebab-case `.jpg`), then add an entry to `about.team.members` with the image's width and height.
+- **Social links:** add entries to `site.socials`; the footer shows the column only when the list has entries.
 
 ## Environment variables
 
 | Variable | Required | What it is |
 | --- | --- | --- |
 | `RESEND_API_KEY` | yes, for the contact form | API key from https://resend.com/api-keys |
-| `CONTACT_TO_EMAIL` | yes, for the contact form | Inbox that receives call requests |
+| `CONTACT_TO_EMAIL` | yes, for the contact form | Inbox that receives enquiries: `voyagertalk@gmail.com` |
 | `CONTACT_FROM_EMAIL` | yes, for the contact form | Sender address, e.g. `Voyager <hello@yourdomain.com>`. Its domain must be verified in Resend. Before that, Resend only allows `onboarding@resend.dev`, and only to your own Resend account email. |
 | `NEXT_PUBLIC_SITE_URL` | optional | Canonical URL once you have a custom domain. If it's empty on Vercel, the `*.vercel.app` production URL is used for the sitemap, robots and Open Graph tags. |
 
@@ -47,11 +46,11 @@ If the three email variables are missing, the form still validates, but `/api/co
 
 ## Contact form
 
-- The same zod schema (`lib/contact-schema.ts`) validates on the client and on the server.
-- Dates and times are in IST: past dates are disabled, and today's past slots are disabled. Slots run from 10:00 to 18:30 IST in 30-minute steps; the last call ends at 19:00.
-- The email goes to `CONTACT_TO_EMAIL`. Its reply-to is the visitor's email, and its subject is `New call request — {name}, {company}`. It contains an HTML table plus a plain-text version, with a `.ics` calendar invite attached.
-- Spam protection: a hidden honeypot field (bots that fill it get a fake success), plus an in-memory rate limit of 5 requests per 10 minutes per IP.
-  - On Vercel the limit applies per serverless instance, so it's a soft limit. For a global limit, swap `lib/rate-limit.ts` for Upstash Redis or Vercel KV.
+- The same zod schema (`lib/contact-schema.ts`) validates on the client and on the server. The service options come from `content/site.ts`, plus “Something else”; at least one is required.
+- Required: name, email, at least one service, message. Optional: company, phone, budget, preferred call date and IST time (10:00–18:30 in 30-minute steps; past slots today are disabled).
+- The email goes to `CONTACT_TO_EMAIL` with reply-to set to the visitor, subject `New enquiry — {name}, {company}`, an HTML table and a plain-text version. A `.ics` invite is attached only when both a date and a time were chosen.
+- Spam and abuse: a hidden honeypot (bots get a fake success), an in-memory rate limit of 5 requests per 10 minutes per IP, and a 20 KB body cap (checked on the bytes read, not just the header).
+  - On Vercel the rate limit applies per serverless instance, so it's a soft limit. For a global limit, swap `lib/rate-limit.ts` for Upstash Redis or Vercel KV.
 
 ## Deploy on Vercel
 
@@ -65,40 +64,34 @@ If the three email variables are missing, the form still validates, but `/api/co
 
 ```
 app/
-  layout.tsx            fonts, metadata, Lenis, preloader, nav
-  page.tsx              home page sections
-  contact/page.tsx      contact page
-  crew/page.tsx         the crew
-  api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit)
+  layout.tsx            fonts, metadata, nav
+  page.tsx              home: hero, feature image, what we build, work, how we work, closing quote
+  about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
+  contact/page.tsx      contact
+  api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
   brand/       logo mark + spinner as inline SVG components
-  motion/      Preloader, SmoothScroll (Lenis↔ScrollTrigger), MaskText, Reveal, Doodle (scroll line), Intro state
-  layout/      Nav (+ mobile menu), Footer, Clock, GridGuides
-  sections/    Hero, HeroVisual, HeroScene (Three.js), Statement, Marquee, Services, Projects, Approach, CrewRow, Team (crew grid), CTA
-  contact/     ContactForm, Calendar, ContactParallax
-  ui/          Label "( … )", Button / ButtonLink (the one button style)
+  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal, Reveal
+  layout/      Nav (+ mobile menu), Footer, Clock, BackToTop
+  sections/    home/*, about/*, ClosingQuote
+  contact/     ContactForm, ServiceSelector (Doto)
+  ui/          TextLink / TextButton (the one link style)
 content/site.ts         ALL editable content
-lib/                    config (grid guides flag), gsap setup, loading registry, logo point sampling, contact schema, ics, rate limit, site URL
+lib/                    gsap setup, native scroll helpers, fonts (Doto), contact schema, ics, rate limit, site URL
 ```
 
 ## Design system
 
-- **Two colours only:** `ink #0B0B0B` and `paper #EAEAE7` (`app/globals.css`). Tailwind's default palette is removed, so other colours can't be used by accident.
-  - Muted text is ink at 55%; hairlines are ink at 12%.
-  - `.invert-section` flips both for ink sections.
-- **Type:** Inter, variable, with the optical-size axis. Utilities: `text-display`, `text-heading`, `text-statement`, `text-label`, `text-nav`.
-- **Layout:** `px-page` (16px / 24px), `grid-12` (every element starts and ends on a column line; section labels in columns 1–2, headings from column 3), `py-section` (one spacing token between sections: 96px mobile / 160px desktop, all spacing on an 8px scale).
-- **Shapes:** only those from the logo (circle, arc, dot, 1px hairlines). Corner radius is 0 everywhere.
-- **Display type** (`text-display`, `text-heading`) is set in UPPERCASE with -0.03em tracking and 0.9 line-height.
-- **Grid guides:** faint column lines on desktop, toggled by `showGridGuides` in `lib/config.ts`.
-- **Scroll doodle** (home page): `components/motion/Doodle.tsx`. Each section that hosts a segment needs `relative isolate`; mark the label to orbit with `data-doodle-orbit` and the final button with `data-doodle-target`.
-- **Motion:** easings are power3.out / expo.out, with durations of 0.8–1.4s. Every animation has a `prefers-reduced-motion` fallback: no pinning, scrubbing or WebGL, just simple fades.
+- **Colour:** ink `#0B0B0B` and paper `#EAEAE7`, defined once in `app/globals.css`. Muted text is ink at 60% (55% fails WCAG AA at 13px); hairlines are ink at 12%. The footer is the one ink block.
+- **Type:** the system SF Pro on Apple devices, Inter (via `next/font`) elsewhere. Large sizes are weight 400. Six sizes only: `text-display`, `text-heading`, `text-title`, `text-lead`, body (16px), `text-meta` (13px). Sentence case everywhere. Doto (`font-dot`) is used only by the contact service selector.
+- **Layout:** `px-page` (16 / 32 / 48px), `grid-12`, `py-section` (120 / 160 / 200px). On desktop, column 1 is a margin for the trajectory line and content starts at column 2. Corners are 0; rules are 1px hairlines.
+- **Banned:** numbered labels (01, /01, Phase 01), “( label )” labels, counters and stat blocks, gradients, shadows, glows, rounded cards, pills, uppercase headings, filler words.
 
-## How the welcome screen works
+## Motion
 
-`components/motion/Preloader.tsx`:
-- A spinner turns while a counter climbs `(000)` → `(100)`. The counter tracks real tasks registered through `lib/loading.ts`: fonts, page load, and the hero scene's first frame.
-- The spinner then decelerates onto its upright position, cross-fades into the static mark, and slides left while `VOYAGER` appears letter by letter. Then it holds, and the screen wipes upward.
-- **Timing:** all timings are in the `T` object at the top of the file. In local production builds, the first visit is gone in about 3.0–3.3s. Each task finishing adds a `performance.mark("voyager:loaded:…")` that you can see in DevTools.
-- **Repeat visits:** within the same browser session, the intro is a 0.6s fade (via sessionStorage). To see the full intro again, clear it with `sessionStorage.clear()`.
+- Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 56px nav via `scroll-margin-top`.
+- Scroll-linked tweens use `scrub: true`, never a number. Reveal-on-enter tweens play once. No pinning.
+- Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview, the team fades in once.
+- **Trajectory** (`components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
+- Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal.

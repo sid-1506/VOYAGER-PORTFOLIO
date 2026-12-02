@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
 import { seo, site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -15,26 +16,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: seo.home.title,
-    template: `%s — ${site.name}`,
-  },
-  description: seo.home.description,
   applicationName: site.name,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    title: seo.home.title,
-    description: seo.home.description,
-    locale: "en_IN",
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: seo.home.title,
-    description: seo.home.description,
-  },
+  ...pageMetadata({ path: "/", ...seo.home, absoluteTitle: true }),
+  title: { default: seo.home.title, template: `%s — ${site.name}` },
 };
 
 export const viewport: Viewport = {
