@@ -60,7 +60,7 @@ export function Footer() {
 
       {/* Wordmark sized to the container width, so it never overflows. */}
       <div aria-hidden="true" className="@container mt-20 select-none md:mt-32">
-        <p className="text-[30cqw] leading-[0.78] tracking-tighter">{site.name}</p>
+        <p className="text-[30cqw] leading-[0.95] tracking-tighter">{site.name}</p>
       </div>
 
       <div className="text-meta text-muted mt-6 flex items-center justify-between border-t border-hairline py-2">

@@ -1,4 +1,5 @@
 import { Footer } from "@/components/layout/Footer";
+import { Trajectory } from "@/components/motion/Trajectory";
 import { ClosingQuote } from "@/components/sections/ClosingQuote";
 import { FeatureImage } from "@/components/sections/home/FeatureImage";
 import { Hero } from "@/components/sections/home/Hero";
@@ -16,6 +17,7 @@ export default function Home() {
         <WorkList />
         <Process />
         <ClosingQuote />
+        <Trajectory />
       </main>
       <Footer />
     </>
