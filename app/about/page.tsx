@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/layout/Footer";
-import { MaskText } from "@/components/motion/MaskText";
-import { TitleStroke } from "@/components/motion/TitleStroke";
-import { about, seo } from "@/content/site";
+import { Intro } from "@/components/sections/about/Intro";
+import { ServiceSpecs } from "@/components/sections/about/ServiceSpecs";
+import { Story } from "@/components/sections/about/Story";
+import { Team } from "@/components/sections/about/Team";
+import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
+import { ClosingQuote } from "@/components/sections/ClosingQuote";
+import { seo } from "@/content/site";
 
 export const metadata: Metadata = {
   title: seo.about.title,
@@ -14,11 +18,13 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <main className="px-page pb-section relative pt-[calc(var(--nav-h)+80px)]">
-        <div className="grid-12">
-          <MaskText as="h1" lines={about.title} data-title-stroke="" className="text-display col-span-12 md:col-start-2 md:col-span-11" />
-        </div>
-        <TitleStroke />
+      <main>
+        <Intro />
+        <Story />
+        <ServiceSpecs />
+        <WorkAbroad />
+        <Team />
+        <ClosingQuote />
       </main>
       <Footer />
     </>
