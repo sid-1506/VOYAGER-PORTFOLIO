@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Clock } from "@/components/layout/Clock";
+import { FooterWordmark } from "@/components/layout/FooterWordmark";
 import { footer, isTodo, nav, site } from "@/content/site";
 
 const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4";
@@ -58,13 +59,11 @@ export function Footer() {
         ) : null}
       </div>
 
-      {/* Wordmark sized to the container width, so it never overflows. */}
-      <div aria-hidden="true" className="@container mt-20 select-none md:mt-32">
-        <p className="text-[30cqw] leading-[0.95] tracking-tighter">{site.name}</p>
-      </div>
+      <FooterWordmark />
 
-      <div className="text-meta text-muted mt-6 flex items-center justify-between border-t border-hairline py-2">
+      <div className="text-meta text-muted mt-6 flex flex-wrap items-center justify-between gap-x-6 border-t border-hairline py-2">
         <span>{footer.copyright}</span>
+        <span className="order-last w-full pb-2 sm:order-0 sm:w-auto sm:pb-0">{footer.imageCredit}</span>
         <BackToTop />
       </div>
     </footer>

@@ -219,9 +219,63 @@ export const closing = {
   cta: { label: "Let’s talk", href: "/contact" },
 } as const;
 
+export type CreditedImage = {
+  src: string;
+  width: number;
+  height: number;
+  /** Kept for reuse; in the footer wordmark the imagery is decorative. */
+  alt: string;
+  /** Official NASA/JPL page the original was downloaded from (original in _sources/voyager/). */
+  source: string;
+  credit: string;
+  /**
+   * Evens out brightness across the set: a flat grey laid over the image with
+   * `screen` (lifts a dark image) or `multiply` (tones down a light one).
+   * 0–1, where 0 is black and 1 is white.
+   */
+  tone: { blend: "screen" | "multiply"; grey: number };
+};
+
 export const footer = {
   labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Social" },
   copyright: `© ${site.year} Voyager`,
+  /** Shown in the bottom row. No NASA logo and no implied endorsement. */
+  imageCredit: "Spacecraft imagery: NASA and NASA/JPL-Caltech",
+  /**
+   * Voyager 1 imagery that fills the footer wordmark, left to right as one strip.
+   * The first image is the main one: reduced motion shows it alone, static.
+   * All three: NASA/JPL works, not marked as third-party copyright.
+   * Terms: nasa.gov/nasa-brand-center/images-and-media and jpl.nasa.gov/jpl-image-use-policy.
+   */
+  wordmarkImages: [
+    {
+      src: "/images/voyager/voyager-1-interstellar.jpg",
+      width: 2400,
+      height: 1350,
+      alt: "Artist’s concept of the Voyager 1 spacecraft entering interstellar space, its white dish antenna facing a field of stars.",
+      source: "https://science.nasa.gov/photojournal/voyager-1-entering-interstellar-space-artist-concept/", // PIA17462
+      credit: "NASA/JPL-Caltech",
+      tone: { blend: "screen", grey: 0.38 },
+    },
+    {
+      src: "/images/voyager/voyager-1-kennedy-1977.jpg",
+      width: 1886,
+      height: 2400,
+      alt: "Black-and-white photo of the Voyager 1 spacecraft, dish antenna above its instrument bus, at Kennedy Space Center in August 1977.",
+      source: "https://images.nasa.gov/details/101-KSC-77P-229",
+      credit: "NASA",
+      tone: { blend: "multiply", grey: 0.78 },
+    },
+    {
+      src: "/images/voyager/voyager-artist-concept.jpg",
+      width: 2400,
+      height: 1984,
+      alt: "Artist’s concept of a Voyager spacecraft in deep space, its dish antenna pointed back towards Earth.",
+      source: "https://science.nasa.gov/photojournal/artists-concept-of-voyager/", // PIA04495
+      credit: "NASA/JPL",
+      tone: { blend: "screen", grey: 0.38 },
+    },
+  ] satisfies CreditedImage[],
 } as const;
 
 /* ------------------------------------------------------------------ */
