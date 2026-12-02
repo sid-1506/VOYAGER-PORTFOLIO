@@ -18,7 +18,7 @@ export default function ContactPage() {
           <MaskText as="h1" lines={contact.title} className="text-display col-span-12 md:col-start-2 md:col-span-11" />
           <p className="text-lead col-span-12 mt-8 md:col-start-2 md:col-span-6">{contact.intro}</p>
           <a href={`mailto:${site.contact.email}`} className="vy-link text-lead col-span-12 w-fit md:col-start-2">
-            {site.contact.email}
+            <span className="vy-link-text">{site.contact.email}</span>
           </a>
         </div>
       </main>

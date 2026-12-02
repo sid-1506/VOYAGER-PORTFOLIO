@@ -1,4 +1,4 @@
-import type { ElementType } from "react";
+import type { CSSProperties, ElementType, HTMLAttributes } from "react";
 
 /**
  * Lines rise from their own mask once, on first paint (pure CSS, see .mask-line
@@ -9,16 +9,15 @@ import type { ElementType } from "react";
 export function MaskText({
   lines,
   as: Tag = "span",
-  className = "",
+  ...props
 }: {
   lines: readonly string[];
   as?: ElementType;
-  className?: string;
-}) {
+} & HTMLAttributes<HTMLElement> & { [key: `data-${string}`]: string }) {
   return (
-    <Tag className={className}>
+    <Tag {...props}>
       {lines.map((line, i) => (
-        <span key={i} className="mask-line" style={{ "--i": i } as React.CSSProperties}>
+        <span key={i} className="mask-line" style={{ "--i": i } as CSSProperties}>
           <span>{line}</span>
         </span>
       ))}

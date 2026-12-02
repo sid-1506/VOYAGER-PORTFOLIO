@@ -8,7 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 function Inner({ children, arrow }: { children: ReactNode; arrow: string }) {
   return (
     <>
-      <span>{children}</span>
+      <span className="vy-link-text">{children}</span>
       <span aria-hidden="true" className="vy-link-arrow">
         {arrow}
       </span>

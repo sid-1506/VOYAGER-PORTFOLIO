@@ -194,6 +194,9 @@
   align-items: center;
   gap: 0.5em;
   min-height: 44px;
+}
+
+.vy-link-text {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
@@ -203,12 +206,11 @@
 
 .vy-link-arrow {
   display: inline-block;
-  text-decoration: none;
   transition: transform 0.5s var(--ease-out-expo);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .vy-link:hover {
+  .vy-link:hover .vy-link-text {
     text-decoration-color: transparent;
   }
   .vy-link:hover .vy-link-arrow {
