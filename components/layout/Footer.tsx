@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { BackToTop } from "@/components/layout/BackToTop";
+import { Curtain } from "@/components/layout/Curtain";
+import { Wordmark } from "@/components/layout/Wordmark";
+import { creditLine } from "@/content/credits";
 import { footer, isTodo, nav, site } from "@/content/site";
 
 const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4";
@@ -9,25 +12,28 @@ export function Footer() {
   const socials = site.socials.filter((s) => !isTodo(s.href));
 
   return (
-    <footer className="invert-section px-page pt-24 md:pt-32">
-      <div className="grid-12">
-        <p className="text-heading col-span-12 md:col-span-9 md:col-start-2">{site.tagline}</p>
-      </div>
+    <footer className="site-footer invert-section px-page pt-16 md:pt-24 lg:pt-20">
+      <Curtain />
+      {/* lg+: the tagline and the columns share one row, so the whole footer fits
+          in the viewport and can sit under the page (Curtain). */}
+      <div className="grid-12 text-meta gap-y-10">
+        <p className="text-heading col-span-12 mb-4 md:col-span-9 md:col-start-2 lg:text-title lg:col-span-5 lg:col-start-2 lg:mb-0">
+          {site.tagline}
+        </p>
 
-      <div className="grid-12 text-meta mt-16 gap-y-10 md:mt-24">
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 md:col-start-2">
+        <div className="col-span-12 sm:col-span-6 md:col-span-4 md:col-start-2 lg:col-span-3 lg:col-start-7">
           <p className="text-muted">{footer.labels.email}</p>
-          <a href={`mailto:${site.contact.email}`} className={`${linkClass} text-lead`}>
+          <a href={`mailto:${site.contact.email}`} className={`${linkClass} text-lead lg:text-body`}>
             {site.contact.email}
           </a>
         </div>
 
-        <div className="col-span-6 md:col-span-3">
+        <div className="col-span-6 md:col-span-3 lg:col-span-2">
           <p className="text-muted">{footer.labels.studio}</p>
           <p className="mt-3">{site.location}</p>
         </div>
 
-        <nav aria-label="Footer" className="col-span-6 md:col-span-2">
+        <nav aria-label="Footer" className="col-span-6 md:col-span-2 lg:col-span-1">
           <p className="text-muted">{footer.labels.pages}</p>
           <ul className="mt-1">
             {nav.map((item) => (
@@ -56,13 +62,11 @@ export function Footer() {
         ) : null}
       </div>
 
-      {/* Wordmark sized to the container width, so it never overflows. */}
-      <div aria-hidden="true" className="@container mt-20 select-none md:mt-32">
-        <p className="text-[30cqw] leading-[0.95] tracking-tighter">{site.name}</p>
-      </div>
+      <Wordmark />
 
-      <div className="text-meta text-muted mt-6 flex items-center justify-between border-t border-hairline py-2">
+      <div className="text-meta text-muted flex flex-wrap items-center justify-between gap-x-6 border-t border-hairline py-2">
         <span>{footer.copyright}</span>
+        <span className="order-last w-full pb-1 sm:order-none sm:w-auto sm:pb-0">{creditLine}</span>
         <BackToTop />
       </div>
     </footer>

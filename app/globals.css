@@ -337,3 +337,49 @@
     font-size: min(3rem, 11svh);
   }
 }
+
+/* ---------- Footer wordmark ---------- */
+
+/* Sized to its container so it never overflows. The bottom padding gives the
+   descenders of "y" and "g" room above the hairline below. */
+.wordmark {
+  --strip-x: 0cqw;
+  font-size: 30cqw;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  padding-bottom: 0.14em;
+  color: var(--color-paper);
+}
+
+/* Filled with the image strip (four 16:9 images, each 50cqw wide), with the
+   same treatment as the hero tiles. Paper shows until the images load. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .wordmark {
+    color: transparent;
+    background-color: var(--color-paper);
+    background-repeat: no-repeat;
+    background-size: 50cqw 100%;
+    background-position:
+      var(--strip-x) 0,
+      calc(var(--strip-x) + 50cqw) 0,
+      calc(var(--strip-x) + 100cqw) 0,
+      calc(var(--strip-x) + 150cqw) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: grayscale(0.7) contrast(0.9) brightness(0.8);
+  }
+}
+
+/* ---------- Footer reveal (Curtain.tsx) ---------- */
+
+.site-footer[data-curtain] {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+main:has(+ .site-footer[data-curtain]) {
+  position: relative;
+  z-index: 1;
+  background-color: var(--color-paper);
+}
