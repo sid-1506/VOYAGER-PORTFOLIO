@@ -216,7 +216,7 @@ export const projects: Project[] = [
 /** Closing quote at the end of the home and About pages. */
 export const closing = {
   quote:
-    "Voyager 1 left Earth in 1977 and is still sending signals home. We build software the same way — and we stay with you long after launch.",
+    "Voyager 1 left Earth in 1977 and is still sending signals home. We build software the same way, and we stay with you long after launch.",
   lead: "Have a project in mind?",
   cta: { label: "Let’s talk", href: "/contact" },
 } as const;
