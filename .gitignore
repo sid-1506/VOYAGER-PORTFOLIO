@@ -43,3 +43,6 @@ next-env.d.ts
 # keep the template
 !.env.example
 .DS_Store
+
+# original image downloads (see content/credits.ts)
+/_sources/

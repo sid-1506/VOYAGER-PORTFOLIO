@@ -225,6 +225,88 @@ export const footer = {
 } as const;
 
 /* ------------------------------------------------------------------ */
+/* Imagery (credits for every file: content/credits.ts)                */
+/* ------------------------------------------------------------------ */
+
+export type SiteImage = { src: string; width: number; height: number; alt: string };
+
+/** NASA/JPL space set: home hero mosaic and the closing-quote parallax. */
+export const space = {
+  spacecraft: {
+    src: "/images/space/voyager-spacecraft.jpg",
+    width: 2400,
+    height: 1350,
+    alt: "An artist’s impression of the Voyager 1 spacecraft, its white dish antenna turned towards a dark field of stars.",
+  },
+  goldenRecord: {
+    src: "/images/space/golden-record-cover.jpg",
+    width: 2389,
+    height: 2389,
+    alt: "The cover of the Voyager Golden Record, a gold disc engraved with diagrams showing how to play it and where Earth is.",
+  },
+  paleBlueDot: {
+    src: "/images/space/pale-blue-dot.jpg",
+    width: 2400,
+    height: 2374,
+    alt: "The Pale Blue Dot: Earth as a tiny speck inside a band of scattered sunlight, photographed by Voyager 1 from 6 billion kilometres away.",
+  },
+  jupiter: {
+    src: "/images/space/jupiter.jpg",
+    width: 1000,
+    height: 1000,
+    alt: "Jupiter and its banded clouds with three of its moons, photographed by Voyager 1 in 1979.",
+  },
+  saturn: {
+    src: "/images/space/saturn.jpg",
+    width: 1200,
+    height: 1500,
+    alt: "Saturn and its rings against black space, photographed by Voyager 2.",
+  },
+  neptune: {
+    src: "/images/space/neptune-triton.jpg",
+    width: 800,
+    height: 600,
+    alt: "Thin crescents of Neptune and its moon Triton, photographed by Voyager 2 as it left the planet behind.",
+  },
+  uranus: {
+    src: "/images/space/uranus.jpg",
+    width: 1720,
+    height: 1720,
+    alt: "The pale, almost featureless disc of Uranus, photographed by Voyager 2 in 1986.",
+  },
+  milkyWay: {
+    src: "/images/space/milky-way.jpg",
+    width: 2400,
+    height: 1600,
+    alt: "The Milky Way over the Atlantic shoreline at night, framed by the silhouettes of sea oats.",
+  },
+  earthTwilight: {
+    src: "/images/space/earth-twilight.jpg",
+    width: 2400,
+    height: 1600,
+    alt: "A thin line of twilight along Earth’s horizon above a dark ocean, seen from the International Space Station.",
+  },
+  earthHorizon: {
+    src: "/images/space/earth-horizon.jpg",
+    width: 2400,
+    height: 1600,
+    alt: "A faint band of atmospheric glow along Earth’s night-time horizon, with stars above, seen from the International Space Station.",
+  },
+} satisfies Record<string, SiteImage>;
+
+/**
+ * Footer wordmark fill: one horizontal strip, read left to right as the footer
+ * scrolls into view. Decorative (the wordmark carries the label), so no alt text.
+ * All four are 16:9 at 1600×900.
+ */
+export const wordmarkStrip = [
+  "/images/tech/ceragres.jpg",
+  "/images/tech/circuit-board.jpg",
+  "/images/tech/golden-record.jpg",
+  "/images/tech/internest-realty.jpg",
+] as const;
+
+/* ------------------------------------------------------------------ */
 /* Home                                                                */
 /* ------------------------------------------------------------------ */
 
