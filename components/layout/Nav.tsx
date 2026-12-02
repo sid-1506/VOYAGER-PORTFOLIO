@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LogoMark } from "@/components/brand/Mark";
-import { Clock } from "@/components/layout/Clock";
 import { nav, site, ui } from "@/content/site";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { scrollToId, scrollToTop } from "@/lib/scroll";
 
 /**
- * Fixed 56px nav on paper. A hairline appears under it once the page scrolls.
+ * Fixed 64px nav on paper. A hairline appears under it once the page scrolls.
  * Mobile: a full-screen ink menu.
  */
 export function Nav() {
@@ -95,7 +94,7 @@ export function Nav() {
           <Link
             href="/"
             aria-label={ui.homeLabel}
-            className="-ml-1 flex h-11 items-center gap-2 px-1"
+            className="-ml-1 flex h-11 items-center gap-2.5 px-1 text-ink"
             onClick={(e) => {
               setOpen(false);
               if (pathname === "/") {
@@ -104,11 +103,10 @@ export function Nav() {
               }
             }}
           >
-            <LogoMark className="size-4" />
-            <span className="font-medium">{site.name}</span>
+            {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
+            <LogoMark className="block size-[22px] shrink-0 md:size-[26px]" />
+            <span className="text-[18px] font-medium leading-none">{site.name}</span>
           </Link>
-
-          <Clock prefix={site.city} className="absolute left-1/2 hidden -translate-x-1/2 md:inline" />
 
           <ul className="hidden items-center gap-6 md:flex">
             {nav.map((item) => (
@@ -162,11 +160,10 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <div className="text-meta text-muted flex items-center justify-between">
+          <div className="text-meta text-muted flex items-center">
             <a href={`mailto:${site.contact.email}`} className="flex min-h-11 items-center">
               {site.contact.email}
             </a>
-            <Clock prefix={site.city} />
           </div>
         </div>
       ) : null}

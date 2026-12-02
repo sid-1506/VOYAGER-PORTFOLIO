@@ -51,7 +51,7 @@
   --page-x: 16px;
   --gutter: 16px;
   --section: 120px;
-  --nav-h: 56px;
+  --nav-h: 64px;
 }
 
 @media (min-width: 768px) {
