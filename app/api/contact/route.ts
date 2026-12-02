@@ -18,43 +18,48 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+const preferredTime = (d: ContactData) => {
+  if (d.date && d.time) return `${formatFullDate(d.date)}, ${d.time} ${site.timezoneLabel}`;
+  if (d.date) return `${formatFullDate(d.date)}, any time`;
+  if (d.time) return `Any day, ${d.time} ${site.timezoneLabel}`;
+  return "—";
+};
+
+const rowsFor = (d: ContactData): [string, string][] => [
+  ["Name", d.name],
+  ["Email", d.email],
+  ["Company", d.company || "—"],
+  ["Phone", d.phone || "—"],
+  ["Services", d.services.join(", ")],
+  ["Budget", d.budget || "—"],
+  ["Preferred call", preferredTime(d)],
+  ["Message", d.message],
+];
+
+const subjectFor = (d: ContactData) => `New enquiry — ${d.name}${d.company ? `, ${d.company}` : ""}`;
+
 function emailHtml(d: ContactData) {
-  const rows: [string, string][] = [
-    ["Name", d.name],
-    ["Company", d.company],
-    ["Email", d.email],
-    ["Preferred date", formatFullDate(d.date)],
-    ["Preferred time", `${d.time} ${site.timezoneLabel}`],
-    ["Message", d.message || "—"],
-  ];
   const cell = "padding:12px 16px;border-bottom:1px solid #d6d6d3;vertical-align:top;font-size:14px;line-height:1.5";
   return `<!doctype html>
-<html><body style="margin:0;padding:32px;background:#eaeae7;color:#0b0b0b;font-family:Inter,'Helvetica Neue',Arial,sans-serif">
-  <p style="margin:0 0 4px;font-size:12px;color:#6f6f6e">( New call request )</p>
-  <h1 style="margin:0 0 24px;font-size:24px;font-weight:500;letter-spacing:-0.02em">${escapeHtml(d.name)}, ${escapeHtml(d.company)}</h1>
-  <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse;background:#ffffff00">
-    ${rows
+<html><body style="margin:0;padding:32px;background:#eaeae7;color:#0b0b0b;font-family:-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif">
+  <p style="margin:0 0 4px;font-size:13px;color:#6b6b6a">New enquiry from the website</p>
+  <h1 style="margin:0 0 24px;font-size:24px;font-weight:400;letter-spacing:-0.02em">${escapeHtml(d.name)}${d.company ? `, ${escapeHtml(d.company)}` : ""}</h1>
+  <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;border-collapse:collapse">
+    ${rowsFor(d)
       .map(
         ([k, v]) =>
-          `<tr><th align="left" style="${cell};width:160px;font-weight:500;color:#6f6f6e">${k}</th><td style="${cell};white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
+          `<tr><th align="left" style="${cell};width:160px;font-weight:400;color:#6b6b6a">${k}</th><td style="${cell};white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
       )
       .join("")}
   </table>
-  <p style="margin:24px 0 0;font-size:12px;color:#6f6f6e">Reply to this email to answer ${escapeHtml(d.name)} directly. A calendar invite (.ics) is attached.</p>
+  <p style="margin:24px 0 0;font-size:13px;color:#6b6b6a">Reply to this email to answer ${escapeHtml(d.name)} directly.${
+    d.date && d.time ? " A calendar invite (.ics) for the preferred time is attached." : ""
+  }</p>
 </body></html>`;
 }
 
 function emailText(d: ContactData) {
-  return [
-    `New call request — ${d.name}, ${d.company}`,
-    "",
-    `Name: ${d.name}`,
-    `Company: ${d.company}`,
-    `Email: ${d.email}`,
-    `Preferred date: ${formatFullDate(d.date)}`,
-    `Preferred time: ${d.time} ${site.timezoneLabel}`,
-    `Message: ${d.message || "—"}`,
-  ].join("\n");
+  return [subjectFor(d), "", ...rowsFor(d).map(([k, v]) => `${k}: ${v}`)].join("\n");
 }
 
 export async function POST(request: Request) {
@@ -72,13 +77,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > MAX_BODY_BYTES) return json({ ok: false, error: "Request too large." }, 413);
+  // 20KB cap: reject on the declared length, and again on the bytes actually read
+  // (the header can be missing or wrong).
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return json({ ok: false, error: "Request too large." }, 413);
+  const raw = await request.text();
+  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) return json({ ok: false, error: "Request too large." }, 413);
 
   let body: Record<string, unknown>;
   try {
-    const parsed = await request.json();
-    if (!parsed || typeof parsed !== "object") throw new Error("not an object");
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
     body = parsed as Record<string, unknown>;
   } catch {
     return json({ ok: false, error: "Invalid request body." }, 400);
@@ -104,17 +113,28 @@ export async function POST(request: Request) {
   if (!apiKey || !to || !from) {
     console.error("[contact] Missing RESEND_API_KEY, CONTACT_TO_EMAIL or CONTACT_FROM_EMAIL");
     return json(
-      { ok: false, error: "The contact form isn't configured yet. Please email us directly." },
+      { ok: false, error: "The contact form isn’t set up yet. Please email us directly." },
       503,
     );
   }
 
-  const ics = buildIcs({
-    date: data.date,
-    time: data.time,
-    summary: `Call with ${data.name} (${data.company})`,
-    description: `Voyager call request\nEmail: ${data.email}${data.message ? `\n\n${data.message}` : ""}`,
-  });
+  const attachments =
+    data.date && data.time
+      ? [
+          {
+            filename: "voyager-call.ics",
+            content: Buffer.from(
+              buildIcs({
+                date: data.date,
+                time: data.time,
+                summary: `Call with ${data.name}${data.company ? ` (${data.company})` : ""}`,
+                description: `Voyager enquiry\nEmail: ${data.email}\nServices: ${data.services.join(", ")}`,
+              }),
+            ),
+            contentType: "text/calendar",
+          },
+        ]
+      : undefined;
 
   try {
     const resend = new Resend(apiKey);
@@ -122,18 +142,18 @@ export async function POST(request: Request) {
       from,
       to,
       replyTo: data.email,
-      subject: `New call request — ${data.name}, ${data.company}`,
+      subject: subjectFor(data),
       html: emailHtml(data),
       text: emailText(data),
-      attachments: [{ filename: "voyager-call.ics", content: Buffer.from(ics), contentType: "text/calendar" }],
+      attachments,
     });
     if (error) {
       console.error("[contact] Resend error:", error.name, error.message);
-      return json({ ok: false, error: "We couldn't send your message. Please try again." }, 502);
+      return json({ ok: false, error: "We couldn’t send your message. Please try again." }, 502);
     }
     return json({ ok: true, id: sent?.id });
   } catch (err) {
     console.error("[contact] Unexpected error:", err);
-    return json({ ok: false, error: "We couldn't send your message. Please try again." }, 500);
+    return json({ ok: false, error: "We couldn’t send your message. Please try again." }, 500);
   }
 }

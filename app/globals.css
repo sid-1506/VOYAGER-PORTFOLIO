@@ -15,9 +15,6 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
     "Helvetica Neue", Arial, sans-serif;
-  /* Dotted face. Contact page service selector only. */
-  --font-dot: var(--font-doto), ui-monospace, monospace;
-
   /* Type scale. Six sizes, used with discipline. Large sizes are weight 400. */
   --text-display: clamp(3.5rem, 11vw, 11rem);
   --text-display--line-height: 0.92;
@@ -82,6 +79,12 @@
 
 /* Real hover devices only (mouse / trackpad). */
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+/* Dotted face, contact page service selector only. `inline` so the utility reads
+   --font-doto where it is set (on the selector), not at :root where it isn't. */
+@theme inline {
+  --font-dot: var(--font-doto), ui-monospace, monospace;
+}
 
 /* ---------- Utilities ---------- */
 

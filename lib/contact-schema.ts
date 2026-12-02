@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contact, site } from "@/content/site";
+import { contact, serviceOptions, site } from "@/content/site";
 
 /**
  * Shared by the contact form (client) and /api/contact (server),
@@ -16,13 +16,13 @@ const toHHMM = (mins: number) =>
   `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
 
 /** Start times from 10:00 to 18:30, so the last 30-minute slot ends at 19:00. */
-export const SLOTS: string[] = (() => {
+export const SLOTS: [string, ...string[]] = (() => {
   const out: string[] = [];
   const end = toMinutes(contact.slots.end);
   for (let t = toMinutes(contact.slots.start); t + contact.slots.stepMinutes <= end; t += contact.slots.stepMinutes) {
     out.push(toHHMM(t));
   }
-  return out;
+  return out as [string, ...string[]];
 })();
 
 /* ---------------- Dates in IST ---------------- */
@@ -73,30 +73,48 @@ export const formatFullDate = (iso: string) => {
 
 /* ---------------- Schema ---------------- */
 
+const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong);
+
 export const contactSchema = z
   .object({
-    name: z.string().trim().min(2, "Please enter your full name.").max(100, "That name is too long."),
-    company: z.string().trim().min(1, "Please enter your company name.").max(120, "That name is too long."),
+    name: z.string().trim().min(2, "Please enter your name.").max(100, "That name is too long."),
     email: z
       .string()
       .trim()
       .min(1, "Please enter your email so we can reply.")
       .max(200, "That email is too long.")
       .pipe(z.email("Please enter a valid email address.")),
-    date: z
+    company: optionalText(120, "That company name is too long."),
+    phone: optionalText(30, "That phone number is too long.").refine(
+      (v) => v === "" || /^\+?[\d\s().-]{6,}$/.test(v),
+      "Please enter a valid phone number, or leave it empty.",
+    ),
+    services: z
+      .array(z.enum(serviceOptions, { message: "Please choose from the list." }))
+      .min(1, "Please choose at least one.")
+      .refine((v) => new Set(v).size === v.length, "Please choose each option once."),
+    budget: z.union([z.enum(contact.budgets), z.literal("")], { message: "Please choose a range from the list." }),
+    date: z.union([
+      z.literal(""),
+      z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Please pick a valid date.")
+        .refine(isRealDate, "Please pick a valid date.")
+        .refine((d) => d >= todayIST(), "Please pick today or a later date."),
+    ]),
+    time: z.union([z.literal(""), z.enum(SLOTS)], { message: "Please pick a time from the list." }),
+    message: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Please pick a date.")
-      .refine(isRealDate, "Please pick a valid date.")
-      .refine((d) => d >= todayIST(), "Please pick today or a later date."),
-    time: z.enum(SLOTS as [string, ...string[]], { message: "Please pick a time." }),
-    message: z.string().trim().max(2000, "Please keep the message under 2000 characters.").optional(),
+      .trim()
+      .min(1, "Please tell us a little about the project.")
+      .max(2000, "Please keep the message under 2000 characters."),
   })
   .superRefine((v, ctx) => {
-    if (isSlotPast(v.date, v.time)) {
+    if (v.date && v.time && isSlotPast(v.date, v.time)) {
       ctx.addIssue({
         code: "custom",
         path: ["time"],
-        message: "That time has already passed today. Please pick a later slot.",
+        message: "That time has already passed today. Please pick a later one.",
       });
     }
   });

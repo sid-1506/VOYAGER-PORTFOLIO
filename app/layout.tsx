@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Doto, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Nav } from "@/components/layout/Nav";
 import { seo, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
@@ -11,15 +11,6 @@ const inter = Inter({
   subsets: ["latin"],
   axes: ["opsz"],
   display: "swap",
-});
-
-/** Dotted face, used only by the contact page's service selector. */
-const doto = Doto({
-  variable: "--font-doto",
-  subsets: ["latin"],
-  weight: "variable",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -53,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${doto.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body>
         <Nav />
         {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
