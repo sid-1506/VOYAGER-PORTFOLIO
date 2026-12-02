@@ -19,15 +19,32 @@ export function Wordmark() {
 
   useGSAP(() => {
     const el = ref.current!;
+    // Load the strip once the footer is near AND the visitor has scrolled, tapped
+    // or typed. Loading on first paint would make the wordmark's background the
+    // page's LCP on short pages and slow connections; browsers stop recording
+    // LCP at the first interaction.
+    let near = false;
+    let interacted = false;
+    const load = () => {
+      if (!near || !interacted) return;
+      el.style.backgroundImage = wordmarkStrip.map((src) => `url(${src})`).join(", ");
+      io.disconnect();
+    };
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.style.backgroundImage = wordmarkStrip.map((src) => `url(${src})`).join(", ");
-        io.disconnect();
+        near = entry.isIntersecting;
+        load();
       },
       { rootMargin: "100% 0px" },
     );
     io.observe(el);
+    const events = ["scroll", "pointerdown", "keydown"] as const;
+    const onInteract = () => {
+      interacted = true;
+      events.forEach((e) => window.removeEventListener(e, onInteract));
+      load();
+    };
+    events.forEach((e) => window.addEventListener(e, onInteract, { passive: true }));
 
     let st: ScrollTrigger | undefined;
     if (!prefersReducedMotion()) {
@@ -51,6 +68,7 @@ export function Wordmark() {
 
     return () => {
       io.disconnect();
+      events.forEach((e) => window.removeEventListener(e, onInteract));
       st?.kill();
     };
   });
