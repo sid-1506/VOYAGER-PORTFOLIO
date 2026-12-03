@@ -1,11 +1,13 @@
+import { Doodle } from "@/components/motion/Doodle";
 import { MaskText } from "@/components/motion/MaskText";
 import { TextLink } from "@/components/ui/TextLink";
 import { home } from "@/content/site";
 
 /**
  * Huge sentence-case headline, a small descriptor beside its last line (lg+),
- * then one lead paragraph and a text link. The trajectory starts in the gap
- * under the headline ([data-trajectory="start"]).
+ * then one lead paragraph and a text link. On desktop the trajectory starts in
+ * the gap under the headline ([data-trajectory="start"]); on phones a short
+ * doodle underlines the lead instead.
  */
 export function Hero() {
   const { headline, descriptor, lead, cta } = home.hero;
@@ -28,6 +30,7 @@ export function Hero() {
         <p className="text-lead col-span-12 max-w-[50ch] md:col-span-9 md:col-start-2 lg:col-span-7 lg:col-start-2">
           {lead}
         </p>
+        <Doodle variant="underline" className="col-span-12 -mt-3 ml-2" />
         <div className="col-span-12 md:col-start-2">
           <TextLink href={cta.href} data-click-sound>{cta.label}</TextLink>
         </div>

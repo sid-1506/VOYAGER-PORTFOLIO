@@ -5,10 +5,13 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { onWidthResize } from "@/lib/viewport";
 
 /**
- * The Voyager probe's path: one continuous line down the home page.
+ * The Voyager probe's path: one continuous line down the home page, desktop
+ * only (768px and up). Phones get three short one-time doodles instead
+ * (components/motion/Doodle.tsx): a full-height line beside the native scrollbar
+ * read as a second scrollbar, and redrawing a page-tall SVG on every scroll frame
+ * is what made phones stutter.
  *
- * Rail: through the middle of grid column 1 on desktop (content starts at
- * column 2), 8px from the right edge on mobile (inside the page padding).
+ * Rail: through the middle of grid column 1 (content starts at column 2).
  * Three gestures, measured from the live layout:
  *   start: a short line under the hero headline that turns into the rail
  *   loop:  one loop around the "Start a project" link under the work list
@@ -16,7 +19,7 @@ import { onWidthResize } from "@/lib/viewport";
  *           keeps going and disappears, the line stays drawn
  *
  * Mount once as the last child of a `relative` <main>. Drawn with DrawSVG, the
- * dot rides the tip with MotionPath, all on one timeline scrubbed 1:1 with the
+ * dot rides the tip with MotionPath (transforms only), all on one timeline scrubbed 1:1 with the
  * native scroll (`scrub: true`). Rebuilt (debounced) only when the viewport
  * width changes, and once fonts and images have settled.
  * Reduced motion: the whole line, static, no dot.
@@ -40,7 +43,19 @@ export function Trajectory() {
       let st: ScrollTrigger | null = null;
       let lastKey = "";
 
+      const clear = () => {
+        tl?.kill();
+        st?.kill();
+        tl = null;
+        st = null;
+        lastKey = "";
+        pathEl.removeAttribute("d");
+        svgEl.setAttribute("width", "0");
+        svgEl.setAttribute("height", "0");
+      };
+
       const build = () => {
+        if (!window.matchMedia("(min-width: 768px)").matches) return clear();
         const anchors = (["start", "loop", "exit"] as const).map((name) =>
           host.querySelector<HTMLElement>(`[data-trajectory="${name}"]`),
         );
@@ -66,12 +81,9 @@ export function Trajectory() {
         const css = getComputedStyle(document.documentElement);
         const page = parseFloat(css.getPropertyValue("--page-x")) || 16;
         const gutter = parseFloat(css.getPropertyValue("--gutter")) || 16;
-        const desktop = window.matchMedia("(min-width: 768px)").matches;
         const col = (W - 2 * page - 11 * gutter) / 12;
-        const railX = desktop ? page + col / 2 : W - 8;
-        const R = desktop ? 32 : 20; // corner radius
-        // +1: the content is to the right of the rail (desktop); -1: to its left (mobile).
-        const side = desktop ? 1 : -1;
+        const railX = page + col / 2;
+        const R = 32; // corner radius
 
         const parts: string[] = [];
         const marks: number[] = []; // path lengths at each keyframe
@@ -85,12 +97,8 @@ export function Trajectory() {
         const next = startEl.parentElement?.nextElementSibling;
         const nextTop = next ? rel(next).y : h1.y + h1.h + 96;
         const yU = h1.y + h1.h + (nextTop - h1.y - h1.h) * 0.45;
-        const x0 = desktop ? h1.x + Math.min(200, h1.w * 0.25) : railX - 96;
-        parts.push(
-          `M ${x0} ${yU}`,
-          `H ${railX + side * R}`,
-          `A ${R} ${R} 0 0 ${desktop ? 0 : 1} ${railX} ${yU + R}`,
-        );
+        const x0 = h1.x + Math.min(200, h1.w * 0.25);
+        parts.push(`M ${x0} ${yU}`, `H ${railX + R}`, `A ${R} ${R} 0 0 0 ${railX} ${yU + R}`);
         marks.push(lengthNow());
 
         // (b) loop around the link: S-curve in, one full turn, S-curve back out.
@@ -99,10 +107,10 @@ export function Trajectory() {
         const cy = l.y + l.h / 2;
         const ry = l.h / 2 + 18;
         const rx = Math.min(l.w / 2 + 28, cx - 2);
-        const nx = cx - side * rx; // near side of the loop, facing the rail
-        const fx = cx + side * rx;
+        const nx = cx - rx; // near side of the loop, facing the rail
+        const fx = cx + rx;
         const k = Math.max(ry * 2.2, 96);
-        const sweep = desktop ? 0 : 1; // leave the near side heading down
+        const sweep = 0; // leave the near side heading down
         parts.push(`V ${cy - k}`);
         marks.push(lengthNow());
         parts.push(
@@ -207,7 +215,7 @@ export function Trajectory() {
       ref={svg}
       aria-hidden="true"
       focusable="false"
-      className="pointer-events-none absolute left-0 top-0 z-10 overflow-visible"
+      className="pointer-events-none absolute left-0 top-0 z-10 hidden overflow-visible md:block"
       width="0"
       height="0"
     >

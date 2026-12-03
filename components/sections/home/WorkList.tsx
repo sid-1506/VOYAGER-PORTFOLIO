@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { Doodle } from "@/components/motion/Doodle";
 import { TextLink } from "@/components/ui/TextLink";
 import { home, projects, ui } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -110,9 +111,13 @@ export function WorkList() {
 
       <div className="grid-12 mt-10 md:mt-14">
         <div className="col-span-12 md:col-start-2">
-          <TextLink href={cta.href} data-trajectory="loop" data-click-sound>
-            {cta.label}
-          </TextLink>
+          {/* Phones: indented so the doodle's loop stays clear of the screen edge. */}
+          <div className="relative w-fit max-md:ml-5">
+            <TextLink href={cta.href} data-trajectory="loop" data-click-sound>
+              {cta.label}
+            </TextLink>
+            <Doodle variant="loop" className="absolute -inset-x-3 inset-y-0" />
+          </div>
         </div>
       </div>
 

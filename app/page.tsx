@@ -16,7 +16,7 @@ export default function Home() {
         <WhatWeBuild />
         <WorkList />
         <Process />
-        <ClosingQuote />
+        <ClosingQuote doodle />
         <Trajectory />
       </main>
       <Footer />
