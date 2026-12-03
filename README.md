@@ -72,7 +72,7 @@ app/
 components/
   brand/       logo mark + spinner, Voyager probe (footer back-to-top), handwritten "Voyager" script path (intro) as inline SVG components
   motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
-  layout/      Intro (first-load intro), Nav (+ mobile menu), Footer, Clock, BackToTop
+  layout/      Intro (page-load intro), Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote
   contact/     ContactForm, ServiceSelector (Doto)
   ui/          TextLink / TextButton (the one link style)

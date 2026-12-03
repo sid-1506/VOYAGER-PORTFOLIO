@@ -5,11 +5,12 @@ import { MARK, MARK_ARC_PATH } from "@/components/brand/Mark";
 import { VOYAGER_SCRIPT } from "@/components/brand/VoyagerScript";
 import { intro } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { INTRO_DONE_EVENT, INTRO_SESSION_KEY, introPhase, setIntroPhase } from "@/lib/intro";
+import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
 
 /**
- * First-load intro, on whichever page the visitor lands (once per session; see
- * lib/intro.ts for the phases and the boot script that decides it).
+ * Intro on every full page load (direct visits and reloads, any page); never on
+ * client-side navigation or a back/forward restore. See lib/intro.ts for the
+ * phases and the boot script that decides it.
  *
  *   0.0  ink screen, "Voyager" and "Mumbai, India" fade in at the bottom corners
  *   0.2  the logo ring draws itself like a pen stroke, the dot pops in
@@ -90,9 +91,8 @@ export function Intro() {
       }
       const safe = contextSafe!;
       const html = document.documentElement;
-      try {
-        sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-      } catch {}
+      // Every run starts at the top (the boot script has turned scroll restoration off).
+      window.scrollTo(0, 0);
 
       const el = overlay.current!;
       const layer = markLayer.current!;
@@ -112,7 +112,10 @@ export function Intro() {
         if (finished) return;
         finished = true;
         html.removeAttribute("data-intro-flight");
-        setIntroPhase("done");
+        setIntroPhase("done"); // the boot script puts the previous scrollRestoration back
+        // ScrollTrigger cached scrollRestoration when it loaded (while the intro had it
+        // on "manual") and re-applies that on every refresh: hand it the restored value.
+        ScrollTrigger.clearScrollMemory(history.scrollRestoration);
         setGone(true);
         requestAnimationFrame(() => ScrollTrigger.refresh());
       };

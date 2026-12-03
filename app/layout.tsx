@@ -46,8 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: the boot script sets data-intro on <html> before React hydrates.
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
-        {/* Decides before the first paint whether the intro plays (first load of the
-            session) and holds its 6s safety timeout. See lib/intro.ts. */}
+        {/* Starts the intro before the first paint on every full page load (not on
+            back/forward) and holds its 6s safety timeout. See lib/intro.ts. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
       </head>
       <body>

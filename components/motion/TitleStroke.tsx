@@ -8,7 +8,7 @@ import { introPending, onIntroReveal } from "@/lib/intro";
  * The short version of the home-page trajectory, for About and Contact: one
  * gesture that underlines the page title. On desktop it drops from the rail in
  * column 1, turns and runs under the title; on mobile it is a plain underline.
- * Drawn once on load (after the first-load intro, if it is playing) and the dot
+ * Drawn once on load (after the page-load intro, if it is playing) and the dot
  * comes to rest at the end.
  * Reduced motion: drawn, static.
  *

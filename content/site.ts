@@ -74,7 +74,7 @@ export const ui = {
 } as const;
 
 /**
- * First-load intro (components/layout/Intro.tsx): the logo mark draws itself,
+ * Page-load intro (components/layout/Intro.tsx): the logo mark draws itself,
  * then "Voyager" is written beside it (components/brand/VoyagerScript.tsx).
  * Two small labels sit in the bottom corners. Sentence case, no numbers.
  */

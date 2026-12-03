@@ -2,17 +2,22 @@
  * The intro's phase lives on <html data-intro>, so CSS and any component can read
  * it without a React context:
  *
- *   (absent) no intro this load: seen earlier in the session, or no JS
+ *   (absent) no intro this load: back/forward navigation, or no JS
  *   play     the intro covers the page: scroll locked, hero entrances held
  *   reveal   the intro is clearing: entrances start, scroll still locked
  *   done     the intro is gone
  *
- * The boot script below runs in <head> before the first paint. It decides whether
- * the intro plays (first full load of the session only) and holds the hard
- * safety timeout, so the page frees itself even if the app's JS never runs.
+ * The boot script below runs in <head> before the first paint, on every full
+ * page load (direct visits and every reload, on any page). Client-side
+ * navigation never re-runs it, so it never replays inside the site. It also:
+ *  - skips back/forward navigations, and ends the intro at once if the page is
+ *    restored from the back/forward cache (pageshow, persisted);
+ *  - sets history.scrollRestoration to "manual" while the intro runs, so a
+ *    reload starts at the top, and restores the previous value when it ends;
+ *  - holds the hard safety timeout, so the page frees itself even if the app's
+ *    JS never runs.
  */
 export const INTRO_ATTR = "data-intro";
-export const INTRO_SESSION_KEY = "voyager:intro-seen";
 export const INTRO_REVEAL_EVENT = "voyager:intro-reveal";
 export const INTRO_DONE_EVENT = "voyager:intro-done";
 /** Hard stop: the overlay is removed this long after the document starts. */
@@ -20,13 +25,28 @@ export const INTRO_SAFETY_MS = 6000;
 
 export type IntroPhase = "play" | "reveal" | "done";
 
-export const INTRO_BOOT_SCRIPT = `(function(){var d=document.documentElement,s=null;try{s=sessionStorage.getItem(${JSON.stringify(
-  INTRO_SESSION_KEY,
-)})}catch(e){}if(s)return;d.setAttribute(${JSON.stringify(INTRO_ATTR)},"play");setTimeout(function(){var p=d.getAttribute(${JSON.stringify(
-  INTRO_ATTR,
-)});if(p==="play"||p==="reveal"){d.setAttribute(${JSON.stringify(INTRO_ATTR)},"done");dispatchEvent(new Event(${JSON.stringify(
-  INTRO_REVEAL_EVENT,
-)}));dispatchEvent(new Event(${JSON.stringify(INTRO_DONE_EVENT)}))}},${INTRO_SAFETY_MS})})()`;
+const q = JSON.stringify;
+export const INTRO_BOOT_SCRIPT = [
+  "(function(){",
+  "var d=document.documentElement,h=history,sr=null;",
+  // Back/forward (not from the bfcache): no intro.
+  "try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='back_forward')return}catch(e){}",
+  `d.setAttribute(${q(INTRO_ATTR)},'play');`,
+  "try{sr=h.scrollRestoration;h.scrollRestoration='manual'}catch(e){}",
+  // Put the previous mode back, and re-save the history entry (same state, same
+  // URL): Chrome otherwise keeps "manual" in the saved entry (copied there when
+  // the router replaces state during hydration) and the next reload starts with it.
+  "function restore(){try{if(sr&&h.scrollRestoration!==sr){h.scrollRestoration=sr;h.replaceState(h.state,'')}}catch(e){}}",
+  `addEventListener(${q(INTRO_DONE_EVENT)},restore,{once:true});`,
+  // Reloading or leaving mid-intro restores it too.
+  "addEventListener('pagehide',restore);",
+  // Ends the intro now (safety timeout, bfcache restore) and tells listeners.
+  `function end(){var p=d.getAttribute(${q(INTRO_ATTR)});if(p==='play'||p==='reveal'){d.setAttribute(${q(INTRO_ATTR)},'done');`,
+  `dispatchEvent(new Event(${q(INTRO_REVEAL_EVENT)}));dispatchEvent(new Event(${q(INTRO_DONE_EVENT)}))}}`,
+  `setTimeout(end,${INTRO_SAFETY_MS});`,
+  "addEventListener('pageshow',function(e){if(e.persisted)end()});",
+  "})()",
+].join("");
 
 export function introPhase(): IntroPhase | null {
   if (typeof document === "undefined") return null;

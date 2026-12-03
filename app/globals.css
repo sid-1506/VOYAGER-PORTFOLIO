@@ -269,7 +269,7 @@
   }
 }
 
-/* ---------- First-load intro (components/layout/Intro.tsx, lib/intro.ts) ---------- */
+/* ---------- Page-load intro (components/layout/Intro.tsx, lib/intro.ts) ---------- */
 
 /* Shown only while <html data-intro> is play or reveal; the boot script sets it
    before the first paint. No JS: never shown (and the layout's <noscript> hides it). */
