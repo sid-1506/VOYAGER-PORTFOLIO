@@ -55,7 +55,7 @@ function Feature({ project: p, size }: { project: Project; size: "large" | "smal
           width={p.image.width}
           height={p.image.height}
           alt={p.image.alt}
-          sizes={large ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 42vw, 100vw"}
+          sizes={large ? "(min-width: 768px) 58vw, calc(100vw - 32px)" : "(min-width: 768px) 42vw, calc(100vw - 32px)"}
           className="h-auto w-full"
         />
       </ClipReveal>

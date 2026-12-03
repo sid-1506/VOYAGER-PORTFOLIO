@@ -100,7 +100,7 @@ export function WorkList() {
                   width={p.image.width}
                   height={p.image.height}
                   alt=""
-                  sizes="100vw"
+                  sizes="calc(100vw - 32px)"
                   className="h-auto w-full"
                 />
               </span>

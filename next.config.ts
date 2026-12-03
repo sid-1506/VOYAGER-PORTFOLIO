@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/crew", destination: "/about", permanent: true }];
   },
   partialPrefetching: true,
+  images: {
+    // AVIF where the browser takes it (roughly a third smaller than WebP), WebP otherwise.
+    formats: ["image/avif", "image/webp"],
+  },
   experimental: {
     // Turbopack's persistent cache (on by default) produced a stale globals.css on
     // Vercel: the production rebuild restored the previous deployment's cache and
