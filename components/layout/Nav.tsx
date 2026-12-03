@@ -144,7 +144,7 @@ export function Nav() {
             }}
           >
             {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
-            <LogoMark className="block size-[26px] shrink-0 md:size-[30px]" />
+            <LogoMark data-nav-mark className="block size-[26px] shrink-0 md:size-[30px]" />
             <span className="text-[19px] font-medium leading-none md:text-[20px]">{site.name}</span>
           </Link>
 

@@ -15,6 +15,18 @@ export const MARK = {
   dot: { cx: 77.5, cy: 29.1, r: 6.5 },
 } as const;
 
+/**
+ * The ring as an open arc path, for drawing it like a pen (DrawSVG). Same shape
+ * as the dashed circle: the dash (170) starts at 3 o'clock and runs clockwise,
+ * 170/34 rad ≈ 286.5°. Written the way a hand draws a "c": from the upper end
+ * of the gap, counter-clockwise over the top and round to 3 o'clock.
+ */
+const ARC_END = MARK.dash.split(" ").map(Number)[0] / MARK.ringR; // radians
+export const MARK_ARC_PATH = [
+  `M${(MARK.cx + MARK.ringR * Math.cos(ARC_END)).toFixed(3)} ${(MARK.cy + MARK.ringR * Math.sin(ARC_END)).toFixed(3)}`,
+  `A${MARK.ringR} ${MARK.ringR} 0 1 0 ${MARK.cx + MARK.ringR} ${MARK.cy}`,
+].join(" ");
+
 /** The two primitives of the mark, drawn in currentColor. Use inside an <svg>/<g>. */
 export function MarkShapes() {
   return (

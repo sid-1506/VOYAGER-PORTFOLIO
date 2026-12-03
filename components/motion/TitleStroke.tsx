@@ -2,12 +2,14 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { introPending, onIntroReveal } from "@/lib/intro";
 
 /**
  * The short version of the home-page trajectory, for About and Contact: one
  * gesture that underlines the page title. On desktop it drops from the rail in
  * column 1, turns and runs under the title; on mobile it is a plain underline.
- * Drawn once on load and the dot comes to rest at the end.
+ * Drawn once on load (after the first-load intro, if it is playing) and the dot
+ * comes to rest at the end.
  * Reduced motion: drawn, static.
  *
  * Mount inside a `relative` element that also contains the title, marked
@@ -28,7 +30,8 @@ export function TitleStroke() {
       let tl: gsap.core.Timeline | null = null;
 
       const build = () => {
-        if (title.getClientRects().length === 0) return;
+        // Hidden page, or the intro still covers it (it builds again on reveal).
+        if (title.getClientRects().length === 0 || introPending()) return;
         const hostBox = host.getBoundingClientRect();
         // Glyph extents: union of each text node's range (the line spans are blocks).
         const range = document.createRange();
@@ -80,7 +83,7 @@ export function TitleStroke() {
           .fromTo(dot, { motionPath: { ...motion, start: 0, end: 0 } }, { motionPath: { ...motion, start: 0, end: 1 } }, 0);
       };
 
-      build();
+      const stopWaiting = onIntroReveal(build);
       let timer = 0;
       const ro = new ResizeObserver(() => {
         window.clearTimeout(timer);
@@ -88,6 +91,7 @@ export function TitleStroke() {
       });
       ro.observe(host);
       return () => {
+        stopWaiting();
         window.clearTimeout(timer);
         ro.disconnect();
         tl?.kill();

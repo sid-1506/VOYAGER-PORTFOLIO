@@ -269,6 +269,72 @@
   }
 }
 
+/* ---------- First-load intro (components/layout/Intro.tsx, lib/intro.ts) ---------- */
+
+/* Shown only while <html data-intro> is play or reveal; the boot script sets it
+   before the first paint. No JS: never shown (and the layout's <noscript> hides it). */
+.vy-intro-layer {
+  display: none;
+  /* Lockup: ring Ø176u + gap 64u + script 779.2u = 1019.2u wide. */
+  --lock: 80vw;
+  --u: calc(var(--lock) / 1019.2);
+  --cy: 46%; /* ring centre = middle of the capital: a little above the true centre */
+}
+
+@media (min-width: 768px) {
+  .vy-intro-layer {
+    --lock: min(40vw, 800px);
+  }
+}
+
+html[data-intro="play"] .vy-intro-layer,
+html[data-intro="reveal"] .vy-intro-layer {
+  display: block;
+}
+
+/* Scroll locked while it is up; page entrances held until it clears. */
+html[data-intro="play"],
+html[data-intro="reveal"] {
+  overflow: hidden;
+}
+
+html[data-intro="play"] .mask-line > span {
+  animation-play-state: paused;
+}
+
+/* The nav mark waits under the flying one until the hand-over. */
+html[data-intro-flight] [data-nav-mark] {
+  visibility: hidden;
+}
+
+/* The mark is blended with `difference`. #f5f5f2 against ink (#0b0b0b) gives
+   exactly paper (#eaeae7), and against paper exactly ink, so it reads right over
+   the overlay and over the page, and lands as the ink nav logo. */
+.vy-intro-marklayer {
+  color: #f5f5f2;
+  mix-blend-mode: difference;
+}
+
+.vy-intro-mark {
+  position: absolute;
+  left: calc(50% - var(--lock) / 2 - 41.4 * var(--u));
+  top: calc(var(--cy) - 129.4 * var(--u));
+  width: calc(258.8 * var(--u));
+  height: calc(258.8 * var(--u));
+}
+
+.vy-intro-word {
+  position: absolute;
+  left: calc(50% - var(--lock) / 2 + 240 * var(--u));
+  top: calc(var(--cy) - 104 * var(--u));
+  width: calc(779.2 * var(--u));
+  height: calc(302 * var(--u));
+}
+
+.vy-intro-labels {
+  animation: vy-fade 0.5s linear both;
+}
+
 /* LogoSpin.svg animation, for the small sending indicator. */
 .vy-spin-ring {
   transform-origin: 50px 50px;

@@ -73,6 +73,16 @@ export const ui = {
   newTab: ", opens in a new tab",
 } as const;
 
+/**
+ * First-load intro (components/layout/Intro.tsx): the logo mark draws itself,
+ * then "Voyager" is written beside it (components/brand/VoyagerScript.tsx).
+ * Two small labels sit in the bottom corners. Sentence case, no numbers.
+ */
+export const intro = {
+  cornerLeft: site.name,
+  cornerRight: site.location,
+} as const;
+
 /* ------------------------------------------------------------------ */
 /* Shared content                                                      */
 /* ------------------------------------------------------------------ */

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Intro } from "@/components/layout/Intro";
 import { Nav } from "@/components/layout/Nav";
 import { seo, site } from "@/content/site";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 import { pageMetadata } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -41,8 +43,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={inter.variable}>
+    // suppressHydrationWarning: the boot script sets data-intro on <html> before React hydrates.
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Decides before the first paint whether the intro plays (first load of the
+            session) and holds its 6s safety timeout. See lib/intro.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+      </head>
       <body>
+        {/* Without JS the intro could never run, so it never shows. */}
+        <noscript>
+          <style>{".vy-intro-layer{display:none!important}"}</style>
+        </noscript>
+        <Intro />
         <Nav />
         {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
             per-page ids would be duplicated. */}
