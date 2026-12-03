@@ -9,9 +9,9 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
  * Rail: through the middle of grid column 1 on desktop (content starts at
  * column 2), 8px from the right edge on mobile (inside the page padding).
  * Three gestures, measured from the live layout:
- *   start — a short line under the hero headline that turns into the rail
- *   loop  — one loop around the "Start a project" link under the work list
- *   exit  — under the closing quote it sweeps out past the right edge; the dot
+ *   start: a short line under the hero headline that turns into the rail
+ *   loop:  one loop around the "Start a project" link under the work list
+ *   exit:  under the closing quote it sweeps out past the right edge; the dot
  *           keeps going and disappears, the line stays drawn
  *
  * Mount once as the last child of a `relative` <main>. Drawn with DrawSVG, the

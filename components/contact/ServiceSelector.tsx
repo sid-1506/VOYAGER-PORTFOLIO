@@ -4,7 +4,7 @@ import { contact, serviceOptions } from "@/content/site";
 import { doto } from "@/lib/fonts";
 
 /**
- * "What do you need?" — the services as large rows set in the dotted face.
+ * "What do you need?": the services as large rows set in the dotted face.
  * Real checkboxes (keyboard and screen-reader accessible), visually replaced by
  * a square marker: filled and full opacity when selected, 50% when not.
  */

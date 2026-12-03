@@ -16,10 +16,10 @@ export function pageMetadata({
   path: string;
   title: string;
   description: string;
-  /** true for the home page, whose title is used as-is (no "— Voyager" suffix). */
+  /** true for the home page, whose title is used as-is (no "| Voyager" suffix). */
   absoluteTitle?: boolean;
 }): Metadata {
-  const fullTitle = absoluteTitle ? title : `${title} — ${site.name}`;
+  const fullTitle = absoluteTitle ? title : `${title} | ${site.name}`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: site.name,
   ...pageMetadata({ path: "/", ...seo.home, absoluteTitle: true }),
-  title: { default: seo.home.title, template: `%s — ${site.name}` },
+  title: { default: seo.home.title, template: `%s | ${site.name}` },
   /* Ink mark on light browser themes, paper mark on dark. A browser that ignores
      `media` on icons takes the last entry: the adaptive SVG, whose own media
      query picks the colour and which defaults to ink. */

@@ -1,11 +1,12 @@
 /**
- * VOYAGER — all site copy and data lives here.
+ * VOYAGER: all site copy and data lives here.
  * Components read from this file and never hard-code text.
  *
  * Values marked `// TODO:` are sensible guesses that need confirming.
  * Strings starting with "[TODO" are unknown and hidden by `isTodo()`.
  *
- * Typography: use ’ “ ” — – (not ' " -) in visible copy.
+ * Typography: use ’ “ ” (not ' ") in visible copy, and – only in number ranges
+ * (8–14 weeks). No em dashes between phrases: use a comma, a full stop or "and".
  */
 
 export const isTodo = (value: string | undefined | null) =>
@@ -34,10 +35,10 @@ export const site = {
   socials: [] as { label: string; href: string }[],
 } as const;
 
-/** Per-page titles and descriptions. The layout appends "— Voyager" to page titles. */
+/** Per-page titles and descriptions. The layout appends "| Voyager" to page titles. */
 export const seo = {
   home: {
-    title: "Voyager — custom software studio in Mumbai",
+    title: "Voyager | Custom software studio in Mumbai",
     description:
       "Voyager is a Mumbai studio building custom CRMs, HRMS, business web apps and websites. Named after Voyager 1, we stay with our clients long after launch.",
   },
@@ -51,7 +52,7 @@ export const seo = {
     description:
       "Tell us about your project. Voyager replies to every message within one working day.",
   },
-  ogAlt: "Voyager — custom CRMs, HRMS, business web apps and websites, built in Mumbai.",
+  ogAlt: "Voyager builds custom CRMs, HRMS, business web apps and websites in Mumbai.",
 } as const;
 
 export const nav = [
@@ -68,7 +69,7 @@ export const ui = {
   menuLabel: "Site menu",
   /** Bottom of the mobile menu. */
   menuCta: { label: "Start a project", href: "/contact" },
-  homeLabel: "Voyager — home",
+  homeLabel: "Voyager home page",
   backToTop: "Back to top",
   newTab: ", opens in a new tab",
 } as const;
@@ -363,7 +364,7 @@ export const about = {
     numeral: "1977",
     numeralCaption: "Voyager 1 launches from Cape Canaveral, 5 September 1977.",
     lead: "We named the studio after Voyager 1. It left Earth in 1977 on a mission planned for a few years. Nearly fifty years later it is more than 25 billion kilometres away and still sending signals home.",
-    body: "That is how we want to work. We build CRMs, HRMS, business web apps and websites for companies that will rely on them for years, and we stay with each one after launch — fixing, improving and adding what the business needs next.",
+    body: "That is how we want to work. We build CRMs, HRMS, business web apps and websites for companies that will rely on them for years, and we stay with each one after launch, fixing, improving and adding what the business needs next.",
   },
   services: {
     heading: "What we build, in detail",
@@ -386,7 +387,7 @@ export const about = {
     body: [
       "Voyager is run by a small team of experienced engineers and designers who have built and maintained business software for years.",
       // TODO: a real, confirmed fact could go here (e.g. the founding year, or where the team has worked before).
-      "You work directly with the people building your product, from the first call to long after launch — no account managers in between and no hand-offs.",
+      "You work directly with the people building your product, from the first call to long after launch. No account managers in between and no hand-offs.",
     ],
   },
 } as const;
@@ -426,7 +427,7 @@ export const contact = {
   slots: { start: "10:00", end: "19:00", stepMinutes: 30 },
   submit: "Send message",
   sending: "Sending…",
-  success: "Thanks — we’ll reply within one working day.",
+  success: "Thanks, we’ll reply within one working day.",
   sendAnother: "Send another message",
   errorGeneric: "Something went wrong. Please try again, or email us directly.",
 } as const;

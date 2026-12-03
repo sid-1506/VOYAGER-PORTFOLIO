@@ -26,7 +26,7 @@ export function Clock({ prefix, className = "" }: { prefix?: string; className?:
 
   return (
     <span className={`tabular-nums ${className}`}>
-      {prefix ? `${prefix} — ` : null}
+      {prefix ? `${prefix}, ` : null}
       <time suppressHydrationWarning>{time ?? "--:--"}</time> {site.timezoneLabel}
     </span>
   );

@@ -22,21 +22,21 @@ const preferredTime = (d: ContactData) => {
   if (d.date && d.time) return `${formatFullDate(d.date)}, ${d.time} ${site.timezoneLabel}`;
   if (d.date) return `${formatFullDate(d.date)}, any time`;
   if (d.time) return `Any day, ${d.time} ${site.timezoneLabel}`;
-  return "—";
+  return "No preference";
 };
 
 const rowsFor = (d: ContactData): [string, string][] => [
   ["Name", d.name],
   ["Email", d.email],
-  ["Company", d.company || "—"],
-  ["Phone", d.phone || "—"],
+  ["Company", d.company || "Not given"],
+  ["Phone", d.phone || "Not given"],
   ["Services", d.services.join(", ")],
-  ["Budget", d.budget || "—"],
+  ["Budget", d.budget || "Not given"],
   ["Preferred call", preferredTime(d)],
   ["Message", d.message],
 ];
 
-const subjectFor = (d: ContactData) => `New enquiry — ${d.name}${d.company ? `, ${d.company}` : ""}`;
+const subjectFor = (d: ContactData) => `New enquiry from ${d.name}${d.company ? `, ${d.company}` : ""}`;
 
 function emailHtml(d: ContactData) {
   const cell = "padding:12px 16px;border-bottom:1px solid #d6d6d3;vertical-align:top;font-size:14px;line-height:1.5";

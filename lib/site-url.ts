@@ -1,7 +1,7 @@
 /**
  * Absolute site URL, used for metadataBase, sitemap and robots.
  * Priority:
- *   1. NEXT_PUBLIC_SITE_URL (set this once a custom domain exists) — [TODO] domain
+ *   1. NEXT_PUBLIC_SITE_URL (set this once a custom domain exists). [TODO] domain
  *   2. Vercel's production URL (https://<project>.vercel.app), injected at build
  *   3. localhost for development
  */
