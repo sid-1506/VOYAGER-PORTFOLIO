@@ -16,15 +16,24 @@ export const MARK = {
 } as const;
 
 /**
- * The ring as an open arc path, for drawing it like a pen (DrawSVG). Same shape
- * as the dashed circle: the dash (170) starts at 3 o'clock and runs clockwise,
- * 170/34 rad ≈ 286.5°. Written the way a hand draws a "c": from the upper end
- * of the gap, counter-clockwise over the top and round to 3 o'clock.
+ * The ring as a filled shape: the outline of the dashed stroke above, round caps
+ * included, so it can be drawn as an outline (DrawSVG) and then filled, like the
+ * intro's lettering. The dash (170) starts at 3 o'clock and runs clockwise,
+ * 170/34 rad ≈ 286.5°. Outer edge from 3 o'clock to the end, round cap, inner
+ * edge back, round cap.
  */
 const ARC_END = MARK.dash.split(" ").map(Number)[0] / MARK.ringR; // radians
-export const MARK_ARC_PATH = [
-  `M${(MARK.cx + MARK.ringR * Math.cos(ARC_END)).toFixed(3)} ${(MARK.cy + MARK.ringR * Math.sin(ARC_END)).toFixed(3)}`,
-  `A${MARK.ringR} ${MARK.ringR} 0 1 0 ${MARK.cx + MARK.ringR} ${MARK.cy}`,
+const RING_OUT = MARK.ringR + MARK.ringStroke / 2;
+const RING_IN = MARK.ringR - MARK.ringStroke / 2;
+const CAP_R = MARK.ringStroke / 2;
+const at = (r: number, a: number) =>
+  `${(MARK.cx + r * Math.cos(a)).toFixed(3)} ${(MARK.cy + r * Math.sin(a)).toFixed(3)}`;
+export const MARK_RING_OUTLINE = [
+  `M${at(RING_OUT, 0)}`,
+  `A${RING_OUT} ${RING_OUT} 0 1 1 ${at(RING_OUT, ARC_END)}`,
+  `A${CAP_R} ${CAP_R} 0 0 1 ${at(RING_IN, ARC_END)}`,
+  `A${RING_IN} ${RING_IN} 0 1 0 ${at(RING_IN, 0)}`,
+  `A${CAP_R} ${CAP_R} 0 0 1 ${at(RING_OUT, 0)}Z`,
 ].join(" ");
 
 /** The two primitives of the mark, drawn in currentColor. Use inside an <svg>/<g>. */

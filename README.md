@@ -70,14 +70,14 @@ app/
   api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
-  brand/       logo mark + spinner, Voyager probe (footer back-to-top), handwritten "Voyager" script path (intro) as inline SVG components
+  brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" letter outlines for the intro (generated, IntroWord.ts) as inline SVG components
   motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
   layout/      Intro (page-load intro), Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote
   contact/     ContactForm, ServiceSelector (Doto)
   ui/          TextLink / TextButton (the one link style)
 content/site.ts         ALL editable content
-lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto), contact schema, ics, rate limit, site URL
+lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), contact schema, ics, rate limit, site URL
 ```
 
 ## Design system

@@ -1,4 +1,4 @@
-import { Doto } from "next/font/google";
+import { Doto, Plus_Jakarta_Sans } from "next/font/google";
 
 /**
  * Dotted face for the contact page's service selector, and nowhere else.
@@ -12,3 +12,24 @@ export const doto = Doto({
   axes: ["ROND"],
   display: "swap",
 });
+
+/**
+ * The intro's lettering face: the one place it is chosen. Plus Jakarta Sans 500
+ * stands in for Gilroy (closest of the open-licence candidates: double-storey a,
+ * single-storey g, geometric round o). Scoped to the intro overlay only.
+ *
+ * The intro draws "Voyager" from outlines converted from this face at build
+ * time (components/brand/IntroWord.ts), so no glyph is ever set in it and the
+ * browser never downloads the file; this declaration keeps the choice, weight
+ * and tracking together. To switch to licensed Gilroy: replace this with
+ * next/font/local pointing at the Gilroy Medium file, then regenerate
+ * IntroWord.ts from that file with the same settings.
+ */
+export const introFont = Plus_Jakarta_Sans({
+  variable: "--font-intro",
+  subsets: ["latin"],
+  weight: "500",
+  display: "swap",
+  preload: false,
+});
+export const INTRO_FONT = { family: "Plus Jakarta Sans", weight: 500, tracking: "-0.02em" } as const;

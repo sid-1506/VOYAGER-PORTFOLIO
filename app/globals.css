@@ -275,15 +275,16 @@
    before the first paint. No JS: never shown (and the layout's <noscript> hides it). */
 .vy-intro-layer {
   display: none;
-  /* Lockup: ring Ø176u + gap 64u + script 779.2u = 1019.2u wide. */
-  --lock: 80vw;
-  --u: calc(var(--lock) / 1019.2);
-  --cy: 46%; /* ring centre = middle of the capital: a little above the true centre */
+  /* The lockup's one size: the cap height of "Voyager" (the ring's outer diameter
+     too). Matched to the visible height of the "hello" on krishnakantrout.vercel.app:
+     33px at 390×844, 67px at 1440×900. Narrow phones shrink it so the lockup
+     (--lock-w cap heights wide, set by Intro.tsx) keeps the page margins. */
+  --cap: min(33px, (100vw - 2 * var(--page-x)) / var(--lock-w));
 }
 
 @media (min-width: 768px) {
   .vy-intro-layer {
-    --lock: min(40vw, 800px);
+    --cap: 67px;
   }
 }
 
@@ -315,20 +316,23 @@ html[data-intro-flight] [data-nav-mark] {
   mix-blend-mode: difference;
 }
 
+/* Lockup centred on the screen like "hello": the band from the cap top to the
+   baseline sits on the middle line; the y and g hang below it. Ratios (in cap
+   heights) come from Intro.tsx. */
 .vy-intro-mark {
   position: absolute;
-  left: calc(50% - var(--lock) / 2 - 41.4 * var(--u));
-  top: calc(var(--cy) - 129.4 * var(--u));
-  width: calc(258.8 * var(--u));
-  height: calc(258.8 * var(--u));
+  left: calc(50% - var(--lock-w) * var(--cap) / 2 - var(--mark-in) * var(--cap));
+  top: calc(50% - var(--cap) / 2 - var(--mark-in) * var(--cap));
+  width: calc(var(--mark-box) * var(--cap));
+  height: calc(var(--mark-box) * var(--cap));
 }
 
 .vy-intro-word {
   position: absolute;
-  left: calc(50% - var(--lock) / 2 + 240 * var(--u));
-  top: calc(var(--cy) - 104 * var(--u));
-  width: calc(779.2 * var(--u));
-  height: calc(302 * var(--u));
+  left: calc(50% - var(--lock-w) * var(--cap) / 2 + var(--word-x) * var(--cap));
+  top: calc(50% - var(--cap) / 2);
+  width: calc(var(--word-w) * var(--cap));
+  height: calc(var(--word-h) * var(--cap));
 }
 
 .vy-intro-labels {

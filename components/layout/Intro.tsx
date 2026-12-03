@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { MARK, MARK_ARC_PATH } from "@/components/brand/Mark";
-import { VOYAGER_SCRIPT } from "@/components/brand/VoyagerScript";
+import { useRef, useState, type CSSProperties } from "react";
+import { INTRO_WORD } from "@/components/brand/IntroWord";
+import { MARK, MARK_RING_OUTLINE } from "@/components/brand/Mark";
 import { intro } from "@/content/site";
+import { introFont } from "@/lib/fonts";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
 
@@ -13,10 +14,12 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
  * phases and the boot script that decides it.
  *
  *   0.0  ink screen, "Voyager" and "Mumbai, India" fade in at the bottom corners
- *   0.2  the logo ring draws itself like a pen stroke, the dot pops in
+ *   0.2  the ring's outline draws itself (a thin pen line), then fills to the
+ *        mark's real weight; the dot pops in
  *   1.0  the mark slides left to make room
- *   1.4  "Voyager" is written beside it in one cursive line (V, pen lift, oyager)
- *   2.8  hold
+ *   1.35 "Voyager" is drawn beside it letter by letter, V o y a g e r: each
+ *        letter's outline draws, then it fills in and the outline fades
+ *   2.9  hold
  *   3.1  staircase exit: the ink breaks into columns of different widths that
  *        rise away one after another, left to right, revealing the page; the mark
  *        flies into the nav logo and hands over to it. Page entrances start as
@@ -24,6 +27,9 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
  *
  * Any click, key, wheel or touch skips to a 0.4s exit. Reduced motion: the
  * finished lockup, still, for 0.6s, then a 0.3s fade.
+ *
+ * Size: "Voyager"'s cap height is --cap (globals.css, .vy-intro-layer); the
+ * ring's outer diameter equals it, and everything else follows from it.
  *
  * Two fixed layers, both aria-hidden: the ink overlay (columns, word, labels)
  * and above it the mark on its own, blended with `difference` in a colour chosen
@@ -35,14 +41,15 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
 /** All timings in seconds. Tune here. */
 const T = {
   ringAt: 0.2,
-  ring: 0.8, // 0.2 → 1.0, power2.inOut
-  dot: 0.35, // back.out pop, starting just before the ring ends
+  ring: 0.65, // outline, 0.2 → 0.85
+  fill: 0.25, // outline → solid, for the ring and each letter
+  dot: 0.35, // back.out pop, as the ring fills
   slideAt: 1.0,
   slide: 0.4, // 1.0 → 1.4
-  writeAt: 1.4,
-  write: 1.4, // 1.4 → 2.8, both strokes, split by length so the pen speed is even
-  penLift: 0.06, // between the V and "oyager"
-  exitAt: 3.1, // after a 0.3s hold
+  writeAt: 1.35,
+  letter: 0.4, // each letter's outline
+  letterStagger: 0.15, // 7 letters → the r is drawn by 2.65, filled by 2.9
+  exitAt: 3.1, // after a 0.2s hold
   bands: 0.6, // each column's rise
   bandStagger: 0.055, // 6 columns → the exit ends at ≈ 3.98s
   flight: 0.75, // mark → nav logo
@@ -62,12 +69,35 @@ const BANDS = {
   narrow: [22, 30, 24, 24],
 } as const;
 
-/* Lockup geometry, in lockup units (u, see .vy-intro-* in globals.css). The ring
-   is 176u across (68 mark units → 1 mark unit = 176/68 u). */
-const MARK_SCALE = 176 / 68;
-/** Pen weight: 5.3u ≈ 3px when the lockup is 576px wide (40vw at 1440). */
-const PEN = 5.3;
-const RING_PEN = PEN / MARK_SCALE;
+/** Pen line in screen px, whatever the size (non-scaling stroke). */
+const PEN = 1.25;
+/** Space between the ring and the V, in cap heights. */
+const GAP = 0.36;
+
+/* Lockup geometry, in cap heights (multiplied by --cap in globals.css). The ring's
+   outer diameter is one cap height; its 100-unit box is a little larger. */
+const RING_OUTER = 2 * (MARK.ringR + MARK.ringStroke / 2); // 76 mark units
+const W = INTRO_WORD;
+const LOCKUP = {
+  "--lock-w": 1 + GAP + W.width / W.cap,
+  "--word-x": 1 + GAP,
+  "--word-w": W.width / W.cap,
+  "--word-h": W.height / W.cap,
+  "--mark-box": 100 / RING_OUTER,
+  "--mark-in": (MARK.cx - RING_OUTER / 2) / RING_OUTER,
+} as CSSProperties;
+
+/** Outline drawn, not yet filled. */
+const OUTLINE = {
+  fill: "currentColor",
+  fillOpacity: 0,
+  stroke: "currentColor",
+  strokeWidth: PEN,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  vectorEffect: "non-scaling-stroke",
+} as const;
+const SOLID = { attr: { "fill-opacity": 1, "stroke-opacity": 0 } };
 
 function Bands({ widths, className }: { widths: readonly number[]; className: string }) {
   let left = 0;
@@ -100,7 +130,7 @@ export function Intro() {
       const ring = mark.querySelector("[data-ring]")!;
       const dot = mark.querySelector("[data-dot]")!;
       const word = el.querySelector<SVGSVGElement>("[data-word]")!;
-      const strokes = Array.from(word.querySelectorAll("path"));
+      const letters = Array.from(word.querySelectorAll("path"));
       const labels = el.querySelector("[data-labels]")!;
       const bands = () => Array.from(el.querySelectorAll<HTMLElement>("[data-band]")).filter((b) => b.getClientRects().length > 0);
 
@@ -122,6 +152,7 @@ export function Intro() {
 
       /* ---------- Reduced motion: the finished lockup, then a fade ---------- */
       if (prefersReducedMotion()) {
+        gsap.set([ring, ...letters], SOLID);
         gsap.set([mark, word], { visibility: "visible" });
         const fade = safe(() => {
           if (exiting) return;
@@ -142,16 +173,11 @@ export function Intro() {
 
       const box = mark.getBoundingClientRect();
       gsap.set(mark, { x: window.innerWidth / 2 - (box.left + box.width / 2), visibility: "visible" });
+      // Hidden until each starts: a zero-length round-capped line would show a dot.
       gsap.set(ring, { drawSVG: "0% 0%", visibility: "hidden" });
       gsap.set(dot, { scale: 0, svgOrigin: `${MARK.dot.cx} ${MARK.dot.cy}` });
       gsap.set(word, { visibility: "visible" });
-      gsap.set(strokes, { drawSVG: "0% 0%", visibility: "hidden" });
-
-      const [lenV, lenWord] = VOYAGER_SCRIPT.lengths;
-      const pen = T.write - T.penLift;
-      const tV = (pen * lenV) / (lenV + lenWord);
-      const tWord = pen - tV;
-      const tWordAt = T.writeAt + tV + T.penLift;
+      gsap.set(letters, { drawSVG: "0% 0%", visibility: "hidden" });
 
       const exit = safe((fast: boolean) => {
         if (exiting) return;
@@ -165,8 +191,8 @@ export function Intro() {
         const flight = fast ? T.skipExit - 0.02 : T.flight;
         const out = gsap.timeline({ onComplete: finish });
 
-        // A skipped intro finishes the mark on its way to the nav.
-        out.to(ring, { drawSVG: "0% 100%", visibility: "visible", duration: fast ? 0.15 : 0, ease: "power2.out" }, 0);
+        // A skipped intro finishes the mark (solid, with its dot) on its way to the nav.
+        out.to(ring, { ...SOLID, visibility: "visible", duration: fast ? 0.15 : 0, ease: "power1.out" }, 0);
         out.to(dot, { scale: 1, duration: fast ? 0.15 : 0 }, 0);
         out.to([word, labels], { autoAlpha: 0, duration: fast ? 0.15 : T.fadeOut, ease: "power1.out" }, 0);
         // power2 (not power3): the columns are visibly moving from the first frame.
@@ -181,29 +207,34 @@ export function Intro() {
           const x = gsap.getProperty(mark, "x") as number;
           const y = gsap.getProperty(mark, "y") as number;
           gsap.set(mark, { transformOrigin: "0 0" });
+          // Same 100-unit box and the same ring shape as the nav logo: it lands identical.
           out.to(
             mark,
             { x: x + to.left - from.left, y: y + to.top - from.top, scale: to.width / from.width, duration: flight, ease: "power3.inOut" },
             0,
           );
-          // From the pen weight to the logo's own ring weight, so it lands identical.
-          out.to(ring, { attr: { "stroke-width": MARK.ringStroke }, duration: flight, ease: "power3.inOut" }, 0);
         } else {
           out.to(mark, { autoAlpha: 0, duration: T.fadeOut }, 0);
         }
       });
 
+      const ringDrawn = T.ringAt + T.ring;
       tl = gsap
         .timeline()
         .set(ring, { visibility: "visible" }, T.ringAt)
         .to(ring, { drawSVG: "0% 100%", duration: T.ring, ease: "power2.inOut" }, T.ringAt)
-        .to(dot, { scale: 1, duration: T.dot, ease: "back.out(2.6)" }, T.ringAt + T.ring - 0.05)
-        .to(mark, { x: 0, duration: T.slide, ease: "power3.inOut" }, T.slideAt)
-        .set(strokes[0], { visibility: "visible" }, T.writeAt)
-        .to(strokes[0], { drawSVG: "0% 100%", duration: tV, ease: "power1.inOut" }, T.writeAt)
-        .set(strokes[1], { visibility: "visible" }, tWordAt)
-        .to(strokes[1], { drawSVG: "0% 100%", duration: tWord, ease: "sine.inOut" }, tWordAt)
-        .add(() => exit(false), T.exitAt);
+        .to(ring, { ...SOLID, duration: T.fill, ease: "power1.out" }, ringDrawn)
+        .to(dot, { scale: 1, duration: T.dot, ease: "back.out(2.6)" }, ringDrawn + 0.1)
+        .to(mark, { x: 0, duration: T.slide, ease: "power3.inOut" }, T.slideAt);
+      // Writing order, one after another, each overlapping the last a little.
+      letters.forEach((letter, i) => {
+        const at = T.writeAt + i * T.letterStagger;
+        tl!
+          .set(letter, { visibility: "visible" }, at)
+          .to(letter, { drawSVG: "0% 100%", duration: T.letter, ease: "power1.inOut" }, at)
+          .to(letter, { ...SOLID, duration: T.fill, ease: "power1.out" }, at + T.letter);
+      });
+      tl.add(() => exit(false), T.exitAt);
 
       return listen(() => exit(true), finish);
     },
@@ -214,23 +245,23 @@ export function Intro() {
 
   return (
     <>
-      <div ref={overlay} aria-hidden="true" className="vy-intro-layer fixed inset-0 z-80 text-paper">
+      <div
+        ref={overlay}
+        aria-hidden="true"
+        className={`vy-intro-layer ${introFont.variable} fixed inset-0 z-80 text-paper`}
+        style={LOCKUP}
+      >
         <Bands widths={BANDS.wide} className="hidden md:block" />
         <Bands widths={BANDS.narrow} className="md:hidden" />
 
         <svg
           data-word
-          viewBox={VOYAGER_SCRIPT.viewBox}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={PEN}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          viewBox={`0 0 ${W.width} ${W.height}`}
           className="vy-intro-word overflow-visible"
           style={{ visibility: "hidden" }}
         >
-          {VOYAGER_SCRIPT.strokes.map((d, i) => (
-            <path key={i} d={d} />
+          {W.letters.map((d, i) => (
+            <path key={i} d={d} {...OUTLINE} />
           ))}
         </svg>
 
@@ -242,9 +273,14 @@ export function Intro() {
         </div>
       </div>
 
-      <div ref={markLayer} aria-hidden="true" className="vy-intro-layer vy-intro-marklayer pointer-events-none fixed inset-0 z-81">
+      <div
+        ref={markLayer}
+        aria-hidden="true"
+        className="vy-intro-layer vy-intro-marklayer pointer-events-none fixed inset-0 z-81"
+        style={LOCKUP}
+      >
         <svg viewBox="0 0 100 100" className="vy-intro-mark overflow-visible" style={{ visibility: "hidden" }}>
-          <path data-ring d={MARK_ARC_PATH} fill="none" stroke="currentColor" strokeWidth={RING_PEN} strokeLinecap="round" />
+          <path data-ring d={MARK_RING_OUTLINE} {...OUTLINE} />
           <circle data-dot cx={MARK.dot.cx} cy={MARK.dot.cy} r={MARK.dot.r} fill="currentColor" />
         </svg>
       </div>
