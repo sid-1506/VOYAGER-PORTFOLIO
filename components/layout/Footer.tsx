@@ -4,7 +4,11 @@ import { Clock } from "@/components/layout/Clock";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
 import { footer, isTodo, nav, site } from "@/content/site";
 
-const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4";
+/* Touch: 44px tall links. Mouse/trackpad: set at the Studio column's line rhythm
+   (12px under the label, 4px between lines), so the lists line up with it row
+   for row instead of trailing far below it. */
+const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4 can-hover:min-h-0";
+const listClass = "mt-1 can-hover:mt-3 can-hover:space-y-1";
 
 /** The one ink block on every page. */
 export function Footer() {
@@ -32,7 +36,7 @@ export function Footer() {
 
         <nav aria-label="Footer" className="col-span-6 md:col-span-2">
           <p className="text-muted">{footer.labels.pages}</p>
-          <ul className="mt-1">
+          <ul className={listClass}>
             {nav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={linkClass}>
@@ -46,7 +50,7 @@ export function Footer() {
         {socials.length > 0 ? (
           <div className="col-span-6 md:col-span-2">
             <p className="text-muted">{footer.labels.social}</p>
-            <ul className="mt-1">
+            <ul className={listClass}>
               {socials.map((s) => (
                 <li key={s.href}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
