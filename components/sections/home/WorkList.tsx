@@ -110,7 +110,7 @@ export function WorkList() {
 
       <div className="grid-12 mt-10 md:mt-14">
         <div className="col-span-12 md:col-start-2">
-          <TextLink href={cta.href} data-trajectory="loop">
+          <TextLink href={cta.href} data-trajectory="loop" data-click-sound>
             {cta.label}
           </TextLink>
         </div>

@@ -29,7 +29,7 @@ export function Hero() {
           {lead}
         </p>
         <div className="col-span-12 md:col-start-2">
-          <TextLink href={cta.href}>{cta.label}</TextLink>
+          <TextLink href={cta.href} data-click-sound>{cta.label}</TextLink>
         </div>
       </div>
     </section>

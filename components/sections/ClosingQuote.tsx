@@ -16,7 +16,7 @@ export function ClosingQuote() {
         </blockquote>
         <p className="text-lead col-span-12 mt-20 flex flex-wrap items-center gap-x-3 md:col-span-9 md:col-start-2 md:mt-28">
           <span>{closing.lead}</span>
-          <TextLink href={closing.cta.href}>{closing.cta.label}</TextLink>
+          <TextLink href={closing.cta.href} data-click-sound>{closing.cta.label}</TextLink>
         </p>
       </div>
     </section>

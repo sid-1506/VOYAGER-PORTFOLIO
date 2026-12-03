@@ -72,12 +72,12 @@ app/
 components/
   brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx) as inline SVG components
   motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
-  layout/      Intro (page-load intro), Nav (+ mobile menu), Footer, Clock, BackToTop
+  layout/      Intro (page-load intro), ClickSound (installs the UI tick), Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote
   contact/     ContactForm, ServiceSelector (Doto)
   ui/          TextLink / TextButton (the one link style)
 content/site.ts         ALL editable content
-lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), contact schema, ics, rate limit, site URL
+lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), click sound (Web Audio, `data-click-sound`), contact schema, ics, rate limit, site URL
 ```
 
 ## Design system

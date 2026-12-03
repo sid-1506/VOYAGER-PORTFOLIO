@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { ClickSound } from "@/components/layout/ClickSound";
 import { Intro } from "@/components/layout/Intro";
 import { Nav } from "@/components/layout/Nav";
 import { seo, site } from "@/content/site";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{".vy-intro-layer{display:none!important}"}</style>
         </noscript>
         <Intro />
+        <ClickSound />
         <Nav />
         {/* Single skip-link target. Next keeps visited pages mounted but hidden, so
             per-page ids would be duplicated. */}

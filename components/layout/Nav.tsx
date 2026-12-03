@@ -144,6 +144,7 @@ export function Nav() {
           <Link
             href="/"
             aria-label={ui.homeLabel}
+            data-click-sound
             className="vy-logo -ml-1 flex h-11 items-center gap-2.5 px-1 text-ink md:gap-3"
             onClick={(e) => {
               closeMenu();
@@ -163,6 +164,7 @@ export function Nav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  data-click-sound
                   onClick={(e) => onNavClick(e, item.href)}
                   className="vy-nav-link flex h-11 items-center text-[17px] font-medium text-ink"
                   aria-current={isCurrent(item.href, pathname) ? "page" : undefined}
@@ -176,6 +178,7 @@ export function Nav() {
           <button
             ref={toggle}
             type="button"
+            data-click-sound
             className="-mr-2 flex h-11 min-w-11 items-center justify-center px-2 text-[16px] font-medium text-ink md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -202,6 +205,7 @@ export function Nav() {
                 <li key={item.href} className="relative flex flex-1 items-end overflow-clip">
                   <Link
                     data-menu-link
+                    data-click-sound
                     href={item.href}
                     onClick={(e) => onNavClick(e, item.href)}
                     aria-current={current ? "page" : undefined}
@@ -227,7 +231,7 @@ export function Nav() {
               </a>
               <p className="text-muted">{site.location}</p>
             </div>
-            <TextLink href={ui.menuCta.href} onClick={() => closeMenu()}>
+            <TextLink href={ui.menuCta.href} data-click-sound onClick={() => closeMenu()}>
               {ui.menuCta.label}
             </TextLink>
           </div>
