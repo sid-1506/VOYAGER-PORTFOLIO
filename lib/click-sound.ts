@@ -116,10 +116,11 @@ export function installClickSound(): () => void {
     playClick();
   };
 
-  // Start (or resume) the audio context on the first interaction anywhere, even
-  // the one that skips the intro, so the first real click already has it running.
-  // Safari only allows it on some events, so keep trying until it runs.
-  const unlockOn = ["pointerdown", "keydown", "touchend"] as const;
+  // Start (or resume) the audio context on the first click or key press anywhere,
+  // even the one that skips the intro, so the first real click already has it
+  // running. Never on pointerdown/touchend: those also start and end scrolls, and
+  // creating the context is slow enough on a phone to stall the first scroll frame.
+  const unlockOn = ["click", "keydown"] as const;
   const unlock = () => {
     try {
       if (audio()?.state === "running") unlockOn.forEach((t) => document.removeEventListener(t, unlock, true));

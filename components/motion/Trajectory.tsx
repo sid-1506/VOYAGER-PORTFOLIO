@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { onWidthResize } from "@/lib/viewport";
 
 /**
  * The Voyager probe's path: one continuous line down the home page.
@@ -16,7 +17,8 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
  *
  * Mount once as the last child of a `relative` <main>. Drawn with DrawSVG, the
  * dot rides the tip with MotionPath, all on one timeline scrubbed 1:1 with the
- * native scroll (`scrub: true`). Rebuilt (debounced) when the layout resizes.
+ * native scroll (`scrub: true`). Rebuilt (debounced) only when the viewport
+ * width changes, and once fonts and images have settled.
  * Reduced motion: the whole line, static, no dot.
  */
 const STROKE = 1.25;
@@ -183,17 +185,16 @@ export function Trajectory() {
       };
 
       build();
-      let timer = 0;
-      const ro = new ResizeObserver(() => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(build, 150);
-      });
-      ro.observe(host);
-      ro.observe(document.documentElement); // viewport width changes
+      // Late layout shifts (web font swap, images) move the anchors: rebuild once
+      // after each. The key check skips the rebuild when nothing moved.
+      const settle = () => build();
+      document.fonts?.ready.then(settle).catch(() => {});
+      if (document.readyState !== "complete") window.addEventListener("load", settle, { once: true });
+      const stopResize = onWidthResize(build);
 
       return () => {
-        window.clearTimeout(timer);
-        ro.disconnect();
+        stopResize();
+        window.removeEventListener("load", settle);
         tl?.kill();
         st?.kill();
       };

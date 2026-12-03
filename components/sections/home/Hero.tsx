@@ -10,7 +10,7 @@ import { home } from "@/content/site";
 export function Hero() {
   const { headline, descriptor, lead, cta } = home.hero;
   return (
-    <section className="px-page pt-[calc(var(--nav-h)+clamp(56px,10vh,128px))]">
+    <section className="px-page pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
       <div className="grid-12">
         <MaskText
           as="h1"

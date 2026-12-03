@@ -36,12 +36,14 @@ export function Nav() {
   const isOpen = useRef(false);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const topSentinel = useRef<HTMLDivElement>(null);
 
+  // "Scrolled" = the 5px sentinel at the very top of the page is out of view. An
+  // IntersectionObserver, so nothing runs on each scroll event.
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 4);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    const io = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting));
+    io.observe(topSentinel.current!);
+    return () => io.disconnect();
   }, [pathname]);
 
   const openMenu = useCallback(() => {
@@ -128,6 +130,7 @@ export function Nav() {
 
   return (
     <header>
+      <div ref={topSentinel} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-[5px] w-px" />
       <a
         href="#main"
         className="text-meta fixed left-(--page-x) top-2 z-70 flex h-11 -translate-y-20 items-center bg-ink px-4 text-paper focus:translate-y-0"
@@ -196,7 +199,7 @@ export function Nav() {
           role="dialog"
           aria-modal="true"
           aria-label={ui.menuLabel}
-          className="px-page invisible fixed inset-x-0 top-(--nav-h) z-40 flex h-[calc(100dvh-var(--nav-h))] flex-col bg-paper text-ink md:hidden"
+          className="px-page invisible fixed inset-x-0 top-(--nav-h) bottom-0 z-40 flex flex-col bg-paper text-ink md:hidden"
         >
           <ul className="flex flex-1 flex-col">
             {nav.map((item) => {

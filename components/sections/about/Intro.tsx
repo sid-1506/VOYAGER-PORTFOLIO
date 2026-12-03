@@ -9,7 +9,7 @@ import { about } from "@/content/site";
 export function Intro() {
   const [servicesFact, ...rest] = about.facts;
   return (
-    <section className="px-page relative pt-[calc(var(--nav-h)+clamp(56px,10vh,128px))]">
+    <section className="px-page relative pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
       <div className="grid-12">
         <MaskText
           as="h1"

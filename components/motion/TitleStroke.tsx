@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { introPending, onIntroReveal } from "@/lib/intro";
+import { onWidthResize } from "@/lib/viewport";
 
 /**
  * The short version of the home-page trajectory, for About and Contact: one
@@ -84,16 +85,12 @@ export function TitleStroke() {
       };
 
       const stopWaiting = onIntroReveal(build);
-      let timer = 0;
-      const ro = new ResizeObserver(() => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(build, 150);
-      });
-      ro.observe(host);
+      // Only a width change moves the title (height-only resizes are the mobile
+      // address bar showing and hiding).
+      const stopResize = onWidthResize(build);
       return () => {
         stopWaiting();
-        window.clearTimeout(timer);
-        ro.disconnect();
+        stopResize();
         tl?.kill();
       };
     },

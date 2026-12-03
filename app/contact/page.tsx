@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <>
       <main className="px-page pb-section">
-        <section className="relative pt-[calc(var(--nav-h)+clamp(56px,10vh,128px))]">
+        <section className="relative pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
           <div className="grid-12">
             <MaskText
               as="h1"
