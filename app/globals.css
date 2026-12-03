@@ -227,6 +227,68 @@
   pointer-events: none;
 }
 
+/* ---------- Nav links and logo ---------- */
+
+/* A 1px underline under the label. Hover (real hover devices only) and keyboard
+   focus draw it in from the left; leaving retracts it towards the right. The
+   current page keeps it, still. */
+.vy-nav-label {
+  position: relative;
+}
+
+.vy-nav-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s var(--ease-out-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-nav-link:hover .vy-nav-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.vy-nav-link:focus-visible .vy-nav-label::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.vy-nav-link[aria-current="page"] .vy-nav-label::after {
+  transform: scaleX(1);
+  transition: none;
+}
+
+/* Logo: on hover the ring turns a quarter, the dot stays where it is. */
+.vy-logo-ring {
+  transform-origin: 50px 50px;
+  transition: transform 0.6s var(--ease-out-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-logo:hover .vy-logo-ring {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-nav-label::after {
+    transition: none;
+  }
+  .vy-logo-ring {
+    transition: none;
+  }
+  .vy-logo:hover .vy-logo-ring {
+    transform: none;
+  }
+}
+
 /* ---------- Mask rise (MaskText) ---------- */
 
 /* Each line rises from its own mask once, on first paint. Pure CSS, so there is

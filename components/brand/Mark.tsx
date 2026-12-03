@@ -27,11 +27,15 @@ export const MARK_ARC_PATH = [
   `A${MARK.ringR} ${MARK.ringR} 0 1 0 ${MARK.cx + MARK.ringR} ${MARK.cy}`,
 ].join(" ");
 
-/** The two primitives of the mark, drawn in currentColor. Use inside an <svg>/<g>. */
-export function MarkShapes() {
+/**
+ * The two primitives of the mark, drawn in currentColor. Use inside an <svg>/<g>.
+ * `ringClassName` styles the ring alone (the nav logo turns it on hover).
+ */
+export function MarkShapes({ ringClassName }: { ringClassName?: string } = {}) {
   return (
     <>
       <circle
+        className={ringClassName}
         cx={MARK.cx}
         cy={MARK.cy}
         r={MARK.ringR}
@@ -49,7 +53,7 @@ export function MarkShapes() {
 type SvgProps = SVGProps<SVGSVGElement> & { title?: string };
 
 /** Static logo mark (Logo.svg). Decorative unless `title` is given. */
-export function LogoMark({ title, ...props }: SvgProps) {
+export function LogoMark({ title, ringClassName, ...props }: SvgProps & { ringClassName?: string }) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -59,7 +63,7 @@ export function LogoMark({ title, ...props }: SvgProps) {
       {...props}
     >
       {title ? <title>{title}</title> : null}
-      <MarkShapes />
+      <MarkShapes ringClassName={ringClassName} />
     </svg>
   );
 }

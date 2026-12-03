@@ -17,7 +17,17 @@ import { scrollToId, scrollToTop } from "@/lib/scroll";
  * top with a clip-path, the hairlines draw in left to right and the links rise
  * from their masks one after another (≈0.6s in all). On close it fades quickly.
  * Reduced motion: a plain fade both ways.
+ *
+ * Desktop links: a 1px underline draws in on hover/focus and retracts on leave;
+ * only the current page's link keeps it (globals.css, .vy-nav-*). The logo's
+ * ring turns a quarter on hover.
  */
+
+/** The nav item for the current page: exact path match. "Work" is a section of
+    the home page, not a page, so it is never the current one. */
+const isCurrent = (href: string, pathname: string) =>
+  !href.includes("#") && href === (pathname.replace(/\/+$/, "") || "/");
+
 export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -134,7 +144,7 @@ export function Nav() {
           <Link
             href="/"
             aria-label={ui.homeLabel}
-            className="-ml-1 flex h-11 items-center gap-2.5 px-1 text-ink md:gap-3"
+            className="vy-logo -ml-1 flex h-11 items-center gap-2.5 px-1 text-ink md:gap-3"
             onClick={(e) => {
               closeMenu();
               if (pathname === "/") {
@@ -144,7 +154,7 @@ export function Nav() {
             }}
           >
             {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
-            <LogoMark data-nav-mark className="block size-[26px] shrink-0 md:size-[30px]" />
+            <LogoMark data-nav-mark ringClassName="vy-logo-ring" className="block size-[26px] shrink-0 md:size-[30px]" />
             <span className="text-[19px] font-medium leading-none md:text-[20px]">{site.name}</span>
           </Link>
 
@@ -154,10 +164,10 @@ export function Nav() {
                 <Link
                   href={item.href}
                   onClick={(e) => onNavClick(e, item.href)}
-                  className="flex h-11 items-center text-[17px] font-medium text-ink underline-offset-4 hover:underline aria-[current=page]:underline"
-                  aria-current={item.href === pathname ? "page" : undefined}
+                  className="vy-nav-link flex h-11 items-center text-[17px] font-medium text-ink"
+                  aria-current={isCurrent(item.href, pathname) ? "page" : undefined}
                 >
-                  {item.label}
+                  <span className="vy-nav-label">{item.label}</span>
                 </Link>
               </li>
             ))}
@@ -187,7 +197,7 @@ export function Nav() {
         >
           <ul className="flex flex-1 flex-col">
             {nav.map((item) => {
-              const current = item.href === pathname;
+              const current = isCurrent(item.href, pathname);
               return (
                 <li key={item.href} className="relative flex flex-1 items-end overflow-clip">
                   <Link
