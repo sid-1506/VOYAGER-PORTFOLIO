@@ -1,151 +1,168 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { footer, site, type CreditedImage } from "@/content/site";
+import { footer, site } from "@/content/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { wordmarkStripSrc } from "@/lib/wordmark-strip";
 
 /**
  * The giant footer wordmark, its letters filled with the Voyager 1 imagery.
  *
- * One inline SVG: the word is a <text> used as a <clipPath>, and the images sit
- * under it as one horizontal strip. Imagery shows only through the letter shapes;
- * everything outside them is the footer's ink. While the word scrolls into view
- * the strip slides inside the letters, scrubbed 1:1 (`scrub: true`) from the
- * moment the word enters until the page ends.
+ * A box clipped to the word (an SVG <clipPath> holding the word as live <text>,
+ * so it is set in the page's own font), and inside it ONE pre-built image: the
+ * three images side by side with their colour treatment baked in
+ * (scripts/build-wordmark-strip.mjs). Imagery shows only through the letters;
+ * everything outside them is the footer's ink. The strip only ever moves by
+ * transform, so scrolling never repaints it:
  *
- * Units: the viewBox is 100 wide, so 1 unit = 1% of the footer content width, the
- * same scale as the earlier HTML wordmark (font-size 30cqw, line-height 1.2, a
- * 36-unit box). The descenders sit inside that box, clear of the row below.
+ *  - Mouse/trackpad: it slides inside the letters, scrubbed 1:1 with the scroll
+ *    (`scrub: true`) from the moment the word enters until the page ends.
+ *  - Touch: a slow drift on the compositor (Web Animations), paused offscreen.
+ *  - Reduced motion: still.
  *
- * Images attach once the footer is about a screen away; until then the letters
- * are paper. Reduced motion: the main image alone, static.
+ * Units: the word is set in a 100 × 36 box (1 unit = 1% of the footer content
+ * width; font-size 30, line-height 1.2), so the descenders sit inside the box,
+ * clear of the row below.
+ *
+ * Loading: the strip is requested once the footer is about a screen away (1200px
+ * wide on phones, 2400px above), decoded off the main thread, and faded in over
+ * 0.3s; until then the letters are paper. Save-Data and 2G connections never
+ * load it.
  */
 const FONT_SIZE = 30;
+const BOX_W = 100;
 const BOX_H = 36; // line-height 1.2
 const BASELINE = 28.8; // where a 1.2 line box puts the baseline (SF Pro and Inter)
-const TILE_H = 46; // each image's height; taller than the box, so no gaps
-const SATURATION = 0.65; // one shared, slight desaturation
+const TILE_H = 46; // the strip's height; taller than the box, so no gaps
 
-type Fill = "strip" | "static";
+/** Strip width in box units: each image at TILE_H tall, side by side (as the build script lays them out). */
+const STRIP_W = footer.wordmarkImages.reduce((a, img) => a + (img.width / img.height) * TILE_H, 0);
+/** How far the strip slides, as a percentage of its own width: until its right edge meets the box's. */
+const TRAVEL = ((STRIP_W - BOX_W) / STRIP_W) * 100;
+const DRIFT_S = 40; // touch: one pass, end to end
 
-/** Output levels: x → floor + (ceiling − floor)·x. */
-function toneTransfer(img: CreditedImage) {
-  const { floor, ceiling } = img.tone;
-  return { slope: ceiling - floor, intercept: floor };
+const pct = (v: number) => `${+v.toFixed(4)}%`;
+/** Box units → container width units (the box spans the wrapper's full width). */
+const cqw = (v: number) => `${(v / BOX_W) * 100}cqw`;
+
+function lowData() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c?.saveData || /2g$/.test(c?.effectiveType ?? "");
 }
 
 export function FooterWordmark() {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const svg = useRef<SVGSVGElement>(null);
-  const strip = useRef<SVGGElement>(null);
-  const [fill, setFill] = useState<Fill | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const [load, setLoad] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  const images = footer.wordmarkImages;
-  const widths = images.map((img) => (img.width / img.height) * TILE_H);
-  const travel = Math.max(0, widths.reduce((a, b) => a + b, 0) - 100);
-
-  // Attach the images when the footer is about a screen away.
+  // Request the strip once the footer is about a screen away.
   useEffect(() => {
-    const el = svg.current!;
+    if (lowData()) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setFill(prefersReducedMotion() ? "static" : "strip");
+        setLoad(true);
         io.disconnect();
       },
       { rootMargin: "100% 0px" },
     );
-    io.observe(el);
+    io.observe(box.current!);
     return () => io.disconnect();
   }, []);
 
+  // Mouse/trackpad: scrubbed with the scroll.
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
-      gsap.fromTo(
-        strip.current,
-        { x: 0 },
-        {
-          x: -travel,
-          ease: "none",
-          scrollTrigger: { trigger: svg.current, start: "top bottom", end: "max", scrub: true },
-        },
-      );
+      const mm = gsap.matchMedia();
+      mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          strip.current,
+          { xPercent: 0 },
+          {
+            xPercent: -TRAVEL,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: { trigger: box.current, start: "top bottom", end: "max", scrub: true },
+          },
+        );
+      });
+      return () => mm.revert();
     },
-    { scope: svg },
+    { scope: box },
   );
 
-  const clipId = `${uid}-word`;
-  const filterId = (i: number) => `${uid}-tone-${i}`;
-  const offsets = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
+  // Touch: a slow drift once the strip is in, running only while it is on screen.
+  useEffect(() => {
+    if (!loaded || prefersReducedMotion() || window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const el = strip.current!;
+    const drift = el.animate(
+      [{ transform: "translate3d(0, 0, 0)" }, { transform: `translate3d(${pct(-TRAVEL)}, 0, 0)` }],
+      { duration: DRIFT_S * 1000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" },
+    );
+    drift.pause();
+    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? drift.play() : drift.pause()));
+    io.observe(box.current!);
+    return () => {
+      io.disconnect();
+      drift.cancel();
+    };
+  }, [loaded]);
 
-  // Reduced motion: the main image fills the box, held a little above centre.
-  const main = images[0];
-  const mainH = (main.height / main.width) * 100;
+  const clipId = `${uid}-word`;
 
   return (
     // -3.9% (of the width) keeps the cap height where the earlier wordmark had it.
-    <div className="mt-20 select-none md:mt-32">
-      <svg
-        ref={svg}
-        viewBox={`0 0 100 ${BOX_H}`}
+    <div className="@container mt-20 select-none md:mt-32">
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+        {/* In the box's own pixels, from its top-left corner. Sized in container
+            units (this wrapper is as wide as the box), so it follows the width
+            with no script and is laid out at full size, like any other text. */}
+        <clipPath id={clipId}>
+          <text
+            className="font-sans tracking-tighter"
+            style={{ fontSize: cqw(FONT_SIZE), transform: `translateY(${cqw(BASELINE)})` }}
+          >
+            {site.name}
+          </text>
+        </clipPath>
+      </svg>
+      <div
+        ref={box}
         role="img"
         aria-label={site.name}
-        className="-mt-[3.9%] block h-auto w-full"
+        className="bg-paper relative -mt-[3.9%] w-full overflow-hidden"
+        style={{ aspectRatio: `${BOX_W} / ${BOX_H}`, clipPath: `url(#${clipId})` }}
       >
-        <defs>
-          <clipPath id={clipId}>
-            <text x="0" y={BASELINE} fontSize={FONT_SIZE} className="font-sans tracking-tighter">
-              {site.name}
-            </text>
-          </clipPath>
-          {images.map((img, i) => {
-            const t = toneTransfer(img);
-            return (
-              <filter key={img.src} id={filterId(i)} colorInterpolationFilters="sRGB">
-                <feColorMatrix type="saturate" values={String(SATURATION)} />
-                <feComponentTransfer>
-                  <feFuncR type="linear" slope={t.slope} intercept={t.intercept} />
-                  <feFuncG type="linear" slope={t.slope} intercept={t.intercept} />
-                  <feFuncB type="linear" slope={t.slope} intercept={t.intercept} />
-                </feComponentTransfer>
-              </filter>
-            );
-          })}
-        </defs>
-
-        <g clipPath={`url(#${clipId})`}>
-          {/* Paper letters until the images arrive. */}
-          <rect x="0" y="0" width="100" height={BOX_H} className="fill-paper" />
-          <g ref={strip}>
-            {fill === "strip"
-              ? images.map((img, i) => (
-                  <image
-                    key={img.src}
-                    href={img.src}
-                    x={offsets[i]}
-                    y={(BOX_H - TILE_H) / 2}
-                    width={widths[i]}
-                    height={TILE_H}
-                    preserveAspectRatio="none"
-                    filter={`url(#${filterId(i)})`}
-                  />
-                ))
-              : null}
-            {fill === "static" ? (
-              <image
-                href={main.src}
-                x="0"
-                y={-(mainH - BOX_H) * 0.45}
-                width="100"
-                height={mainH}
-                preserveAspectRatio="none"
-                filter={`url(#${filterId(0)})`}
+        <div
+          ref={strip}
+          className="absolute left-0"
+          style={{
+            top: pct((-(TILE_H - BOX_H) / 2 / BOX_H) * 100),
+            width: pct((STRIP_W / BOX_W) * 100),
+            height: pct((TILE_H / BOX_H) * 100),
+          }}
+        >
+          {load ? (
+            <picture>
+              <source media="(max-width: 767px)" type="image/avif" srcSet={wordmarkStripSrc(1200, "avif")} />
+              <source media="(max-width: 767px)" type="image/webp" srcSet={wordmarkStripSrc(1200, "webp")} />
+              <source type="image/avif" srcSet={wordmarkStripSrc(2400, "avif")} />
+              {/* A pre-built, pre-sized strip in AVIF/WebP: nothing for next/image to add. */}
+              <img
+                src={wordmarkStripSrc(2400, "webp")}
+                alt=""
+                decoding="async"
+                draggable={false}
+                onLoad={() => setLoaded(true)}
+                className="block size-full transition-opacity duration-300 ease-linear"
+                style={{ opacity: loaded ? 1 : 0 }}
               />
-            ) : null}
-          </g>
-        </g>
-      </svg>
+            </picture>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

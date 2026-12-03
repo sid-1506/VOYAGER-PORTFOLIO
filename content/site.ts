@@ -243,8 +243,9 @@ export type CreditedImage = {
   source: string;
   credit: string;
   /**
-   * Output levels, 0–1 (0 black, 1 white), applied as an SVG filter: black in the
-   * image becomes `floor`, white becomes `ceiling`. Evens out brightness across
+   * Output levels, 0–1 (0 black, 1 white), baked into the wordmark strip by
+   * scripts/build-wordmark-strip.mjs: black in the image becomes `floor`, white
+   * becomes `ceiling`. Evens out brightness across
    * the set, and a floor well above the footer's ink keeps every part of every
    * letter visible.
    */
@@ -258,7 +259,8 @@ export const footer = {
   imageCredit: "Spacecraft imagery: NASA and NASA/JPL-Caltech",
   /**
    * Voyager 1 imagery that fills the footer wordmark, left to right as one strip.
-   * The first image is the main one: reduced motion shows it alone, static.
+   * The strip is pre-built: after changing these, run
+   * `pnpm wordmark:strip`.
    * All three: NASA/JPL works, not marked as third-party copyright.
    * Terms: nasa.gov/nasa-brand-center/images-and-media and jpl.nasa.gov/jpl-image-use-policy.
    */
