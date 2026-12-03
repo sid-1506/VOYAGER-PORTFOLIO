@@ -129,11 +129,16 @@ export function Intro() {
 
       let exiting = false;
       let finished = false;
+      // The intro's input listeners. They come off as soon as it finishes: this
+      // component stays mounted (it only renders nothing), so an unmount cleanup
+      // alone would leave Tab swallowed for the rest of the visit.
+      let stopListening = () => {};
       let tl: gsap.core.Timeline | null = null;
 
       const finish = () => {
         if (finished) return;
         finished = true;
+        stopListening();
         html.removeAttribute("data-intro-flight");
         setIntroPhase("done"); // the boot script puts the previous scrollRestoration back
         // ScrollTrigger cached scrollRestoration when it loaded (while the intro had it
@@ -157,7 +162,8 @@ export function Intro() {
           call.kill();
           fade();
         };
-        return listen(skip, finish);
+        stopListening = listen(skip, finish);
+        return stopListening;
       }
 
       /* ---------- Full sequence ---------- */
@@ -233,7 +239,8 @@ export function Intro() {
       });
       tl.add(() => exit(false), T.exitAt);
 
-      return listen(() => exit(true), finish);
+      stopListening = listen(() => exit(true), finish);
+      return stopListening;
     },
     { dependencies: [] },
   );
