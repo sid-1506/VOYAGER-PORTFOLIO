@@ -61,9 +61,8 @@ export function Footer() {
 
       <FooterWordmark />
 
-      <div className="text-meta text-muted mt-6 flex flex-wrap items-center justify-between gap-x-6 border-t border-hairline py-2">
+      <div className="text-meta text-muted mt-6 flex items-center justify-between gap-x-6 border-t border-hairline py-2">
         <span>{footer.copyright}</span>
-        <span className="order-last w-full pb-2 sm:order-0 sm:w-auto sm:pb-0">{footer.imageCredit}</span>
         <BackToTop />
       </div>
     </footer>

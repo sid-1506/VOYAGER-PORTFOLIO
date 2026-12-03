@@ -242,7 +242,7 @@ export type CreditedImage = {
 export const footer = {
   labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Social" },
   copyright: `© ${site.year} Voyager`,
-  /** Shown in the bottom row. No NASA logo and no implied endorsement. */
+  /** Credits the wordmark imagery; shown at the bottom of the About page. No NASA logo and no implied endorsement. */
   imageCredit: "Spacecraft imagery: NASA and NASA/JPL-Caltech",
   /**
    * Voyager 1 imagery that fills the footer wordmark, left to right as one strip.

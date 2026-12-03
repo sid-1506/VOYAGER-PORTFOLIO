@@ -70,7 +70,7 @@ app/
   api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
-  brand/       logo mark + spinner as inline SVG components
+  brand/       logo mark + spinner, Voyager probe (footer back-to-top) as inline SVG components
   motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
   layout/      Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote

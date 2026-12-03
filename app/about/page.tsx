@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/layout/Footer";
+import { ImageCredit } from "@/components/sections/about/ImageCredit";
 import { Intro } from "@/components/sections/about/Intro";
 import { People } from "@/components/sections/about/People";
 import { ServiceSpecs } from "@/components/sections/about/ServiceSpecs";
@@ -21,6 +22,7 @@ export default function AboutPage() {
         <WorkAbroad />
         <People />
         <ClosingQuote />
+        <ImageCredit />
       </main>
       <Footer />
     </>
