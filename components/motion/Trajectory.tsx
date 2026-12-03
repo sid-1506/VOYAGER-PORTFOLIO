@@ -29,6 +29,13 @@ const DOT_R = 4;
 
 type Key = { scroll: number; len: number };
 
+/** The next sibling that is laid out (skips display:none ones, such as the phone doodles). */
+function nextRendered(el: Element | null | undefined) {
+  let n = el?.nextElementSibling ?? null;
+  while (n && n.getClientRects().length === 0) n = n.nextElementSibling;
+  return n;
+}
+
 export function Trajectory() {
   const svg = useRef<SVGSVGElement>(null);
 
@@ -94,7 +101,7 @@ export function Trajectory() {
 
         // (a) start: a short line under the headline, turning down into the rail.
         const h1 = rel(startEl);
-        const next = startEl.parentElement?.nextElementSibling;
+        const next = nextRendered(startEl.parentElement);
         const nextTop = next ? rel(next).y : h1.y + h1.h + 96;
         const yU = h1.y + h1.h + (nextTop - h1.y - h1.h) * 0.45;
         const x0 = h1.x + Math.min(200, h1.w * 0.25);
@@ -123,7 +130,7 @@ export function Trajectory() {
 
         // (c) exit: down the rail to under the quote, turn right, out of the screen.
         const q = rel(exitEl);
-        const after = exitEl.nextElementSibling;
+        const after = nextRendered(exitEl);
         const afterTop = after ? rel(after).y : q.y + q.h + 120;
         const yX = q.y + q.h + (afterTop - q.y - q.h) * 0.5;
         parts.push(`V ${yX - R}`);
