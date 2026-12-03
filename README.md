@@ -70,7 +70,7 @@ app/
   api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
   sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
 components/
-  brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" letter outlines for the intro (generated, IntroWord.ts) as inline SVG components
+  brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx) as inline SVG components
   motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
   layout/      Intro (page-load intro), Nav (+ mobile menu), Footer, Clock, BackToTop
   sections/    home/*, about/*, ClosingQuote

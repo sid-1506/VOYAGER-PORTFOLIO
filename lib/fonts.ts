@@ -18,12 +18,13 @@ export const doto = Doto({
  * stands in for Gilroy (closest of the open-licence candidates: double-storey a,
  * single-storey g, geometric round o). Scoped to the intro overlay only.
  *
- * The intro draws "Voyager" from outlines converted from this face at build
- * time (components/brand/IntroWord.ts), so no glyph is ever set in it and the
- * browser never downloads the file; this declaration keeps the choice, weight
- * and tracking together. To switch to licensed Gilroy: replace this with
- * next/font/local pointing at the Gilroy Medium file, then regenerate
- * IntroWord.ts from that file with the same settings.
+ * The intro writes "Voyager" as hand-built single pen strokes
+ * (components/brand/VoyagerLine.tsx) that take their proportions and spacing
+ * from this face, so no glyph is ever set in it and the browser never downloads
+ * the file; this declaration keeps the choice, weight and tracking together. To
+ * switch to licensed Gilroy: replace this with next/font/local pointing at the
+ * Gilroy Medium file, and re-fit the metrics and gaps at the top of
+ * VoyagerLine.tsx to it.
  */
 export const introFont = Plus_Jakarta_Sans({
   variable: "--font-intro",

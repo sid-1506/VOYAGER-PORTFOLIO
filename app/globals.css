@@ -276,15 +276,17 @@
 .vy-intro-layer {
   display: none;
   /* The lockup's one size: the cap height of "Voyager" (the ring's outer diameter
-     too). Matched to the visible height of the "hello" on krishnakantrout.vercel.app:
-     33px at 390×844, 67px at 1440×900. Narrow phones shrink it so the lockup
-     (--lock-w cap heights wide, set by Intro.tsx) keeps the page margins. */
-  --cap: min(33px, (100vw - 2 * var(--page-x)) / var(--lock-w));
+     too). Set so the x-height matches the "hello" on krishnakantrout.vercel.app
+     (18.8px at 390×844, 37.5px at 1440×900; cap = x-height × 745/539); the
+     stroke and the descenders follow, so the whole word is as tall as "hello".
+     Narrow phones shrink it so the lockup (--lock-w cap heights wide, set by
+     Intro.tsx) keeps the page margins. */
+  --cap: min(26px, (100vw - 2 * var(--page-x)) / var(--lock-w));
 }
 
 @media (min-width: 768px) {
   .vy-intro-layer {
-    --cap: 67px;
+    --cap: 51.8px;
   }
 }
 
@@ -316,13 +318,13 @@ html[data-intro-flight] [data-nav-mark] {
   mix-blend-mode: difference;
 }
 
-/* Lockup centred on the screen like "hello": the band from the cap top to the
-   baseline sits on the middle line; the y and g hang below it. Ratios (in cap
-   heights) come from Intro.tsx. */
+/* Lockup centred on the screen like "hello": its ink box (V top to the bottom of
+   the y and g) is centred on the screen. Ratios (in cap heights) come from
+   Intro.tsx. */
 .vy-intro-mark {
   position: absolute;
   left: calc(50% - var(--lock-w) * var(--cap) / 2 - var(--mark-in) * var(--cap));
-  top: calc(50% - var(--cap) / 2 - var(--mark-in) * var(--cap));
+  top: calc(50% - var(--word-h) * var(--cap) / 2 - var(--mark-in) * var(--cap));
   width: calc(var(--mark-box) * var(--cap));
   height: calc(var(--mark-box) * var(--cap));
 }
@@ -330,7 +332,7 @@ html[data-intro-flight] [data-nav-mark] {
 .vy-intro-word {
   position: absolute;
   left: calc(50% - var(--lock-w) * var(--cap) / 2 + var(--word-x) * var(--cap));
-  top: calc(50% - var(--cap) / 2);
+  top: calc(50% - var(--word-h) * var(--cap) / 2);
   width: calc(var(--word-w) * var(--cap));
   height: calc(var(--word-h) * var(--cap));
 }
