@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Field, FloatingProbe } from "@/components/brand/Field";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Footer } from "@/components/layout/Footer";
 import { MaskText } from "@/components/motion/MaskText";
@@ -12,7 +13,12 @@ export default function ContactPage() {
   return (
     <>
       <main className="px-page pb-section">
-        <section className="relative pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
+        <section className="relative isolate pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
+          {/* v2: a small signal field at the right of the title, Voyager 1 pinging in its dark core. */}
+          <Field className="vy-page-field -mx-[var(--page-x)]" blobs={["blue", "soft", "core"]} drift />
+          <div className="pointer-events-none absolute right-[9vw] top-[clamp(150px,10.5vw,200px)] hidden md:block">
+            <FloatingProbe probeClassName="w-[clamp(56px,5vw,84px)]" ping />
+          </div>
           <div className="grid-12">
             <MaskText
               as="h1"

@@ -1,3 +1,4 @@
+import { Field } from "@/components/brand/Field";
 import { MaskText } from "@/components/motion/MaskText";
 import { TitleStroke } from "@/components/motion/TitleStroke";
 import { about } from "@/content/site";
@@ -5,11 +6,13 @@ import { about } from "@/content/site";
 /**
  * One giant word, then plain label columns (label left, values right) instead
  * of cards: Services on the left, Based and Working with stacked on the right.
+ * v2: a small signal field glows at the right of the title.
  */
 export function Intro() {
   const [servicesFact, ...rest] = about.facts;
   return (
-    <section className="px-page relative pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
+    <section className="px-page relative isolate pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
+      <Field className="vy-page-field" blobs={["blue", "soft", "core"]} drift />
       <div className="grid-12">
         <MaskText
           as="h1"

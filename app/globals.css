@@ -496,6 +496,31 @@ body {
   .vy-haze { left: -4vw; top: 22%; width: 52vw; height: 46vw; filter: blur(120px); opacity: 0.55; }
 }
 
+/* ---------- About and Contact: a smaller field beside the page title ---------- */
+/* The same deep-space core in a blue glow as the home hero, but smaller, and kept
+   off the nav: it fades in below the bar and out again above the content, so the
+   title and everything under it stay ink on paper.
+   Phones: only a faint blue haze at the right, the title runs full width there. */
+.vy-page-field {
+  inset: 0;
+  /* Faded in below the nav (never behind its links) and out before the section ends. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--nav-h),
+    #000 calc(var(--nav-h) + 160px),
+    #000 calc(100% - 320px),
+    transparent calc(100% - 40px)
+  );
+}
+.vy-page-field .b-blue { right: -60vw; top: 90px; width: 120vw; height: 100vw; background: var(--color-signal); filter: blur(80px); opacity: 0.28; }
+.vy-page-field .b-soft,
+.vy-page-field .b-core { display: none; }
+@media (min-width: 768px) {
+  .vy-page-field .b-blue { right: -12vw; top: 30px; width: 44vw; height: 26vw; filter: blur(5vw); opacity: 1; transform: rotate(-12deg); }
+  .vy-page-field .b-core { display: block; right: -5vw; top: 70px; width: 26vw; height: 14vw; background: var(--color-space); filter: blur(3.6vw); transform: rotate(-12deg); }
+  .vy-page-field .b-soft { display: block; right: -8vw; top: 0; width: 24vw; height: 15vw; background: var(--color-signal-soft); filter: blur(4.5vw); opacity: 0.5; }
+}
+
 /* ---------- Closing quote: the whole field, fading in from the paper ---------- */
 .vy-quote-field {
   inset: 0;
