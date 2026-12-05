@@ -23,9 +23,16 @@ import { onWidthResize } from "@/lib/viewport";
  * native scroll (`scrub: true`). Rebuilt (debounced) only when the viewport
  * width changes, and once fonts and images have settled.
  * Reduced motion: the whole line, static, no dot.
+ *
+ * v2: where the closing quote's dark field starts, the line and the dot turn
+ * from ink to paper. And from the start of the line, a dotted signal line runs
+ * up to Voyager 1 in the hero ([data-trajectory="probe"]), its dots travelling
+ * home (CSS, .vy-signal).
  */
 const STROKE = 1.25;
 const DOT_R = 4;
+const INK = "#0b0b0b";
+const PAPER = "#eaeae7";
 
 type Key = { scroll: number; len: number };
 
@@ -43,8 +50,10 @@ export function Trajectory() {
     () => {
       const svgEl = svg.current!;
       const host = svgEl.parentElement!;
-      const pathEl = svgEl.querySelector("path")!;
+      const pathEl = svgEl.querySelector<SVGPathElement>("[data-rail]")!;
       const dot = svgEl.querySelector("circle")!;
+      const signal = svgEl.querySelector<SVGPathElement>("[data-signal]")!;
+      const railGrad = svgEl.querySelector("#vy-rail-tone")!;
       const reduced = prefersReducedMotion();
       let tl: gsap.core.Timeline | null = null;
       let st: ScrollTrigger | null = null;
@@ -57,6 +66,7 @@ export function Trajectory() {
         st = null;
         lastKey = "";
         pathEl.removeAttribute("d");
+        signal.removeAttribute("d");
         svgEl.setAttribute("width", "0");
         svgEl.setAttribute("height", "0");
       };
@@ -143,6 +153,31 @@ export function Trajectory() {
         svgEl.setAttribute("height", String(H));
         svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
+        /* ---------- v2: tone and signal ---------- */
+        // Ink on the paper, paper on the quote's field (which fades in over ~200px).
+        const quote = exitEl.closest("section");
+        const fieldY = quote ? rel(quote).y + 130 : H;
+        railGrad.setAttribute("y2", String(H));
+        const [inkStop, paperStop] = Array.from(railGrad.querySelectorAll("stop"));
+        inkStop.setAttribute("offset", String(Math.min(1, Math.max(0, (fieldY - 70) / H))));
+        paperStop.setAttribute("offset", String(Math.min(1, Math.max(0, (fieldY + 70) / H))));
+
+        // The signal: from where the line starts, a long easy curve up to the probe.
+        const probeEl = host.querySelector<HTMLElement>('[data-trajectory="probe"]');
+        if (probeEl && probeEl.getClientRects().length > 0) {
+          const p = rel(probeEl);
+          const ex = p.x - 6;
+          const ey = p.y + p.h * 0.6;
+          const dx = ex - x0;
+          const dy = yU - ey;
+          signal.setAttribute(
+            "d",
+            `M ${x0} ${yU} C ${x0 + dx * 0.48} ${yU} ${x0 + dx * 0.74} ${yU - dy * 0.24} ${ex} ${ey}`,
+          );
+        } else {
+          signal.removeAttribute("d");
+        }
+
         /* ---------- motion ---------- */
         tl?.kill();
         st?.kill();
@@ -151,6 +186,7 @@ export function Trajectory() {
 
         if (reduced) {
           gsap.set(pathEl, { drawSVG: "100%" });
+          signal.classList.remove("vy-signal");
           gsap.set(dot, { autoAlpha: 0 });
           return;
         }
@@ -190,6 +226,15 @@ export function Trajectory() {
             a.scroll,
           );
         }
+        // The dot turns paper as it crosses into the quote's field, on the rail
+        // (keys 2 → 3, straight down, so its height is linear in scroll there).
+        const yA = cy + k;
+        const yB = yX - R;
+        if (fieldY > yA && fieldY < yB) {
+          const at = keys[2].scroll + ((fieldY - yA) / (yB - yA)) * (keys[3].scroll - keys[2].scroll);
+          gsap.set(dot, { attr: { fill: INK } });
+          tl.set(dot, { attr: { fill: PAPER } }, at);
+        }
         gsap.set(dot, { autoAlpha: 1 });
         st = ScrollTrigger.create({
           start: 0,
@@ -226,7 +271,35 @@ export function Trajectory() {
       width="0"
       height="0"
     >
-      <path fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="vy-rail-tone" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.98" stopColor={INK} />
+          <stop offset="0.99" stopColor={PAPER} />
+        </linearGradient>
+        {/* Along the signal: ink on the paper, paper by the time it reaches the probe. */}
+        <linearGradient id="vy-signal-tone" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor={INK} stopOpacity="0.55" />
+          <stop offset="0.55" stopColor={INK} stopOpacity="0.45" />
+          <stop offset="0.8" stopColor={PAPER} stopOpacity="0.75" />
+        </linearGradient>
+      </defs>
+      <path
+        data-signal
+        className="vy-signal"
+        fill="none"
+        stroke="url(#vy-signal-tone)"
+        strokeWidth={1.2}
+        strokeDasharray="2 7"
+        strokeLinecap="round"
+      />
+      <path
+        data-rail
+        fill="none"
+        stroke="url(#vy-rail-tone)"
+        strokeWidth={STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <circle r={DOT_R} cx={0} cy={0} fill="currentColor" style={{ visibility: "hidden" }} />
     </svg>
   );

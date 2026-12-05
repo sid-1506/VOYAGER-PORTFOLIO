@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
+import { FloatingProbe } from "@/components/brand/Field";
 import { MARK, MARK_ARC_PATH } from "@/components/brand/Mark";
 import { VOYAGER_LINE } from "@/components/brand/VoyagerLine";
 import { intro } from "@/content/site";
@@ -36,6 +37,14 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
  * so it reads paper over the ink and ink over the paper page (see globals.css).
  * The overlay is server-rendered; CSS shows it only while <html data-intro> says
  * so, which the boot script sets before the first paint.
+ *
+ * v2: the ink carries the signal field (blue from the top right, a little from
+ * the bottom left; the centre, where the mark blends, stays ink). Each column
+ * holds its own slice of it, so the field leaves with the columns. Voyager 1
+ * drifts high on the right and fades with the labels. Each column also trails a
+ * lit signal edge, parked below the screen until the exit: the page under the
+ * intro is dark too (all of it on phones), so without it the columns would leave
+ * unseen and the exit would read as a cut.
  */
 
 /** All timings in seconds. Tune here. */
@@ -96,8 +105,14 @@ function Bands({ widths, className }: { widths: readonly number[]; className: st
   let left = 0;
   return widths.map((w, i) => {
     const style = { left: `${left}%`, width: `calc(${w}% + 1px)` };
+    const field = { left: `${-left}vw` };
     left += w;
-    return <div key={i} data-band className={`absolute inset-y-0 bg-ink ${className}`} style={style} />;
+    return (
+      <div key={i} data-band className={`vy-intro-band absolute top-0 overflow-hidden bg-ink ${className}`} style={style}>
+        <div className="vy-intro-field" style={field} />
+        <div className="vy-intro-edge" />
+      </div>
+    );
   });
 }
 
@@ -125,6 +140,7 @@ export function Intro() {
       const word = el.querySelector<SVGSVGElement>("[data-word]")!;
       const strokes = Array.from(word.querySelectorAll("path"));
       const labels = el.querySelector("[data-labels]")!;
+      const probe = el.querySelector("[data-intro-probe]")!;
       const bands = () => Array.from(el.querySelectorAll<HTMLElement>("[data-band]")).filter((b) => b.getClientRects().length > 0);
 
       let exiting = false;
@@ -197,7 +213,7 @@ export function Intro() {
         // A skipped intro finishes the mark on its way to the nav.
         out.to(ring, { drawSVG: "0% 100%", visibility: "visible", duration: fast ? 0.15 : 0, ease: "power2.out" }, 0);
         out.to(dot, { scale: 1, duration: fast ? 0.15 : 0 }, 0);
-        out.to([word, labels], { autoAlpha: 0, duration: fast ? 0.15 : T.fadeOut, ease: "power1.out" }, 0);
+        out.to([word, labels, probe], { autoAlpha: 0, duration: fast ? 0.15 : T.fadeOut, ease: "power1.out" }, 0);
         // power2 (not power3): the columns are visibly moving from the first frame.
         out.to(cols, { yPercent: -100, duration: colDur, stagger, ease: "power2.inOut" }, 0);
         out.call(() => setIntroPhase("reveal"), [], fast ? 0.1 : T.revealAfter);
@@ -268,6 +284,10 @@ export function Intro() {
             strokes.map((d, j) => <path key={`${i}-${j}`} d={d} {...PEN_LINE} strokeWidth={W.stroke} />),
           )}
         </svg>
+
+        <div data-intro-probe className="absolute right-[12vw] top-[14vh] md:right-[18vw] md:top-[16vh]">
+          <FloatingProbe probeClassName="w-[46px] md:w-[60px] opacity-90" />
+        </div>
 
         <div data-labels className="absolute inset-x-0 bottom-0">
           <div className="vy-intro-labels px-page flex items-end justify-between pb-[calc(var(--page-x)+env(safe-area-inset-bottom))] text-[15px] leading-tight">

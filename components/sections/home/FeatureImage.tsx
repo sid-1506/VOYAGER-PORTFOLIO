@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Field } from "@/components/brand/Field";
 import { ClipReveal } from "@/components/motion/ClipReveal";
 import { home } from "@/content/site";
 
@@ -8,11 +9,14 @@ import { home } from "@/content/site";
  *
  * Preloaded: on phones it is the first image on screen (its top shows above the
  * fold under the hero); everything else loads lazily.
+ *
+ * v2: a soft blue haze rises behind it, so the hero's field carries on down.
  */
 export function FeatureImage() {
   const { image, caption } = home.feature;
   return (
-    <section className="px-page pt-section">
+    <section className="relative isolate px-page pt-section">
+      <Field className="vy-haze vy-drift" blobs={[]} />
       <figure className="grid-12 items-end gap-y-6">
         <ClipReveal className="col-span-12 w-full max-w-[900px] justify-self-end md:col-span-8 md:col-start-5">
           <Image

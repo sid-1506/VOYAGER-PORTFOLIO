@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Clock } from "@/components/layout/Clock";
+import { Field } from "@/components/brand/Field";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
 import { footer, isTodo, nav, site } from "@/content/site";
 
@@ -10,12 +11,13 @@ import { footer, isTodo, nav, site } from "@/content/site";
 const linkClass = "flex min-h-11 w-fit items-center hover:underline underline-offset-4 can-hover:min-h-0";
 const listClass = "mt-1 can-hover:mt-3 can-hover:space-y-1";
 
-/** The one ink block on every page. */
+/** The one ink block on every page. v2: lit from below by the signal field. */
 export function Footer() {
   const socials = site.socials.filter((s) => !isTodo(s.href));
 
   return (
-    <footer className="invert-section px-page pt-24 md:pt-32">
+    <footer className="invert-section relative isolate overflow-hidden px-page pt-24 md:pt-32">
+      <Field className="vy-foot-field" blobs={["band", "blue", "soft"]} drift />
       <div className="grid-12">
         <p className="text-heading col-span-12 md:col-span-9 md:col-start-2">{site.tagline}</p>
       </div>

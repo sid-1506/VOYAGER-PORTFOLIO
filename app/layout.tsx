@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Grain } from "@/components/brand/Field";
 import { ClickSound } from "@/components/layout/ClickSound";
 import { Intro } from "@/components/layout/Intro";
 import { Nav } from "@/components/layout/Nav";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="main" tabIndex={-1} className="outline-none">
           {children}
         </div>
+        <Grain />
       </body>
     </html>
   );
