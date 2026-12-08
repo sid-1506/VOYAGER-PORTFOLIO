@@ -62,27 +62,33 @@ If the three email variables are missing, the form still validates, but `/api/co
 ## Project structure
 
 ```
-app/
-  layout.tsx            fonts, metadata, nav
-  page.tsx              home: hero, feature image, what we build, work, how we work, closing quote
-  about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
-  contact/page.tsx      contact
-  api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
-  sitemap.ts, robots.ts, icon.svg, apple-icon.png, opengraph-image.png
-components/
-  brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx) as inline SVG components
-  motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
-  layout/      Intro (page-load intro), ClickSound (installs the UI tick), Nav (+ mobile menu), Footer, Clock, BackToTop
-  sections/    home/*, about/*, ClosingQuote
-  contact/     ContactForm, ServiceSelector (Doto)
-  ui/          TextLink / TextButton (the one link style)
-content/site.ts         ALL editable content
-lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), click sound (Web Audio, `data-click-sound`), contact schema, ics, rate limit, site URL
+src/                      application code (Next.js `src` layout; `@/*` points here)
+  app/
+    layout.tsx            fonts, metadata, nav
+    page.tsx              home: hero, feature image, what we build, work, how we work, closing quote
+    about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
+    contact/page.tsx      contact
+    api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
+    sitemap.ts, robots.ts, apple-icon.png, opengraph-image.tsx, twitter-image.tsx
+    globals.css           design tokens and global styles
+  components/
+    brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx) as inline SVG components
+    motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
+    layout/      Intro (page-load intro), ClickSound (installs the UI tick), Nav (+ mobile menu), Footer, Clock, BackToTop
+    sections/    home/*, about/*, ClosingQuote
+    contact/     ContactForm, ServiceSelector (Doto)
+    ui/          TextLink / TextButton (the one link style)
+  content/site.ts         ALL editable content
+  lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), click sound (Web Audio, `data-click-sound`), contact schema, ics, rate limit, site URL
+public/                   static files served as-is (favicons, optimised images)
+scripts/                  one-off build helpers (wordmark strip)
+brand/                    design work, not part of the build (see brand/README.md)
+archive/                  old duplicates kept for reference, not part of the build
 ```
 
 ## Design system
 
-- **Colour:** ink `#0B0B0B` and paper `#EAEAE7`, defined once in `app/globals.css`. Muted text is ink at 60% (55% fails WCAG AA at 13px); hairlines are ink at 12%. The footer is the one ink block.
+- **Colour:** ink `#0B0B0B` and paper `#EAEAE7`, defined once in `src/app/globals.css`. Muted text is ink at 60% (55% fails WCAG AA at 13px); hairlines are ink at 12%. The footer is the one ink block.
 - **Type:** the system SF Pro on Apple devices, Inter (via `next/font`) elsewhere. Large sizes are weight 400. Six sizes only: `text-display`, `text-heading`, `text-title`, `text-lead`, body (16px), `text-meta` (13px). Sentence case everywhere. Doto (`font-dot`) is used only by the contact service selector.
 - **Layout:** `px-page` (16 / 32 / 48px), `grid-12`, `py-section` (120 / 160 / 200px). On desktop, column 1 is a margin for the trajectory line and content starts at column 2. Corners are 0; rules are 1px hairlines.
 - **Banned:** numbered labels (01, /01, Phase 01), “( label )” labels, counters and stat blocks, gradients, shadows, glows, rounded cards, pills, uppercase headings, filler words.
@@ -92,5 +98,5 @@ lib/                    gsap setup, intro phase + boot script, native scroll hel
 - Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 56px nav via `scroll-margin-top`.
 - Scroll-linked tweens use `scrub: true`, never a number. Reveal-on-enter tweens play once. No pinning.
 - Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview.
-- **Trajectory** (`components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
+- **Trajectory** (`src/components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
 - Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal.

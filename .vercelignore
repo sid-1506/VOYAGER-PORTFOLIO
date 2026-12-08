@@ -5,10 +5,8 @@ node_modules
 !.env.example
 .DS_Store
 
-# Original source assets. The site uses the optimised copies in /public.
-Members
-PROJECT IMAGES
-Logo.svg
-LogoSpin.svg
-LogoWithName.svg
-_sources
+# Brand and design work (logos, cards, brochures, source photos). The site uses
+# the optimised copies in /public.
+brand
+# Old duplicates kept for reference, not part of the build
+archive

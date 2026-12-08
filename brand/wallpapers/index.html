@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager phone wallpapers</title>
+<style>
+  /*
+   * Phone wallpapers, 430 × 932 (export at 3x = 1290 × 2796, iPhone Pro Max;
+   * scales cleanly to smaller phones). Four variants, picked with ?v=1 … ?v=4:
+   *   1 Signal      deep space, the signal blue rising from the bottom, the mark
+   *   2 Horizon     the rim of a planet lit blue, the probe leaving it
+   *   3 Trajectory  the dotted signal path climbing the screen to the probe
+   *   4 Blue        all signal blue, a giant mark running off the edge
+   * The top ~35% stays quiet in every one, for the lock-screen clock.
+   */
+  @font-face { font-family: "InterV"; src: url("../visiting-cards/signal/Inter.ttf") format("truetype"); font-weight: 100 900; }
+  :root { --space: #04050b; --signal: #1d3ee6; --signal-soft: #4a6cff; --ice: #9fb0ff; --paper: #eaeae7; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 430px; height: 932px; overflow: hidden; background: var(--space); }
+  body { font-family: "InterV", "Helvetica Neue", Arial, sans-serif; color: var(--paper); -webkit-font-smoothing: antialiased; }
+  .wp { position: relative; width: 430px; height: 932px; overflow: hidden; isolation: isolate; display: none; }
+  .wp.on { display: block; }
+  .wp > * { position: absolute; }
+  .blob { border-radius: 50%; }
+  .stars, .grain, .art { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .grain { z-index: 10; }
+  .mark { fill: var(--paper); }
+  .caption { left: 0; right: 0; text-align: center; font-size: 8.5px; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; }
+
+  /* 1 · Signal */
+  #v1 { background: var(--space); }
+  #v1 .b1 { left: -160px; bottom: -260px; width: 760px; height: 620px; background: var(--signal); filter: blur(70px); }
+  #v1 .b2 { left: 40px; bottom: -150px; width: 420px; height: 330px; background: var(--signal-soft); filter: blur(60px); opacity: 0.9; }
+  #v1 .b3 { left: 120px; bottom: -90px; width: 230px; height: 170px; background: #cdd6ff; filter: blur(48px); opacity: 0.75; }
+  #v1 .b4 { left: -200px; top: -160px; width: 830px; height: 820px; background: var(--space); filter: blur(60px); }
+  #v1 .logo { left: 50%; top: 545px; width: 96px; transform: translateX(-50%); filter: drop-shadow(0 0 22px rgba(200, 214, 255, 0.35)); }
+  #v1 .caption { bottom: 132px; opacity: 0.8; }
+
+  /* 2 · Horizon */
+  #v2 { background: #020308; }
+  #v2 .atmo { left: -300px; top: 590px; width: 1030px; height: 300px; background: var(--signal); filter: blur(70px); opacity: 0.6; }
+  #v2 .planet { left: -535px; top: 640px; width: 1500px; height: 1500px; border-radius: 50%;
+    background: radial-gradient(closest-side, #03040a 96.6%, #0c1660 98.4%, #2f55ff 99.4%, #c9d4ff 99.9%, rgba(201, 212, 255, 0) 100%);
+    box-shadow: 0 0 40px 6px rgba(74, 108, 255, 0.55), 0 0 120px 30px rgba(29, 62, 230, 0.35); }
+  #v2 .rim { left: -535px; top: 640px; width: 1500px; height: 1500px; border-radius: 50%;
+    background: radial-gradient(60% 6% at 50% 0%, rgba(234, 234, 231, 0.9), transparent 70%); filter: blur(3px); }
+  #v2 .wordmark { left: 50%; bottom: 120px; width: 150px; transform: translateX(-50%); opacity: 0.85; }
+
+  /* 3 · Trajectory */
+  #v3 { background: radial-gradient(120% 70% at 0% 100%, #0d1b8a 0%, #070c3a 35%, var(--space) 70%); }
+  #v3 .b1 { left: -220px; bottom: -220px; width: 520px; height: 460px; background: var(--signal); filter: blur(80px); opacity: 0.9; }
+  #v3 .b2 { left: -90px; bottom: -110px; width: 260px; height: 220px; background: var(--signal-soft); filter: blur(55px); }
+  #v3 .wordmark { left: 50%; bottom: 120px; width: 132px; transform: translateX(-50%); opacity: 0.9; }
+
+  /* 4 · Blue */
+  #v4 { background: linear-gradient(to bottom, #0a1460 0%, #142bb0 34%, #1d3ee6 64%, #4a6cff 100%); }
+  #v4 .tiles { inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 50%, rgba(0, 0, 0, 0.12) 100%); }
+  #v4 .glow { left: -60px; top: 330px; width: 520px; height: 520px; background: #cdd6ff; filter: blur(110px); opacity: 0.32; }
+  #v4 .giant { left: -170px; top: 250px; width: 580px; height: 580px; filter: drop-shadow(0 0 30px rgba(205, 214, 255, 0.45)); }
+  #v4 .giant .mark { fill: rgba(234, 234, 231, 0.95); }
+  #v4 .wordmark { right: 32px; bottom: 112px; width: 120px; opacity: 0.95; }
+</style>
+</head>
+<body>
+
+<!-- Shared shapes -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="vmark" d="M88 50C88 66.37 77.517 80.9 61.982 86.061C46.448 91.223 29.353 85.856 19.557 72.742C9.76 59.627 9.462 41.713 18.819 28.281C28.175 14.848 45.082 8.917 60.779 13.561C62.898 14.188 64.107 16.413 63.48 18.531C62.854 20.65 60.628 21.859 58.51 21.232C46.117 17.566 32.77 22.249 25.383 32.853C17.997 43.458 18.231 57.601 25.966 67.954C33.7 78.308 47.196 82.545 59.46 78.47C71.724 74.394 80 62.923 80 50C80 47.791 81.791 46 84 46C86.209 46 88 47.791 88 50ZM84 29.1C84 32.69 81.09 35.6 77.5 35.6C73.91 35.6 71 32.69 71 29.1C71 25.51 73.91 22.6 77.5 22.6C81.09 22.6 84 25.51 84 29.1Z"/>
+    <g id="probe" fill="currentColor">
+      <path d="M19.5 3.6h1v6.4h-1z"/><circle cx="20" cy="3.2" r="1.3"/>
+      <path d="M9 10a11 3.2 0 0 1 22 0a11 3.2 0 0 1 -22 0z"/>
+      <path d="M9.4 11.3a11 3.2 0 0 0 21.2 0q-5.3 5.3 -10.6 5.3t-10.6 -5.3z"/>
+      <path d="M19 16h2v2h-2z"/><path d="M16.2 17.6h7.6l1.2 1.6v2.6l-1.2 1.6h-7.6l-1.2 -1.6v-2.6z"/>
+      <path d="M24.6 19.1l21.6 -5.6" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M15.4 21.2l-8.6 3" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+      <path d="M2.2 22.6l4.4 -1.2l1.2 3.8l-4.4 1.2z"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1 · Signal -->
+<div class="wp" id="v1">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <svg class="stars" data-stars="70" data-limit="0.62"></svg>
+  <svg class="art" viewBox="0 0 430 932">
+    <path d="M249 566 C 280 548, 318 510, 350 456" fill="none" stroke="#eaeae7" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="1.2 4.2" stroke-linecap="round"/>
+    <use href="#probe" x="0" y="0" transform="translate(338 420) rotate(-14) scale(0.95)" style="color:#eaeae7"/>
+  </svg>
+  <svg class="logo" viewBox="0 0 100 100"><use href="#vmark" class="mark"/></svg>
+  <p class="caption">We stay for the long journey</p>
+</div>
+
+<!-- 2 · Horizon -->
+<div class="wp" id="v2">
+  <svg class="stars" data-stars="140" data-limit="0.72"></svg>
+  <div class="blob atmo"></div>
+  <div class="planet"></div>
+  <svg class="art" viewBox="0 0 430 932">
+    <path d="M150 652 C 170 590, 220 520, 288 470" fill="none" stroke="#eaeae7" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="1.2 4.2" stroke-linecap="round"/>
+    <use href="#probe" transform="translate(284 446) rotate(-22) scale(0.8)" style="color:#eaeae7"/>
+  </svg>
+  <img class="wordmark" src="../visiting-cards/signal/voyager-lockup-white.svg" alt="Voyager">
+</div>
+
+<!-- 3 · Trajectory -->
+<div class="wp" id="v3">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <svg class="stars" data-stars="110" data-limit="1"></svg>
+  <svg class="art" viewBox="0 0 430 932">
+    <defs>
+      <linearGradient id="fade" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#eaeae7" stop-opacity="0.15"/>
+        <stop offset="1" stop-color="#eaeae7" stop-opacity="0.75"/>
+      </linearGradient>
+    </defs>
+    <path d="M-10 900 C 120 820, 140 690, 210 600 S 330 470, 352 360" fill="none" stroke="url(#fade)" stroke-width="1.3" stroke-dasharray="1.3 5" stroke-linecap="round"/>
+    <circle cx="352" cy="360" r="26" fill="none" stroke="#9fb0ff" stroke-opacity="0.18"/>
+    <circle cx="352" cy="360" r="46" fill="none" stroke="#9fb0ff" stroke-opacity="0.09"/>
+    <use href="#probe" transform="translate(330 346) rotate(-18) scale(1)" style="color:#eaeae7"/>
+  </svg>
+  <img class="wordmark" src="../visiting-cards/signal/voyager-lockup-white.svg" alt="Voyager">
+</div>
+
+<!-- 4 · Blue -->
+<div class="wp" id="v4">
+  <div class="tiles"></div>
+  <div class="blob glow"></div>
+  <svg class="giant" viewBox="0 0 100 100"><use href="#vmark" class="mark"/></svg>
+  <img class="wordmark" src="../visiting-cards/signal/voyager-lockup-white.svg" alt="Voyager">
+</div>
+
+<svg class="grain" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="100%" height="100%" filter="url(#n)" opacity="0.1" style="mix-blend-mode: overlay"/>
+</svg>
+
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "1";
+  document.getElementById("v" + v).classList.add("on");
+
+  // Faint stars, fixed seed so every export matches. data-limit keeps them
+  // above that fraction of the height (out of the bright field).
+  let seed = 11;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  document.querySelectorAll(".stars").forEach((svg) => {
+    svg.setAttribute("viewBox", "0 0 430 932");
+    const n = +svg.dataset.stars, limit = +svg.dataset.limit;
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      const x = rand() * 430, y = rand() * 932 * limit;
+      const r = rand() < 0.08 ? 0.9 : 0.35 + rand() * 0.35;
+      const o = (0.15 + rand() * 0.55).toFixed(2);
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#eaeae7" opacity="${o}"/>`;
+    }
+    svg.innerHTML = out;
+  });
+</script>
+</body>
+</html>

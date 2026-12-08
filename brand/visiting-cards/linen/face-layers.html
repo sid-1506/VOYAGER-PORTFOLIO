@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager card face layers</title>
+<style>
+  /* One card face at 700 x 400 (3.5 x 2 in at 200 px/in). Each ?layer= shows one
+     ink as white on black; render.py turns them into masks and lays the inks on linen. */
+  @font-face { font-family: "InterV"; src: url("Inter.ttf") format("truetype"); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 700px; height: 400px; overflow: hidden; background: #000; }
+  body { font-family: "Helvetica Neue", "InterV", sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
+         font-feature-settings: "tnum" 1, "cv11" 1, "ss01" 1; position: relative; }
+  .layer { display: none; position: absolute; inset: 0; }
+  body[data-layer="ink"] .ink, body[data-layer="white"] .white,
+  body[data-layer="deboss"] .deboss, body[data-layer="mark"] .mark { display: block; }
+
+  /* Light card, blue ink: two small columns at the top */
+  .cols { position: absolute; left: 44px; top: 40px; display: flex; gap: 66px;
+          font-size: 13.6px; line-height: 1.4; letter-spacing: 0.015em; font-weight: 400; }
+  .cols p + p { margin-top: 13px; }
+  /* Light card, white ink: the name, large and light */
+  .white p { position: absolute; left: 42px; bottom: 34px; font-size: 42px; line-height: 1.02;
+             font-weight: 300; letter-spacing: 0.07em; text-transform: uppercase; }
+
+  /* Blue card: letters pressed into the board, bleeding off the edges */
+  .deboss p { position: absolute; left: 26px; bottom: 18px; font-size: 128px; line-height: 0.92;
+              font-weight: 300; letter-spacing: 0.015em; }
+  .mark img { position: absolute; right: 30px; top: 26px; width: 86px; }
+</style>
+</head>
+<body>
+  <div class="layer ink">
+    <div class="cols">
+      <div>
+        <p>Chinmay Khatu<br>+91 92098 85875</p>
+        <p>Krishnakant Rout<br>+91 93598 34320</p>
+      </div>
+      <div>
+        <p>voyagertalk@gmail.com<br>voyagerstudio.vercel.app</p>
+        <p>Mumbai, India</p>
+      </div>
+    </div>
+  </div>
+  <div class="layer white"><p>Voyager<br>Software<br>Studio</p></div>
+  <div class="layer deboss"><p>VOYAGER<br>STUDIO</p></div>
+  <div class="layer mark"><img src="voyager-mark-white.svg" alt=""></div>
+<script>document.body.dataset.layer = new URLSearchParams(location.search).get("layer") || "ink";</script>
+</body>
+</html>

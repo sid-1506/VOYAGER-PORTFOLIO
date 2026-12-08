@@ -1,0 +1,43 @@
+/*
+ * Voyager visiting card, 3.5 × 2 in, with 0.125 in bleed on every side.
+ * Laid out at 96 px per inch: the page (with bleed) is 360 × 216, the trim is
+ * the 336 × 192 box 12 px in, and type stays another 12 px inside the trim.
+ * Rendered at 600 dpi for print (device scale 6.25).
+ */
+@font-face {
+  font-family: "InterV";
+  src: url("Inter.ttf") format("truetype");
+  font-weight: 100 900;
+}
+:root {
+  --space: #04050b;
+  --ink: #0a0b0f;
+  --signal: #1d3ee6;
+  --signal-soft: #4a6cff;
+  --ice: #9fb0ff;
+  --paper: #eaeae7;
+  --bleed: 12px;
+  --safe: 24px; /* bleed + 0.125 in inside the trim */
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 360px; height: 216px; overflow: hidden; background: var(--space); }
+body {
+  font-family: "InterV", "Helvetica Neue", Arial, sans-serif;
+  color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv11" 1, "ss01" 1;
+}
+.card { position: relative; width: 360px; height: 216px; overflow: hidden; isolation: isolate; }
+
+/* Blurred blobs, the same field as the banner and the site. */
+.field, .field > div { position: absolute; }
+.field { inset: 0; z-index: -1; }
+.blob { border-radius: 50%; }
+
+.grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Trim guide, only with ?guides */
+.guides .card::after {
+  content: ""; position: absolute; inset: var(--bleed);
+  outline: 0.5px dashed rgba(255, 80, 80, 0.9);
+}

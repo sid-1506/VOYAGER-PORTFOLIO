@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager visiting card, floating showcase</title>
+<style>
+  /*
+   * Square showcase, 1080 × 1080 (export at 2x): a signal-blue wall at the
+   * back fading to black, a black ribbed slab in front catching blue on its
+   * rods, and one card floating above it, tipped toward the light.
+   */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; background: #030308; }
+  .scene { position: relative; width: 1080px; height: 1080px; overflow: hidden; isolation: isolate; perspective: 2600px; }
+
+  /* The wall: signal blue from the top left, falling off to black at the right. */
+  .wall { position: absolute; inset: 0; z-index: -3;
+    background:
+      radial-gradient(80% 70% at 0% 10%, #3d5cff 0%, #1d3ee6 28%, #10208a 55%, rgba(5, 6, 20, 0) 85%),
+      linear-gradient(160deg, #1428a8 0%, #070a24 55%, #030308 100%); }
+
+  .stage { position: absolute; left: 50%; top: 52%; width: 0; height: 0;
+    transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(34deg); }
+  .stage { top: 60%; }
+  .stage > * { position: absolute; transform-style: preserve-3d; }
+
+  /* Slab of rods, lit blue from the wall side. */
+  .slab { left: -1500px; top: -260px; width: 3000px; height: 1600px;
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 38%, transparent 62%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.55) 55%),
+      repeating-linear-gradient(90deg,
+        #010104 0px, #05061a 7px, #121a5c 12px, #4a62e8 14.5px, #c9d3ff 15.5px, #3f55d6 16.5px, #0d1244 20px, #03030c 25px, #010104 28px); }
+  /* Its back edge: the rod ends, facing the wall. */
+  .slab-edge { left: -1500px; top: -260px; width: 3000px; height: 40px;
+    transform-origin: 0 0; transform: rotateX(90deg);
+    background: repeating-linear-gradient(90deg, #010104 0px, #0b0f38 10px, #2a3cae 14px, #0b0f38 18px, #010104 28px); }
+
+  .float { left: -300px; top: -220px; width: 580px; height: 331px; transform: translateZ(300px) rotateX(-16deg) rotateY(12deg); }
+  .float img { display: block; width: 100%; height: 100%; border-radius: 4px; position: relative; }
+  .float .thick { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(200deg, #3a52e0, #0c1250 60%); transform: translateZ(-6px); }
+  .float .light { position: absolute; inset: 0; border-radius: 4px; mix-blend-mode: screen;
+    background: linear-gradient(200deg, rgba(74, 108, 255, 0.55) 0%, rgba(29, 62, 230, 0.25) 40%, transparent 75%); }
+  .float .shade { position: absolute; inset: 0; border-radius: 4px;
+    background: linear-gradient(20deg, rgba(0, 0, 0, 0.45), transparent 55%); }
+  .cast { left: -90px; top: 60px; width: 600px; height: 340px; transform: translateZ(1px);
+    background: rgba(0, 0, 0, 0.95); filter: blur(46px); border-radius: 40px; }
+
+  .vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(80% 80% at 45% 45%, transparent 55%, rgba(0, 0, 0, 0.7) 100%); }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wall"></div>
+  <div class="stage">
+    <div class="slab-edge"></div>
+    <div class="slab"></div>
+    <div class="cast"></div>
+    <div class="float">
+      <div class="thick"></div>
+      <img src="exports/voyager-card-back-2100x1200.png" alt="">
+      <div class="light"></div>
+      <div class="shade"></div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)" opacity="0.16" style="mix-blend-mode: overlay"/>
+  </svg>
+</div>
+</body>
+</html>

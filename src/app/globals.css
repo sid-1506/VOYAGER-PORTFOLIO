@@ -1,0 +1,660 @@
+@import "tailwindcss";
+
+/*
+ * VOYAGER design tokens.
+ * Text is ink + paper only. Everything else is ink at reduced opacity.
+ * v2 adds the signal field (deep space, signal blue, cream): it lives only in
+ * the gradient fields and the probe, never as a text colour on paper.
+ * The default Tailwind palette is removed so no other hue can slip in.
+ * The hex values live here and nowhere else (layout themeColor excepted).
+ */
+@theme {
+  --color-*: initial;
+  --color-ink: #0b0b0b;
+  --color-paper: #eaeae7;
+  --color-space: #04050b;
+  --color-signal: #1d3ee6;
+  --color-signal-soft: #4a6cff;
+  --color-cream: #eceae3;
+
+  --font-*: initial;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter),
+    "Helvetica Neue", Arial, sans-serif;
+  /* Type scale. Six sizes, used with discipline. Large sizes are weight 400. */
+  --text-display: clamp(3.5rem, 11vw, 11rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.04em;
+
+  --text-heading: clamp(2.25rem, 5vw, 4.5rem);
+  --text-heading--line-height: 1;
+  --text-heading--letter-spacing: -0.03em;
+
+  --text-title: clamp(1.75rem, 3.2vw, 3rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.02em;
+
+  --text-lead: clamp(1.25rem, 1.8vw, 1.625rem);
+  --text-lead--line-height: 1.3;
+  --text-lead--letter-spacing: -0.01em;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+
+  --text-meta: 0.8125rem; /* 13px */
+  --text-meta--line-height: 1.35;
+
+  /* Motion */
+  --ease-out-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Muted is ink at 60%, not 55%: 55% measures 4.2:1 on paper, below WCAG AA for
+     13px text. 60% measures 4.9:1. */
+  --muted: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  --hairline: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --page-x: 16px;
+  --gutter: 16px;
+  --section: 120px;
+  --nav-h: 64px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 72px;
+    --page-x: 32px;
+    --gutter: 24px;
+    --section: 160px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --page-x: 48px;
+    --section: 200px;
+  }
+}
+
+/* The one ink block (footer, mobile menu) flips the semantic tokens. */
+.invert-section {
+  --muted: color-mix(in srgb, var(--color-paper) 62%, transparent);
+  --hairline: color-mix(in srgb, var(--color-paper) 16%, transparent);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Real hover devices only (mouse / trackpad). */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+/* Dotted face, contact page service selector only. `inline` so the utility reads
+   --font-doto where it is set (on the selector), not at :root where it isn't. */
+@theme inline {
+  --font-dot: var(--font-doto), ui-monospace, monospace;
+}
+
+/* ---------- Utilities ---------- */
+
+@utility px-page {
+  padding-inline: var(--page-x);
+}
+
+/* 12 columns, full bleed minus page padding. On desktop (md+) column 1 is the
+   margin the home-page trajectory runs through; content starts at column 2. */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+@utility text-muted {
+  color: var(--muted);
+}
+
+@utility border-hairline {
+  border-color: var(--hairline);
+}
+
+@utility bg-hairline {
+  background-color: var(--hairline);
+}
+
+@utility py-section {
+  padding-block: var(--section);
+}
+
+@utility pt-section {
+  padding-top: var(--section);
+}
+
+@utility pb-section {
+  padding-bottom: var(--section);
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Anchor targets land below the fixed nav. */
+  [id] {
+    scroll-margin-top: var(--nav-h);
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .invert-section ::selection {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  img {
+    user-select: none;
+  }
+}
+
+/* ---------- Text link (the only button style) ---------- */
+
+/* "Start a project →": plain text, 1px underline, arrow nudges on hover.
+   44px tall hit area without changing the visual size. */
+.vy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+}
+
+.vy-link-text {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: currentColor;
+  transition: text-decoration-color 0.4s var(--ease-out-power3);
+}
+
+.vy-link-arrow {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-link:hover .vy-link-text {
+    text-decoration-color: transparent;
+  }
+  .vy-link:hover .vy-link-arrow {
+    transform: translateX(0.25em);
+  }
+}
+
+.vy-link:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---------- Nav links and logo ---------- */
+
+/* A 1px underline under the label. Hover (real hover devices only) and keyboard
+   focus draw it in from the left; leaving retracts it towards the right. The
+   current page keeps it, still. */
+.vy-nav-label {
+  position: relative;
+}
+
+.vy-nav-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s var(--ease-out-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-nav-link:hover .vy-nav-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.vy-nav-link:focus-visible .vy-nav-label::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.vy-nav-link[aria-current="page"] .vy-nav-label::after {
+  transform: scaleX(1);
+  transition: none;
+}
+
+/* Logo: on hover the ring turns a quarter, the dot stays where it is. */
+.vy-logo-ring {
+  transform-origin: 50px 50px;
+  transition: transform 0.6s var(--ease-out-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-logo:hover .vy-logo-ring {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-nav-label::after {
+    transition: none;
+  }
+  .vy-logo-ring {
+    transition: none;
+  }
+  .vy-logo:hover .vy-logo-ring {
+    transform: none;
+  }
+}
+
+/* ---------- Mask rise (MaskText) ---------- */
+
+/* Each line rises from its own mask once, on first paint. Pure CSS, so there is
+   no flash before hydration. The padding gives descenders room at tight
+   line-heights; the negative margin cancels it in layout. */
+.mask-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.16em;
+}
+
+.mask-line > span {
+  display: block;
+  animation: vy-rise 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+
+@keyframes vy-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-line > span {
+    animation: vy-fade 0.4s linear both;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes vy-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Page-load intro (components/layout/Intro.tsx, lib/intro.ts) ---------- */
+
+/* Shown only while <html data-intro> is play or reveal; the boot script sets it
+   before the first paint. No JS: never shown (and the layout's <noscript> hides it). */
+.vy-intro-layer {
+  display: none;
+  /* The lockup's one size: the cap height of "Voyager" (the ring's outer diameter
+     too). Set so the x-height matches the "hello" on krishnakantrout.vercel.app
+     (18.8px at 390×844, 37.5px at 1440×900; cap = x-height × 745/539); the
+     stroke and the descenders follow, so the whole word is as tall as "hello".
+     Narrow phones shrink it so the lockup (--lock-w cap heights wide, set by
+     Intro.tsx) keeps the page margins. */
+  --cap: min(26px, (100vw - 2 * var(--page-x)) / var(--lock-w));
+}
+
+@media (min-width: 768px) {
+  .vy-intro-layer {
+    --cap: 51.8px;
+  }
+}
+
+html[data-intro="play"] .vy-intro-layer,
+html[data-intro="reveal"] .vy-intro-layer {
+  display: block;
+}
+
+/* Scroll locked while it is up; page entrances held until it clears. */
+html[data-intro="play"],
+html[data-intro="reveal"] {
+  overflow: hidden;
+}
+
+html[data-intro="play"] .mask-line > span {
+  animation-play-state: paused;
+}
+
+/* The nav mark waits under the flying one until the hand-over. */
+html[data-intro-flight] [data-nav-mark] {
+  visibility: hidden;
+}
+
+/* The mark is blended with `difference`. #f5f5f2 against ink (#0b0b0b) gives
+   exactly paper (#eaeae7), and against paper exactly ink, so it reads right over
+   the overlay and over the page, and lands as the ink nav logo. */
+.vy-intro-marklayer {
+  color: #f5f5f2;
+  mix-blend-mode: difference;
+}
+
+/* Lockup centred on the screen like "hello": its ink box (V top to the bottom of
+   the y and g) is centred on the screen. Ratios (in cap heights) come from
+   Intro.tsx. */
+.vy-intro-mark {
+  position: absolute;
+  left: calc(50% - var(--lock-w) * var(--cap) / 2 - var(--mark-in) * var(--cap));
+  top: calc(50% - var(--word-h) * var(--cap) / 2 - var(--mark-in) * var(--cap));
+  width: calc(var(--mark-box) * var(--cap));
+  height: calc(var(--mark-box) * var(--cap));
+}
+
+.vy-intro-word {
+  position: absolute;
+  left: calc(50% - var(--lock-w) * var(--cap) / 2 + var(--word-x) * var(--cap));
+  top: calc(50% - var(--word-h) * var(--cap) / 2);
+  width: calc(var(--word-w) * var(--cap));
+  height: calc(var(--word-h) * var(--cap));
+}
+
+.vy-intro-labels {
+  animation: vy-fade 0.5s linear both;
+}
+
+/* voyager-mark-spinner.svg animation, for the small sending indicator. */
+.vy-spin-ring {
+  transform-origin: 50px 50px;
+  animation: vy-spin 1.2s linear infinite;
+}
+
+@keyframes vy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-spin-ring {
+    animation-duration: 4s;
+  }
+}
+
+/* ======================================================================
+   v2: the signal field
+   Deep space → signal blue → cream, under a fine grain, with a small
+   Voyager 1 riding it. Blurred blobs, sized in vw so the composition keeps
+   its shape across widths. Decorative only: aria-hidden, no pointer events.
+   ====================================================================== */
+
+/* Blobs reaching past the right edge must never cause sideways scroll. */
+body {
+  overflow-x: clip;
+}
+
+.vy-field {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vy-blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* Text set on the field: paper, with muted and hairline flipped (as .invert-section, minus its background). */
+@utility on-field {
+  --muted: color-mix(in srgb, var(--color-paper) 64%, transparent);
+  --hairline: color-mix(in srgb, var(--color-paper) 18%, transparent);
+  color: var(--color-paper);
+}
+
+/* ---------- Hero ---------- */
+/* Phones: the field fills the first screen and fades into the paper below.
+   Tablet and up: it rises from the top-right, behind the nav and the descriptor. */
+.vy-hero-field {
+  inset: 0 0 -160px 0;
+  /* Phones: the dark turns signal blue before it fades, so it leaves into the
+     paper through blue, never grey. */
+  background: linear-gradient(to bottom, var(--color-space) calc(100% - 560px), #16289a calc(100% - 400px), var(--color-signal) calc(100% - 230px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 240px), transparent);
+}
+.vy-hero-field .b-blue { left: 10vw; top: -56vw; width: 160vw; height: 165vw; background: var(--color-signal); filter: blur(18vw); transform: rotate(-12deg); }
+.vy-hero-field .b-core { left: -78vw; top: 52vw; width: 160vw; height: 112vw; background: var(--color-space); filter: blur(18vw); transform: rotate(-12deg); }
+.vy-hero-field .b-band { left: -50vw; bottom: 380px; width: 205vw; height: 70vw; background: var(--color-space); filter: blur(13vw); }
+.vy-hero-field .b-soft { display: none; }
+
+@media (min-width: 768px) {
+  .vy-hero-field {
+    inset: 0 0 auto 0;
+    height: max(900px, 64vw);
+    background: transparent;
+    mask-image: linear-gradient(to bottom, #000 68%, transparent);
+  }
+  .vy-hero-field .b-blue { left: auto; right: -23.6vw; top: -9.7vw; width: 76.4vw; height: 62.5vw; filter: blur(6.6vw); transform: rotate(-10deg); }
+  .vy-hero-field .b-core { left: auto; right: -13.9vw; top: -5.6vw; width: 52.8vw; height: 38.9vw; filter: blur(5.6vw); transform: rotate(-10deg); }
+  .vy-hero-field .b-soft { display: block; right: -9.7vw; top: -18vw; width: 36.1vw; height: 26.4vw; background: var(--color-signal-soft); filter: blur(6.25vw); opacity: 0.55; }
+  .vy-hero-field .b-band { display: none; }
+}
+
+/* ---------- Feature image: a soft blue haze it rises out of ---------- */
+.vy-haze {
+  border-radius: 50%;
+  left: -40vw; top: 8%; width: 110vw; height: 100vw;
+  background: var(--color-signal); filter: blur(80px); opacity: 0.32;
+}
+@media (min-width: 768px) {
+  .vy-haze { left: -4vw; top: 22%; width: 52vw; height: 46vw; filter: blur(120px); opacity: 0.55; }
+}
+
+/* ---------- About and Contact: a smaller field beside the page title ---------- */
+/* The same deep-space core in a blue glow as the home hero, but smaller, and kept
+   off the nav: it fades in below the bar and out again above the content, so the
+   title and everything under it stay ink on paper.
+   Phones: only a faint blue haze at the right, the title runs full width there. */
+.vy-page-field {
+  inset: 0;
+  /* Faded in below the nav (never behind its links) and out before the section ends. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--nav-h),
+    #000 calc(var(--nav-h) + 160px),
+    #000 calc(100% - 320px),
+    transparent calc(100% - 40px)
+  );
+}
+.vy-page-field .b-blue { right: -60vw; top: 90px; width: 120vw; height: 100vw; background: var(--color-signal); filter: blur(80px); opacity: 0.28; }
+.vy-page-field .b-soft,
+.vy-page-field .b-core { display: none; }
+@media (min-width: 768px) {
+  .vy-page-field .b-blue { right: -12vw; top: 30px; width: 44vw; height: 26vw; filter: blur(5vw); opacity: 1; transform: rotate(-12deg); }
+  .vy-page-field .b-core { display: block; right: -5vw; top: 70px; width: 26vw; height: 14vw; background: var(--color-space); filter: blur(3.6vw); transform: rotate(-12deg); }
+  .vy-page-field .b-soft { display: block; right: -8vw; top: 0; width: 24vw; height: 15vw; background: var(--color-signal-soft); filter: blur(4.5vw); opacity: 0.5; }
+}
+
+/* ---------- Closing quote: the whole field, fading in from the paper ---------- */
+.vy-quote-field {
+  inset: 0;
+  background-color: var(--color-space);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 160px);
+}
+.vy-quote-field .b-blue { left: -21vw; top: 40px; width: 146vw; height: 95%; background: var(--color-signal); filter: blur(120px); transform: rotate(-8deg); }
+.vy-quote-field .b-soft { right: -16.7vw; top: -80px; width: 52.8vw; height: max(260px, 36vw); background: var(--color-signal-soft); filter: blur(120px); opacity: 0.7; }
+.vy-quote-field .b-core { left: -36vw; top: 25%; width: 104vw; height: calc(100% + 100px); background: var(--color-space); filter: blur(110px); transform: rotate(-8deg); }
+.vy-quote-field .b-band { left: -14vw; bottom: -250px; width: 128vw; height: 420px; background: var(--color-space); filter: blur(90px); }
+@media (max-width: 767px) {
+  .vy-quote-field .b-blue { left: -60vw; width: 220vw; filter: blur(70px); }
+  .vy-quote-field .b-core { left: -90vw; width: 180vw; filter: blur(70px); }
+}
+@media (min-width: 768px) {
+  .vy-quote-field { mask-image: linear-gradient(to bottom, transparent 0, #000 240px); }
+}
+
+/* ---------- Footer: blue light on the ink ---------- */
+.vy-foot-field { inset: 0; }
+.vy-foot-field .b-band { left: -200px; top: -260px; width: calc(100% + 400px); height: 440px; background: var(--color-space); filter: blur(90px); }
+.vy-foot-field .b-blue { left: -50vw; top: 200px; width: 150vw; height: 130vw; background: var(--color-signal); filter: blur(100px); opacity: 0.5; }
+.vy-foot-field .b-soft { right: -40vw; top: 120px; width: 90vw; height: 80vw; background: var(--color-signal-soft); filter: blur(110px); opacity: 0.28; }
+@media (min-width: 768px) {
+  .vy-foot-field .b-blue { left: -300px; top: 260px; width: 90vw; height: 760px; filter: blur(130px); opacity: 0.55; }
+  .vy-foot-field .b-soft { right: -13.9vw; top: 120px; width: 62.5vw; height: 600px; filter: blur(130px); opacity: 0.3; }
+}
+
+/* ---------- Mobile menu: ink, lit from below ---------- */
+.vy-menu-field { inset: 0; }
+.vy-menu-field .b-blue { left: -30vw; bottom: -18%; width: 165vw; height: 135vw; background: var(--color-signal); filter: blur(90px); opacity: 0.75; }
+.vy-menu-field .b-cream { left: 42vw; bottom: -10%; width: 92vw; height: 78vw; background: var(--color-cream); filter: blur(80px); opacity: 0.3; }
+
+/* ---------- Intro: each column carries its slice of the field ---------- */
+/* Each column is the screen's height plus its lit edge, which waits below the
+   screen; rising by its full height, the column carries the edge up and out. */
+.vy-intro-band {
+  --intro-edge: 22vh;
+  height: calc(100% + var(--intro-edge));
+}
+.vy-intro-edge {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--intro-edge);
+  background: linear-gradient(
+    to bottom,
+    var(--color-ink),
+    #0f1d6e 38%,
+    var(--color-signal) 72%,
+    #8fa3ff 93%,
+    var(--color-paper)
+  );
+}
+.vy-intro-field {
+  position: absolute;
+  top: 0;
+  height: calc(100% - var(--intro-edge));
+  width: 100vw;
+  /* Blue from the top right reaching in behind the word; the ring, left of
+     centre, stays on ink (it blends with difference). */
+  background:
+    radial-gradient(ellipse 60vw 82vh at 88% 16%, rgb(29 62 230 / 0.95), rgb(29 62 230 / 0.6) 40%, transparent 78%),
+    radial-gradient(ellipse 36vw 36vh at 100% -2%, rgb(110 140 255 / 0.6), transparent 72%),
+    radial-gradient(ellipse 46vw 44vh at 2% 106%, rgb(29 62 230 / 0.45), transparent 72%);
+}
+
+/* ---------- Nav over the field (home, at the top) ---------- */
+/* Phones: the whole bar sits on the field. Tablet and up: only the links do;
+   the logo stays on the paper at the left. */
+.vy-navbar-field .vy-nav-link {
+  color: var(--color-paper);
+}
+@media (max-width: 767px) {
+  .vy-navbar-field {
+    color: var(--color-paper);
+  }
+}
+
+/* ---------- Grain over everything ---------- */
+.vy-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+/* Touch screens: no blending on every scroll frame, a faint plain grain instead. */
+@media (hover: none) {
+  .vy-grain {
+    opacity: 0.07;
+    mix-blend-mode: normal;
+  }
+}
+
+/* ---------- Probe motion ---------- */
+/* Voyager 1 drifts, never stops; signal dots travel home along the dotted line;
+   a ring pings from the dish now and then; the field breathes. */
+.vy-float {
+  animation: vy-float 7s ease-in-out infinite;
+}
+@keyframes vy-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, -14deg)); }
+  50% { transform: translate3d(3px, -7px, 0) rotate(calc(var(--r, -14deg) + 3deg)); }
+}
+
+.vy-signal {
+  animation: vy-signal 1.8s linear infinite;
+}
+@keyframes vy-signal {
+  to { stroke-dashoffset: 18; }
+}
+
+.vy-ping {
+  animation: vy-ping 3.6s var(--ease-out-power3) infinite;
+}
+@keyframes vy-ping {
+  0% { transform: scale(0.5); opacity: 0.7; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+.vy-drift {
+  animation: vy-drift 18s ease-in-out infinite alternate;
+}
+@keyframes vy-drift {
+  to { translate: -2.5vw 1.5vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-float,
+  .vy-signal,
+  .vy-ping,
+  .vy-drift {
+    animation: none;
+  }
+}

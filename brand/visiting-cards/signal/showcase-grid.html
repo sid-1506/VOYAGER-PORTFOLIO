@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager visiting card, grid showcase</title>
+<style>
+  /*
+   * Vertical showcase, 1080 × 1920 (export at 2x): the logo glowing on the
+   * signal-blue field, and below it the cards laid out in a tilted, staggered
+   * grid, fronts and backs alternating, running off every edge.
+   */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c1a7a; }
+  .scene { position: relative; width: 1080px; height: 1920px; overflow: hidden; isolation: isolate; }
+
+  /* Field: deep blue at the top, signal blue to a lighter blue at the bottom. */
+  .bg { position: absolute; inset: 0; z-index: -3;
+    background:
+      radial-gradient(70% 30% at 50% 22%, rgba(74, 108, 255, 0.35), transparent 70%),
+      linear-gradient(to bottom, #0a1460 0%, #142bb0 30%, #1d3ee6 58%, #4a6cff 100%); }
+  /* Fine tile texture, strongest at the top, like the reference. */
+  .tiles { position: absolute; inset: 0; z-index: -2;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.15) 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.15) 100%); }
+
+  .logo { position: absolute; left: 50%; top: 360px; width: 400px; transform: translateX(-50%);
+    filter: drop-shadow(0 0 18px rgba(200, 214, 255, 0.55)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); }
+
+  /* The card grid, tilted as one sheet. */
+  .sheet { position: absolute; left: -330px; top: 830px; transform: rotate(-8deg); transform-origin: 0 0; }
+  .row { display: flex; gap: 44px; margin-bottom: 44px; }
+  .row:nth-child(1) { margin-left: 0; }
+  .row:nth-child(2) { margin-left: -240px; }
+  .row:nth-child(3) { margin-left: 60px; }
+  .row:nth-child(4) { margin-left: -180px; }
+  .card { flex: none; width: 560px; height: 320px; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 34px 50px rgba(2, 6, 40, 0.55), 0 8px 16px rgba(2, 6, 40, 0.35); }
+  .card img { display: block; width: 100%; height: 100%; }
+
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="bg"></div>
+  <div class="tiles"></div>
+  <img class="logo" src="voyager-lockup-white.svg" alt="Voyager">
+
+  <div class="sheet">
+    <div class="row">
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+    </div>
+    <div class="row">
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-front-2100x1200.png" alt=""></div>
+      <div class="card"><img src="exports/voyager-card-back-2100x1200.png" alt=""></div>
+    </div>
+  </div>
+
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)" opacity="0.16" style="mix-blend-mode: overlay"/>
+  </svg>
+</div>
+</body>
+</html>

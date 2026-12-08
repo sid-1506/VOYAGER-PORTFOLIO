@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager visiting card, ribbed slab showcase</title>
+<style>
+  /*
+   * Landscape showcase, 1200 × 800 (export at 2x), laid out after the
+   * "ribbed slab" reference: a bed of glossy black rods running from the
+   * bottom left to the top right, their ends ragged at the top right, on a
+   * matte charcoal floor; the front card on the rods at the left, the back
+   * card further up at the right, both turned the same way.
+   *
+   * Everything lives in one plane (.stage), seen from above at an angle.
+   * Stage units: x along the cards' long side, y along their short side.
+   */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 800px; overflow: hidden; background: #18181a; }
+  .scene { position: relative; width: 1200px; height: 800px; overflow: hidden; isolation: isolate; perspective: 4200px; }
+
+  /* Matte floor: a touch lighter at the top, falling darker toward the bottom right. */
+  .floor { position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(60% 55% at 22% 10%, rgba(255, 255, 255, 0.035), transparent 70%),
+      linear-gradient(170deg, #1c1c1e 0%, #19191b 45%, #121213 100%); }
+
+  .stage { position: absolute; left: 600px; top: 400px; width: 0; height: 0;
+    transform-style: preserve-3d; transform: rotateX(36deg) rotateZ(39deg); }
+  .stage > * { position: absolute; transform-style: preserve-3d; }
+
+  /* The rod bed, turned a few degrees off the cards. */
+  .bed { left: -497px; top: -398px; width: 0; height: 0; transform-origin: 0 0; transform: rotateZ(3deg); }
+  .bed > * { position: absolute; }
+  /* Its shadow on the floor, thrown down and to the right. */
+  .bed-shadow { left: 10px; top: 40px; width: 850px; height: 1700px; background: rgba(0, 0, 0, 0.85);
+    filter: blur(22px); transform: translateZ(-1px); }
+
+  /* Rods further from the light, toward the top left, fall darker. */
+  .bed-dim { left: -497px; top: -398px; width: 860px; height: 1700px; transform-origin: 0 0;
+    transform: rotateZ(3deg) translateZ(1px); pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 30%, transparent 55%); }
+
+  /*
+   * One rod: a glossy black cylinder seen from above. A hard grey highlight
+   * a third of the way across, a faint second one, black creases at the sides.
+   */
+  .rod { width: 22px; height: 1700px; border-radius: 5px 5px 0 0;
+    background:
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.42) 0px, rgba(255, 255, 255, 0.10) 2.5px, transparent 7px),
+      linear-gradient(90deg,
+        #000 0%, #000 5%, #1a1a1e 15%, #6e6e75 21%, #c4c4ca 25%, #5e5e64 29%,
+        #0e0e10 40%, #030304 55%, #08080a 70%, #2e2e33 80%, #56565c 84%, #1c1c20 88%, #020202 95%, #000 100%); }
+  /* Highlights along each rod come and go, as on real glossy plastic. */
+  .rod::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--streak); }
+
+  /* The cards: print, a thin paper edge underneath, a soft shadow on the rods. */
+  .card { width: 436px; height: 249px; transform: translateZ(26px); }
+  .card img { display: block; position: relative; width: 100%; height: 100%; border-radius: 3px; }
+  .card .edge { position: absolute; inset: 0; border-radius: 3px; transform: translateZ(-2.5px); }
+  .card .shade { position: absolute; inset: 0; border-radius: 3px; }
+  .card .shadow { position: absolute; left: -4px; top: 20px; width: 100%; height: 100%; border-radius: 10px;
+    background: rgba(0, 0, 0, 0.95); filter: blur(12px); transform: translateZ(-24px); }
+
+  .front { left: -323px; top: 103px; }
+  .front .edge { background: #1a2a9a; }
+  .front .shade { background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), transparent 40%, rgba(0, 0, 0, 0.12)); }
+
+  .back { left: -69px; top: -231px; transform: rotateZ(2deg) translateZ(26px); }
+  .back .edge { background: #3a3a40; }
+  .back .shade { background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 45%, rgba(0, 0, 0, 0.14)); }
+
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="floor"></div>
+  <div class="stage">
+    <div class="bed" id="bed"><div class="bed-shadow"></div></div>
+    <div class="bed-dim"></div>
+    <div class="card front">
+      <div class="shadow"></div><div class="edge"></div>
+      <img src="exports/voyager-card-front-2100x1200.png" alt="">
+      <div class="shade"></div>
+    </div>
+    <div class="card back">
+      <div class="shadow"></div><div class="edge"></div>
+      <img src="exports/voyager-card-back-2100x1200.png" alt="">
+      <div class="shade"></div>
+    </div>
+  </div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)" opacity="0.12" style="mix-blend-mode: overlay"/>
+  </svg>
+</div>
+<script>
+  // Thirty-eight rods, ends staggered like the reference. A fixed seed keeps every
+  // export identical.
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bed = document.getElementById("bed");
+  for (let i = 0; i < 38; i++) {
+    const rod = document.createElement("div");
+    rod.className = "rod";
+    rod.style.left = i * 22 + "px";
+    rod.style.top = Math.round(rand() * 12 + (rand() < 0.15 ? -8 : 0)) + "px";
+    // Dim and brighten each rod in a few soft bands along its length.
+    const stops = [];
+    let y = 0;
+    while (y < 1700) {
+      const a = (0.15 + rand() * 0.55).toFixed(2);
+      stops.push(`rgba(0,0,0,${a}) ${y}px`);
+      y += 60 + rand() * 220;
+    }
+    rod.style.setProperty("--streak", `linear-gradient(to bottom, transparent 0px, transparent 30px, ${stops.join(", ")})`);
+    bed.appendChild(rod);
+  }
+</script>
+</body>
+</html>

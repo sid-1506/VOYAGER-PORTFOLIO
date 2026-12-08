@@ -14,8 +14,8 @@ import { createRequire } from "node:module";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { footer } from "../content/site.ts";
-import { WORDMARK_SATURATION, WORDMARK_STRIP_SIZES } from "../lib/wordmark-strip.ts";
+import { footer } from "../src/content/site.ts";
+import { WORDMARK_SATURATION, WORDMARK_STRIP_SIZES } from "../src/lib/wordmark-strip.ts";
 
 // sharp ships with Next.js; load it from there rather than adding a dependency.
 const require = createRequire(import.meta.url);

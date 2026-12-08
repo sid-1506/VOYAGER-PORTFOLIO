@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager — X post 02 · Eye test</title>
+<style>
+  @font-face { font-family: "InterV"; src: url("Inter.ttf") format("truetype"); font-weight: 100 900; }
+  :root {
+    --ink: #0b0b0b;
+    --paper: #eaeae7;
+    --blue: #1a3fd1;
+    --yellow: #f2c335;
+    --green: #2bb38a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); }
+  #poster {
+    position: relative; width: 1080px; height: 1350px; overflow: hidden;
+    font-family: "InterV", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11" 1;
+    background:
+      linear-gradient(rgba(11,11,11,.045) 1px, transparent 1px) 0 0 / 90px 90px,
+      linear-gradient(90deg, rgba(11,11,11,.045) 1px, transparent 1px) 0 0 / 90px 90px,
+      var(--paper);
+  }
+  /* fade the grid out at the edges, like the reference */
+  #poster::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(75% 70% at 50% 48%, rgba(234,234,231,0) 40%, rgba(234,234,231,.95) 100%);
+  }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; opacity: .10; pointer-events: none; }
+
+  .head {
+    position: absolute; left: 96px; right: 96px; top: 92px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .head img { height: 64px; display: block; margin-left: -6px; }
+  .label { font-size: 21px; font-weight: 400; color: rgba(11,11,11,.6); letter-spacing: 0; }
+
+  h1 {
+    position: absolute; left: 0; right: 0; top: 232px;
+    text-align: center;
+    font-size: 168px; font-weight: 500; line-height: .9; letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 32;
+  }
+  .ask { position: absolute; left: 0; right: 0; top: 400px; text-align: center; }
+
+  #mango { position: absolute; left: 120px; top: 424px; width: 840px; height: 516px; overflow: visible; }
+
+  .rows { position: absolute; left: 126px; top: 912px; }
+  .row { display: flex; align-items: center; height: 86px; margin-bottom: 12px; }
+  .chip {
+    height: 86px; display: flex; align-items: center; padding: 0 22px;
+    font-size: 44px; font-weight: 400; letter-spacing: -0.01em; text-transform: uppercase;
+  }
+  .ans { font-size: 40px; font-weight: 400; letter-spacing: -0.015em; padding-left: 22px; }
+  .ans b { font-weight: 500; }
+  .y { background: var(--yellow); }
+  .g { background: var(--green); }
+  .b { background: var(--blue); color: var(--paper); }
+
+  .foot {
+    position: absolute; left: 96px; right: 96px; bottom: 66px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 1px solid rgba(11,11,11,.14); padding-top: 22px;
+  }
+</style>
+</head>
+<body>
+<div id="poster">
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+
+  <div class="head">
+    <img src="../../../logos/exports/voyager-lockup-black.svg" alt="Voyager">
+    <span class="label">( Tech studio · Mumbai )</span>
+  </div>
+
+  <h1>EYE TEST</h1>
+  <div class="label ask">( What colour is this mango? )</div>
+
+  <!-- the mango: Alphonso shape, in Voyager blue -->
+  <svg id="mango" viewBox="-350 -230 700 460" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5677f2"/>
+        <stop offset=".42" stop-color="#1a3fd1"/>
+        <stop offset="1" stop-color="#0d2590"/>
+      </linearGradient>
+      <radialGradient id="shine" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".6"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#0b0b0b" stop-opacity=".2"/>
+        <stop offset="1" stop-color="#0b0b0b" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3357e4"/>
+        <stop offset="1" stop-color="#122d9a"/>
+      </linearGradient>
+      <!-- upright mango: round shoulder at the stem, tapering to a soft beak -->
+      <path id="bodyPath" d="
+        M 0 -175
+        C 105 -182, 168 -100, 160 -8
+        C 152 88, 98 160, 18 182
+        C -8 189, -34 186, -52 172
+        C -116 124, -150 40, -146 -48
+        C -142 -128, -84 -170, 0 -175 Z"/>
+      <clipPath id="body"><use href="#bodyPath"/></clipPath>
+    </defs>
+
+    <ellipse cx="0" cy="168" rx="260" ry="20" fill="url(#shadow)"/>
+
+    <g transform="rotate(-75) scale(.82 1.15)">
+      <use href="#bodyPath" fill="url(#skin)"/>
+      <g clip-path="url(#body)">
+        <path d="M 60 -200 C 150 -80, 150 80, 30 220 L 260 220 L 260 -200 Z" fill="#081a6a" opacity=".28"/>
+        <path d="M -20 -170 C -70 -60, -70 80, -30 182" stroke="#ffffff" stroke-opacity=".10" stroke-width="10" fill="none"/>
+        <ellipse cx="-80" cy="-40" rx="34" ry="110" fill="url(#shine)" transform="rotate(6 -80 -40)"/>
+        <ellipse cx="-50" cy="105" rx="16" ry="32" fill="url(#shine)" opacity=".5"/>
+      </g>
+    </g>
+    <!-- stem, at the shoulder on the left -->
+    <path d="M -186 -56 C -204 -66, -216 -82, -222 -102" stroke="#0a1d6e" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <ellipse cx="-188" cy="-54" rx="9" ry="16" fill="#0a1d6e" transform="rotate(-20 -188 -54)"/>
+    <!-- leaf, lying over the top of the fruit -->
+    <path d="M -214 -98 C -160 -176, -60 -196, 18 -170 C -40 -120, -120 -96, -214 -98 Z" fill="url(#leafG)"/>
+    <path d="M -210 -99 C -150 -126, -70 -150, 12 -169" stroke="#8aa2f5" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div class="rows">
+    <div class="row"><span class="chip y">Yellow:</span><span class="ans">You are normal.</span></div>
+    <div class="row"><span class="chip g">Green:</span><span class="ans">See a doctor.</span></div>
+    <div class="row"><span class="chip b">Blue:</span><span class="ans">You need <b>Voyager.</b></span></div>
+  </div>
+
+  <div class="foot">
+    <span class="label">CRMs · HRMS · Apps · Custom AI · Websites</span>
+    <span class="label" style="color:var(--ink)">Let’s talk →</span>
+  </div>
+</div>
+</body>
+</html>

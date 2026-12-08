@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager visiting card, showcase</title>
+<style>
+  /*
+   * Low-key showcase after the "held in window light" reference: a near-black
+   * room, two panes of daylight falling on the right, the front card lifted and
+   * catching it, the back card fanned out below it, mostly in shadow.
+   * Square, 1080 × 1080 (export at 2x).
+   */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; background: #040405; }
+  .scene { position: relative; width: 1080px; height: 1080px; overflow: hidden; isolation: isolate; perspective: 1900px; }
+
+  /* Room: almost black, a little lift where the light lands. */
+  .room { position: absolute; inset: 0; z-index: -3;
+    background:
+      radial-gradient(55% 45% at 78% 42%, rgba(52, 54, 60, 0.55), transparent 72%),
+      radial-gradient(60% 50% at 20% 85%, rgba(20, 30, 70, 0.25), transparent 70%),
+      #050506; }
+
+  /* Window panes of daylight on the surface behind. */
+  .pane { position: absolute; z-index: -2; background: rgba(214, 216, 222, 0.16); filter: blur(5px); }
+  .pane.a { left: 640px; top: 190px; width: 400px; height: 120px; transform: skewY(9deg) rotate(4deg); }
+  .pane.b { left: 700px; top: 520px; width: 360px; height: 110px; transform: skewY(9deg) rotate(4deg); opacity: 0.85; }
+  .pane.c { left: 600px; top: 760px; width: 300px; height: 150px; transform: skewY(9deg) rotate(4deg); opacity: 0.35; filter: blur(14px); }
+
+  .card { position: absolute; transform-style: preserve-3d; border-radius: 5px; }
+  .card img { display: block; width: 100%; height: 100%; border-radius: 5px; }
+  /* Light and shade on each card, laid over the print. */
+  .card .shade { position: absolute; inset: 0; border-radius: 5px; }
+  .card .edge  { position: absolute; inset: 0; border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.6px rgba(255, 255, 255, 0.08); }
+
+  /* Back card: fanned out, lower left, tipped steeply, mostly in the dark. */
+  .back { left: 70px; top: 470px; width: 560px; height: 320px;
+    transform: rotateX(22deg) rotateY(-16deg) rotateZ(-56deg);
+    box-shadow: -40px 60px 80px rgba(0, 0, 0, 0.85); }
+  .back .shade { background:
+    linear-gradient(200deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.55) 100%); }
+
+  /* Front card: lifted, upper right, catching the window. */
+  .front { left: 380px; top: 250px; width: 560px; height: 320px;
+    transform: rotateX(16deg) rotateY(12deg) rotateZ(9deg) translateZ(60px);
+    box-shadow: -60px 70px 90px rgba(0, 0, 0, 0.9), -12px 18px 30px rgba(0, 0, 0, 0.6); }
+  .front .shade { background:
+    linear-gradient(105deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0.10) 100%); }
+
+  /* Shadow of the window frame falling across everything. */
+  .frame { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(172deg, transparent 0 47%, rgba(0, 0, 0, 0.35) 49% 53%, transparent 55%); }
+  .vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      radial-gradient(80% 75% at 55% 50%, transparent 45%, rgba(0, 0, 0, 0.8) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0.35), transparent 30%); }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="room"></div>
+  <div class="pane a"></div>
+  <div class="pane b"></div>
+  <div class="pane c"></div>
+
+  <div class="card back">
+    <img src="exports/voyager-card-back-2100x1200.png" alt="">
+    <div class="shade"></div><div class="edge"></div>
+  </div>
+  <div class="card front">
+    <img src="exports/voyager-card-front-2100x1200.png" alt="">
+    <div class="shade"></div><div class="edge"></div>
+  </div>
+
+  <div class="frame"></div>
+  <div class="vignette"></div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)" opacity="0.22" style="mix-blend-mode: overlay"/>
+  </svg>
+</div>
+</body>
+</html>

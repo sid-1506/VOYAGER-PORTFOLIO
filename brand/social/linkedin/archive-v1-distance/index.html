@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Voyager LinkedIn cover 4200 x 700</title>
+<style>
+@font-face{font-family:"InterV";src:url("Inter.ttf") format("truetype");font-weight:100 900}
+:root{--ink:#0a0b0f;--signal:#1d3ee6;--soft:#4a6cff;--ice:#9fb0ff;--glow:#cdd6ff;--paper:#eaeae7}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:4200px;height:700px;overflow:hidden;background:var(--ink)}
+body{font-family:"InterV","Helvetica Neue",Arial,sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
+.cover{position:relative;width:4200px;height:700px;overflow:hidden;isolation:isolate}
+.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.abs{position:absolute}
+
+/* faint hairline grid, set from the type (like x post 01) */
+.hl,.vl{position:absolute;background:rgba(234,234,231,.075);z-index:-1}
+.hl{left:0;right:0;height:2px}
+.vl{top:0;bottom:0;width:2px}
+
+/* layout: key content lives in x 1350 to 3700, y 120 to 580 */
+.title{left:1350px;top:112px;font-size:184px;font-weight:300;letter-spacing:-.06em;line-height:1.04;white-space:nowrap}
+.title em{font-style:normal;color:var(--ice)}
+.list{left:1354px;font-size:44px;letter-spacing:.005em;opacity:.8;white-space:nowrap}
+.r{right:500px;text-align:right;font-size:32px;letter-spacing:.01em;white-space:nowrap}
+.place{opacity:.6}
+.stay{opacity:.75}
+.probe{left:3300px;top:196px;width:300px;transform:rotate(-6deg)}
+</style></head><body>
+<div class="cover">
+  <img class="bg" src="bg.png" alt="">
+
+  <!-- trajectory from the horizon to the probe -->
+  <svg class="abs" style="left:0;top:0" width="4200" height="700" viewBox="0 0 4200 700" fill="none">
+    <path id="trail" d="M2880 645 C 3060 560, 3250 450, 3410 334" stroke="#eaeae7" stroke-opacity=".55" stroke-width="3" stroke-dasharray="4 16" stroke-linecap="round"/>
+    <circle cx="2880" cy="645" r="9" fill="#cdd6ff"/>
+  </svg>
+  <img class="abs probe" src="probe.svg" alt="">
+
+  <div class="abs title" id="title">Software that goes<br>the <em>distance.</em></div>
+  <div class="abs list" id="list">CRMs · HRMS · Billing · Apps · Custom AI · Websites · Brand</div>
+  <div class="abs r place" id="place">Mumbai, India</div>
+  <div class="abs r stay" id="stay">We stay for the long journey.</div>
+</div>
+
+<script>
+// Place the small lines and the grid from the font's own metrics,
+// so every hairline sits exactly on a cap line or a baseline.
+Promise.all(['300 184px InterV','400 44px InterV','400 32px InterV'].map(f => document.fonts.load(f))).then(function () {
+  const cover = document.querySelector('.cover');
+  const c = document.createElement('canvas').getContext('2d');
+  function metrics(fs, weight) {
+    c.font = `${weight} ${fs}px InterV`;
+    const m = c.measureText('H');
+    return { cap: m.actualBoundingBoxAscent, asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent };
+  }
+  // baseline of line i in a block at `top` with font size fs and line height lh
+  function baseline(top, fs, lh, i, m) { return top + i * lh + (lh - (m.asc + m.desc)) / 2 + m.asc; }
+
+  const T = { top: 112, fs: 184, lh: 184 * 1.04 };
+  const tm = metrics(T.fs, 300);
+  const b1 = baseline(T.top, T.fs, T.lh, 0, tm), b2 = baseline(T.top, T.fs, T.lh, 1, tm);
+  const cap1 = b1 - tm.cap, cap2 = b2 - tm.cap;
+
+  // services line: baseline at 556
+  const L = { fs: 44, lh: 44 * 1.2 }, lm = metrics(L.fs, 400);
+  const lBase = 556, lTop = lBase - ((L.lh - (lm.asc + lm.desc)) / 2 + lm.asc);
+  Object.assign(document.getElementById('list').style, { top: lTop + 'px', lineHeight: L.lh + 'px' });
+
+  // small right lines: "Mumbai, India" on the first cap line, the promise on the services baseline
+  const S = { fs: 32, lh: 32 * 1.2 }, sm = metrics(S.fs, 400);
+  const sOff = (S.lh - (sm.asc + sm.desc)) / 2 + sm.asc;
+  Object.assign(document.getElementById('place').style, { top: (cap1 + sm.cap - sOff) + 'px', lineHeight: S.lh + 'px' });
+  Object.assign(document.getElementById('stay').style, { top: (lBase - sOff) + 'px', lineHeight: S.lh + 'px' });
+
+  const H = [cap1, b1, cap2, b2, lBase];
+  H.forEach(y => { const d = document.createElement('div'); d.className = 'hl'; d.style.top = Math.round(y - 1) + 'px'; cover.appendChild(d); });
+  [1350, 3700].forEach(x => { const d = document.createElement('div'); d.className = 'vl'; d.style.left = (x - 1) + 'px'; cover.appendChild(d); });
+
+  window.__layout = { cap1, b1, cap2, b2, lBase };
+});
+</script>
+</body></html>

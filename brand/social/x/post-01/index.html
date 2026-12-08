@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager — X post 01</title>
+<style>
+  @font-face {
+    font-family: "InterV";
+    src: url("Inter.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+  :root {
+    --W: 1080px;
+    --H: 1350px;
+    --ice: #b4cbe0;            /* type colour, sampled from the reference */
+    --rule: rgba(180, 203, 224, 0.30);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: var(--W); height: var(--H); background: #05070b; overflow: hidden; }
+
+  #poster {
+    position: relative;
+    width: var(--W);
+    height: var(--H);
+    overflow: hidden;
+    font-family: "InterV", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ice);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1, "cv11" 1;
+  }
+
+  /* ---------- background: deep space, blue haze, pale light low left ---------- */
+  .bg, .bg > div { position: absolute; inset: 0; }
+  .bg { background: #04060a; }
+  .bg .navy {
+    background:
+      radial-gradient(120% 70% at 0% 38%, #17406b 0%, #0f2c4f 32%, rgba(8, 20, 38, 0) 70%);
+  }
+  .bg .band {
+    /* the lighter steel-blue sweep across the lower middle */
+    background:
+      radial-gradient(100% 58% at 30% 90%, rgba(74, 124, 172, 0.95) 0%, rgba(44, 88, 134, 0.75) 30%, rgba(22, 52, 88, 0.0) 68%);
+    filter: blur(20px);
+  }
+  .bg .glow {
+    /* the pale light rising from the bottom-left corner */
+    background:
+      radial-gradient(68% 42% at 2% 103%, rgba(242, 245, 248, 1) 0%, rgba(214, 226, 238, 0.95) 22%, rgba(150, 184, 214, 0.55) 48%, rgba(90, 136, 180, 0) 78%);
+    filter: blur(18px);
+  }
+  .bg .shade {
+    /* keeps the top right close to black, as in the reference */
+    background:
+      radial-gradient(85% 70% at 100% 0%, rgba(3, 4, 7, 0.96) 0%, rgba(3, 4, 7, 0.75) 35%, rgba(3, 4, 7, 0) 72%);
+  }
+  .bg .edge {
+    background: linear-gradient(90deg, rgba(0,0,0,0) 70%, rgba(2, 4, 8, 0.55) 100%);
+  }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: overlay; opacity: 0.55; pointer-events: none; }
+  .grain2 { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: soft-light; opacity: 0.35; pointer-events: none; }
+
+  /* ---------- grid ---------- */
+  .hline, .vline { position: absolute; background: var(--rule); }
+  .hline { left: 0; right: 0; height: 1px; }
+  .vline { top: 0; bottom: 0; width: 1px; }
+
+  /* ---------- type ---------- */
+  .word {
+    position: absolute;
+    font-size: var(--fs);
+    font-weight: 400;
+    font-variation-settings: "opsz" 32;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .mark {
+    position: absolute;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ice);
+    opacity: 0.85;
+  }
+  .note {
+    position: absolute;
+    font-size: 16.5px;
+    line-height: 1.3;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    color: var(--ice);
+  }
+  .para {
+    position: absolute;
+    font-size: 17.5px;
+    line-height: 1.22;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+    color: var(--ice);
+    opacity: 0.92;
+  }
+  .sig { position: absolute; }
+</style>
+</head>
+<body>
+<div id="poster">
+  <div class="bg">
+    <div class="navy"></div>
+    <div class="band"></div>
+    <div class="glow"></div>
+    <div class="shade"></div>
+    <div class="edge"></div>
+  </div>
+
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n1)"/>
+  </svg>
+  <svg class="grain2" xmlns="http://www.w3.org/2000/svg">
+    <filter id="n2"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n2)"/>
+  </svg>
+
+  <div id="layer"></div>
+</div>
+
+<script>
+/* All placement is measured from the font itself, so the grid lines sit exactly
+   on each line's cap height and baseline, like the reference. */
+const W = 1080, H = 1350;
+const M = 56;                 // outer margin = the two vertical rules
+const FS = 206;               // display size
+const PITCH = 240;            // baseline to baseline
+const BASE1 = 304;            // first baseline
+
+const layer = document.getElementById('layer');
+const poster = document.getElementById('poster');
+poster.style.setProperty('--fs', FS + 'px');
+
+function el(cls, text, style = {}) {
+  const d = document.createElement('div');
+  d.className = cls;
+  if (text != null) d.innerHTML = text;
+  Object.assign(d.style, style);
+  layer.appendChild(d);
+  return d;
+}
+
+document.fonts.load(`400 ${FS}px InterV`).then(() => document.fonts.ready).then(build);
+
+function build() {
+  // Measure the font: ascent of the box from top to baseline, and cap height.
+  const probe = el('word', 'H');
+  probe.style.left = '0px'; probe.style.top = '0px';
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `400 ${FS}px InterV`;
+  const mH = c.measureText('H');
+  const capH = mH.actualBoundingBoxAscent;
+  // baseline offset inside a line-height:1 box
+  const span = document.createElement('span');
+  span.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline';
+  probe.appendChild(span);
+  const baseInBox = span.getBoundingClientRect().top - probe.getBoundingClientRect().top;
+  probe.remove();
+
+  const width = (node) => node.getBoundingClientRect().width;
+  // Inter's side bearing on 'w','s' etc. is small; trailing letter-spacing adds
+  // negative space at the right edge, so measure the ink and correct for it.
+  function inkBounds(text) {
+    const m = c.measureText(text);
+    return { left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight };
+  }
+  function place(text, baseline, align) {
+    const w = el('word', text);
+    const ls = -0.035 * FS;
+    // the canvas has no letter-spacing here, so compute ink via DOM width
+    const domW = width(w);
+    // approximate ink edges: DOM box includes a trailing letter-space (negative)
+    const ib = inkBounds(text);
+    const leftBearing = ib.left; // ink starts this far from the origin
+    let x;
+    if (align === 'left') x = M - leftBearing;
+    else {
+      // right ink edge = origin + domW - ls (last letter-space is applied after the glyph)
+      // last glyph right bearing:
+      const last = text.slice(-1);
+      const lm = c.measureText(last);
+      const rb = lm.width - lm.actualBoundingBoxRight;
+      x = (W - M) - (domW - ls) + rb;
+    }
+    w.style.left = x + 'px';
+    w.style.top = (baseline - baseInBox) + 'px';
+    const left = x + leftBearing;
+    return { node: w, left, right: left + (domW - ls) - leftBearing - (align === 'left' ? 0 : 0) };
+  }
+
+  const b = [BASE1, BASE1 + PITCH, BASE1 + PITCH * 2, BASE1 + PITCH * 3];
+
+  // grid: cap line and baseline for every line of type
+  b.forEach(y => {
+    el('hline', null, { top: Math.round(y - capH) + 'px' });
+    el('hline', null, { top: Math.round(y) + 'px' });
+  });
+  el('vline', null, { left: M + 'px' });
+  el('vline', null, { left: (W - M) + 'px' });
+
+  // words
+  const we      = place('we', b[0], 'left');
+  const stay    = place('stay', b[0], 'right');
+  const forW    = place('for', b[1], 'left');
+  const the     = place('the', b[1], 'right');
+  const long    = place('long', b[2], 'left');
+  const journey = place('journey', b[3], 'right');
+
+
+  // the orbit: a hairline circling the light at the bottom left (home, the client),
+  // travelled up to the dot, still going after it
+  const C = { x: -180, y: 1480 }, D = { x: 905, y: 700 };
+  const R = Math.hypot(D.x - C.x, D.y - C.y);
+  const yAt = (x) => C.y - Math.sqrt(R * R - (x - C.x) ** 2);
+  const P0 = { x: 0, y: yAt(0) }, P1 = { x: W, y: yAt(W) };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible';
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="halo"><stop offset="0" stop-color="#d9e6f2" stop-opacity=".55"/><stop offset="1" stop-color="#d9e6f2" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M ${P0.x} ${P0.y} A ${R} ${R} 0 0 1 ${D.x} ${D.y}" fill="none" stroke="#b4cbe0" stroke-opacity=".62" stroke-width="1.3"/>
+    <path d="M ${D.x} ${D.y} A ${R} ${R} 0 0 1 ${P1.x} ${P1.y}" fill="none" stroke="#b4cbe0" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <circle cx="${D.x}" cy="${D.y}" r="34" fill="url(#halo)"/>
+    <circle cx="${D.x}" cy="${D.y}" r="7.5" fill="#dce8f3"/>`;
+  layer.prepend(svg);
+  const lab = el('note', 'Voyager 1<br>still going', { fontSize: '13.5px', lineHeight: '1.25', opacity: '0.8', textAlign: 'right' });
+  lab.style.left = (D.x - 22 - lab.getBoundingClientRect().width) + 'px';
+  lab.style.top = (D.y - 2) + 'px';
+
+  // header: the brand, large enough to read at a glance in the feed
+  const head = document.createElement('img');
+  head.className = 'sig';
+  head.src = 'voyager-lockup-ice.svg';
+  const headW = 250;
+  head.style.width = headW + 'px';
+  head.style.left = (M - headW * 9.4 / 322.3) + 'px';   // ring's ink starts ~9.4 units in
+  head.style.top = '36px';
+  layer.appendChild(head);
+  const tag = el('note', 'Tech studio · Mumbai, India', { textAlign: 'right' });
+  const tr = tag.getBoundingClientRect();
+  tag.style.left = (W - M - tr.width) + 'px';
+  tag.style.top = (36 + headW * 50 / 322.3 - tr.height / 2) + 'px';
+
+  // the small note in the third line, like "Read it again..."
+  const noteX = 488;
+  const note = el('note', 'CRMs, HRMS, mobile apps,<br>AI-integrated apps, custom AI<br>and websites.');
+  note.style.left = noteX + 'px';
+  note.style.top = (b[2] - capH + 44) + 'px';
+  const yrs = el('note', '25+ projects shipped');
+  const yh = yrs.getBoundingClientRect().height;
+  yrs.style.left = noteX + 'px';
+  yrs.style.top = (b[2] - yh + 4) + 'px';
+
+  // paragraph, bottom right, justified: about 70% the studio, 30% Voyager 1
+  const para = el('para',
+    'Voyager is a tech studio from Mumbai. We build the software growing businesses run on, ' +
+    'and we don’t disappear after launch: support, improvements and new features for years, not weeks. ' +
+    'Our name comes from Voyager 1, launched in 1977 and still going.');
+  const px = 520;
+  para.style.left = px + 'px';
+  para.style.width = (W - M - px) + 'px';
+  para.style.top = (b[3] + 112) + 'px';
+
+  // signature, in ink, inside the pale light at the bottom left
+  const sig = document.createElement('img');
+  sig.className = 'sig';
+  sig.src = '../../../logos/exports/voyager-lockup-black.svg';
+  const sigW = 290;
+  sig.style.width = sigW + 'px';
+  sig.style.left = (M - sigW * 9.4 / 322.3) + 'px';
+  sig.style.top = (H - 34 - sigW * 100 / 322.3) + 'px';
+  sig.style.opacity = '0.9';
+  layer.appendChild(sig);
+
+  sig.decode().catch(() => {}).finally(() => { document.title = 'ready'; document.body.dataset.ready = '1'; });
+}
+</script>
+</body>
+</html>

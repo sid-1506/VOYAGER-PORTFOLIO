@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Voyager invoice</title>
+<style>
+@font-face{font-family:"InterV";src:url("Inter.ttf") format("truetype");font-weight:100 900}
+:root{--space:#04050b;--ink:#0a0b0f;--signal:#1d3ee6;--soft:#4a6cff;--paper:#eaeae7}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:794px;height:1123px;background:var(--ink)}
+body{font-family:"InterV","Helvetica Neue",Arial,sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1;position:relative;overflow:hidden;isolation:isolate}
+.f,.f div{position:absolute}.f{inset:0;z-index:-1}
+.blue{right:-260px;top:-230px;width:700px;height:520px;background:var(--signal);filter:blur(70px);transform:rotate(12deg);border-radius:50%}
+.sf{right:-120px;top:-150px;width:320px;height:230px;background:var(--soft);filter:blur(55px);opacity:.8;border-radius:50%}
+.gl{right:-60px;top:-90px;width:170px;height:110px;background:#cdd6ff;filter:blur(45px);opacity:.55;border-radius:50%}
+.b2{left:-300px;bottom:-260px;width:640px;height:420px;background:var(--signal);filter:blur(80px);opacity:.55;border-radius:50%}
+.grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:overlay;opacity:.22;pointer-events:none}
+.logo{position:absolute;left:56px;top:52px;height:46px}
+.no{position:absolute;right:56px;top:58px;text-align:right;font-size:12px;line-height:1.7;opacity:.85}
+.title{position:absolute;left:56px;top:178px;font-size:74px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.to{position:absolute;left:56px;top:290px;font-size:12px;line-height:1.7;opacity:.65}
+.to b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;color:var(--paper);opacity:1;margin-top:2px}
+.from{position:absolute;right:56px;top:290px;text-align:right;font-size:12px;line-height:1.7;opacity:.65}
+.from b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;color:var(--paper);margin-top:2px}
+table{position:absolute;left:56px;right:56px;top:420px;width:calc(100% - 112px);border-collapse:collapse}
+th{font-size:11px;font-weight:400;opacity:.5;text-align:left;padding-bottom:12px;border-bottom:1px solid rgba(234,234,231,.3)}
+th.r,td.r{text-align:right}
+td{padding:15px 0;border-bottom:1px solid rgba(234,234,231,.13);vertical-align:top;font-size:13px}
+td .t{font-weight:500;letter-spacing:-.01em}
+td .d{font-size:11px;opacity:.55;margin-top:3px}
+td.q{width:60px;text-align:right}td.p{width:100px;text-align:right;opacity:.8}td.a{width:104px;text-align:right;font-weight:500}
+.total{position:absolute;left:56px;right:56px;top:810px;display:flex;justify-content:space-between;align-items:flex-end}
+.pay{font-size:11px;line-height:1.75;opacity:.6;max-width:300px}
+.pay b{font-weight:500;color:var(--paper);opacity:1}
+.sum{text-align:right}
+.sum .s{font-size:12px;opacity:.6;margin-bottom:6px}
+.sum .amt{font-size:64px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.sum .due{font-size:12px;opacity:.7;margin-top:8px}
+.qr{position:absolute;left:56px;bottom:92px;display:flex;align-items:center;gap:16px;font-size:11px;line-height:1.6}.qr img{width:84px;height:84px;display:block}.qr span{opacity:.6}.qr b{display:block;font-weight:500;opacity:1;color:var(--paper)}
+.foot{position:absolute;left:56px;right:56px;bottom:40px;display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+</style></head><body>
+<div class="f"><div class="b2"></div><div class="blue"></div><div class="sf"></div><div class="gl"></div></div>
+<svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<img class="logo" src="voyager-lockup-white.svg" alt="Voyager">
+<div class="no">Invoice VYG-2026-014<br>Issued 5 Dec 2026<br>Due 19 Dec 2026</div>
+<div class="title">Invoice</div>
+<div class="to">Billed to<b>XYZ Company</b>Social media and brand content<br>1 – 30 Nov 2026</div>
+<div class="from">From<b>Voyager</b>Mumbai, India<br>voyagertalk@gmail.com</div>
+<table>
+  <thead><tr><th>Service</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+  <tbody>
+    <tr><td><div class="t">Social media handling</div><div class="d">Instagram, LinkedIn and X. Daily posting and community replies, one month.</div></td><td class="q">1</td><td class="p">₹25,000</td><td class="a">₹25,000</td></tr>
+    <tr><td><div class="t">Business creatives, static posts</div><div class="d">Designed in your brand colours and fonts.</div></td><td class="q">12</td><td class="p">₹1,000</td><td class="a">₹12,000</td></tr>
+    <tr><td><div class="t">Short-form reels</div><div class="d">Scripted, shot and edited for Instagram and Shorts.</div></td><td class="q">4</td><td class="p">₹3,000</td><td class="a">₹12,000</td></tr>
+    <tr><td><div class="t">Carousel creatives</div><div class="d">Multi-slide explainers and offer posts.</div></td><td class="q">4</td><td class="p">₹1,500</td><td class="a">₹6,000</td></tr>
+    <tr><td><div class="t">Content calendar and captions</div><div class="d">Monthly plan and copy, approved before posting.</div></td><td class="q">1</td><td class="p">₹5,000</td><td class="a">₹5,000</td></tr>
+  </tbody>
+</table>
+<div class="total">
+  <div class="pay"><b>Payment</b><br>Bank transfer or UPI. Details on request at voyagertalk@gmail.com, quoting the invoice number.</div>
+  <div class="sum"><div class="s">Total</div><div class="amt">₹60,000</div><div class="due">Due by 19 Dec 2026</div></div>
+</div>
+<div class="qr"><img src="qr.svg" alt=""><div><span>Scan to visit our website</span><b>voyagerstudio.vercel.app</b></div></div>
+<div class="foot"><span>We stay for the long journey.</span><span>© 2026 Voyager</span></div>
+</body></html>

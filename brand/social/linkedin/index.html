@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Voyager LinkedIn cover 4200 x 700</title>
+<style>
+@font-face{font-family:"InterV";src:url("Inter.ttf") format("truetype");font-weight:100 900}
+:root{--ink:#0b0b0b;--paper:#eaeae7;--rule:rgba(150,154,168,.6)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:4200px;height:700px;overflow:hidden;background:#101118}
+body{font-family:"InterV","Helvetica Neue",Arial,sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.cover{position:relative;width:4200px;height:700px;overflow:hidden;isolation:isolate}
+.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.t{position:absolute;white-space:nowrap;visibility:hidden}
+.ready .t{visibility:visible}
+
+/* key content lives in x 1350 to 3700, y 120 to 580 (3700 survives a 10% mobile trim) */
+.eyebrow{left:1350px;font-size:34px;color:rgba(214,220,246,.78);letter-spacing:.005em}
+.head{left:1342px;font-size:132px;font-weight:300;letter-spacing:-.02em;text-transform:uppercase}
+.rule{position:absolute;left:1350px;width:2350px;height:2px;background:var(--rule)}
+.li{font-size:31px;color:var(--paper)}
+.li b{font-weight:400;color:rgba(234,234,231,.5);display:inline-block;width:62px}
+.right{right:500px;text-align:right}
+.dots{font-family:Menlo,"SF Mono",monospace;font-size:58px;font-weight:700;letter-spacing:.05em;margin-right:-.05em;color:transparent;
+  background:radial-gradient(circle,#141418 1.9px,transparent 2.4px) 0 0/4.8px 4.8px;-webkit-background-clip:text;background-clip:text}
+.sub{font-size:31px;color:#5b5c63}
+.ink{font-size:31px;color:var(--ink)}
+.ink b{font-weight:600;letter-spacing:.01em}
+.mark{position:absolute;left:2726px;top:236px;width:214px}
+.probe{position:absolute;left:3138px;top:150px;width:118px}
+</style></head><body>
+<div class="cover" id="cover">
+  <img class="bg" src="bg.png" alt="">
+
+  <!-- the signal: from the mark's dot out to the probe -->
+  <svg style="position:absolute;left:0;top:0" width="4200" height="700" viewBox="0 0 4200 700" fill="none">
+    <path d="M2906 296 L 3146 210" stroke="#3a3c47" stroke-opacity=".75" stroke-width="3" stroke-dasharray="7 10" stroke-linecap="round"/>
+  </svg>
+  <img class="mark" src="voyager-mark-white.svg" alt="">
+  <img class="probe" src="probe-ink.svg" alt="">
+
+  <div class="t eyebrow" data-cap="140">Custom software studio</div>
+  <div class="t head" data-base="300">We stay</div>
+  <div class="t head" data-base="430">After launch.</div>
+
+  <div class="rule" style="top:469px"></div>
+
+  <div class="t li" style="left:1350px" data-base="526"><b>01.</b>CRM Systems</div>
+  <div class="t li" style="left:1350px" data-base="572"><b>02.</b>HRMS</div>
+  <div class="t li" style="left:1800px" data-base="526"><b>03.</b>Mobile Apps</div>
+  <div class="t li" style="left:1800px" data-base="572"><b>04.</b>AI Integrated Apps</div>
+  <div class="t li" style="left:2250px" data-base="526"><b>05.</b>Custom AI</div>
+  <div class="t li" style="left:2250px" data-base="572"><b>06.</b>Websites</div>
+
+  <div class="t right dots" data-cap="140" data-family="Menlo">VOYAGER 1</div>
+  <div class="t right sub" data-base="236">Launched 1977. Still going.</div>
+  <div class="t right ink" data-base="526"><b>VOYAGER</b> · Mumbai</div>
+  <div class="t right ink" data-base="572">We go the distance with you.</div>
+</div>
+
+<script>
+// Each line is placed by its baseline (data-base) or its cap line (data-cap),
+// measured from the font itself, so rows line up exactly.
+const cx = document.createElement('canvas').getContext('2d');
+document.fonts.load('300 132px InterV').then(() => document.fonts.load('400 31px InterV')).then(() => {
+  document.querySelectorAll('.t').forEach(el => {
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+    const fam = el.dataset.family || 'InterV';
+    cx.font = `${cs.fontWeight} ${fs}px ${fam}`;
+    const m = cx.measureText('H');
+    const lh = fs * 1.2;
+    el.style.lineHeight = lh + 'px';
+    const off = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    const base = el.dataset.base ? +el.dataset.base : +el.dataset.cap + m.actualBoundingBoxAscent;
+    el.style.top = (base - off) + 'px';
+  });
+  document.getElementById('cover').classList.add('ready');
+});
+</script>
+</body></html>

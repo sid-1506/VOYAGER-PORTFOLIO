@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Voyager invoice</title>
+<style>
+@font-face{font-family:"InterV";src:url("Inter.ttf") format("truetype");font-weight:100 900}
+:root{--ink:#0b0b0b;--paper:#eaeae7;--muted:rgba(11,11,11,.58);--hair:rgba(11,11,11,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:794px;height:1123px;background:var(--paper)}
+body{font-family:"InterV","Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1;position:relative;overflow:hidden}
+.top{background:var(--ink);color:var(--paper);height:250px;padding:48px 56px;position:relative}
+.top img{height:46px;display:block}
+.label{font-size:11px;letter-spacing:.02em;opacity:.6}
+.top .big{position:absolute;left:56px;bottom:40px;font-size:76px;font-weight:600;letter-spacing:-.045em;line-height:.9}
+.top .meta{position:absolute;right:56px;bottom:44px;text-align:right;font-size:12px;line-height:1.7}
+.top .meta b{font-weight:500}
+.top .meta span{opacity:.6;margin-right:10px}
+.top .status{position:absolute;right:56px;top:52px;border:1px solid rgba(234,234,231,.4);border-radius:99px;padding:6px 14px;font-size:11px;letter-spacing:.04em}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:40px 56px 0}
+.parties .label{color:var(--muted);opacity:1;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.parties .n{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.parties p{font-size:12px;line-height:1.65;color:var(--muted)}
+table{width:calc(100% - 112px);margin:40px 56px 0;border-collapse:collapse}
+th{font-size:10.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 0 10px;border-bottom:1px solid var(--ink);letter-spacing:.02em}
+th.r,td.r{text-align:right}
+td{padding:16px 0;border-bottom:1px solid var(--hair);vertical-align:top;font-size:13px}
+td.no{width:40px;color:var(--muted);font-size:11px;padding-top:18px}
+td .t{font-weight:500;letter-spacing:-.01em}
+td .d{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+td.q{width:60px;text-align:right}td.p{width:96px;text-align:right}td.a{width:104px;text-align:right;font-weight:500}
+.sum{margin:0 56px;display:flex;justify-content:space-between;align-items:stretch;margin-top:28px;gap:30px}
+.note{flex:1;font-size:11px;line-height:1.7;color:var(--muted);padding-top:6px}
+.note b{color:var(--ink);font-weight:500}
+.tot{width:290px}
+.tot .row{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;color:var(--muted)}
+.tot .row b{color:var(--ink);font-weight:500}
+.due{background:var(--ink);color:var(--paper);border-radius:14px;padding:18px 20px;margin-top:10px;display:flex;justify-content:space-between;align-items:baseline}
+.due .label{opacity:.6}
+.due .amt{font-size:30px;font-weight:600;letter-spacing:-.035em}
+.foot{position:absolute;left:56px;right:56px;bottom:40px;border-top:1px solid var(--hair);padding-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.foot .l{display:flex;align-items:center;gap:12px}
+.foot img{height:20px}
+.foot .m{color:var(--ink);font-weight:500;letter-spacing:-.01em;font-size:12px}
+</style></head><body>
+<div class="top">
+  <img src="voyager-lockup-white.svg" alt="Voyager">
+  <div class="status">PAYMENT DUE</div>
+  <div class="big">Invoice</div>
+  <div class="meta">
+    <div><span>Invoice no.</span><b>VYG-2026-014</b></div>
+    <div><span>Issued</span><b>5 Dec 2026</b></div>
+    <div><span>Due by</span><b>19 Dec 2026</b></div>
+  </div>
+</div>
+<div class="parties">
+  <div><div class="label">( Billed to )</div><div class="n">XYZ Company</div><p>Social media &amp; brand content<br>Billing period: 1 – 30 Nov 2026</p></div>
+  <div><div class="label">( From )</div><div class="n">Voyager</div><p>Mumbai, India<br>voyagertalk@gmail.com</p></div>
+</div>
+<table>
+  <thead><tr><th>#</th><th>Service</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+  <tbody>
+    <tr><td class="no">01</td><td><div class="t">Social media handling</div><div class="d">Instagram, LinkedIn and X. Daily posting, community replies, one month.</div></td><td class="q">1</td><td class="p">₹25,000</td><td class="a">₹25,000</td></tr>
+    <tr><td class="no">02</td><td><div class="t">Business creatives, static posts</div><div class="d">Designed in your brand colours and fonts.</div></td><td class="q">12</td><td class="p">₹1,000</td><td class="a">₹12,000</td></tr>
+    <tr><td class="no">03</td><td><div class="t">Short-form reels</div><div class="d">Scripted, shot and edited for Instagram and Shorts.</div></td><td class="q">4</td><td class="p">₹3,000</td><td class="a">₹12,000</td></tr>
+    <tr><td class="no">04</td><td><div class="t">Carousel creatives</div><div class="d">Multi-slide explainers and offer posts.</div></td><td class="q">4</td><td class="p">₹1,500</td><td class="a">₹6,000</td></tr>
+    <tr><td class="no">05</td><td><div class="t">Content calendar and captions</div><div class="d">Monthly plan, copy and hashtags, approved before posting.</div></td><td class="q">1</td><td class="p">₹5,000</td><td class="a">₹5,000</td></tr>
+  </tbody>
+</table>
+<div class="sum">
+  <div class="note"><b>Payment</b><br>Bank transfer or UPI. Details are shared on request at voyagertalk@gmail.com. Please quote the invoice number.<br><br><b>Terms</b><br>Due within 14 days of issue. Creatives remain Voyager's until paid in full.</div>
+  <div class="tot">
+    <div class="row"><span>Subtotal</span><b>₹60,000</b></div>
+    <div class="row"><span>Discount</span><b>₹0</b></div>
+    <div class="due"><span class="label">TOTAL DUE</span><span class="amt">₹60,000</span></div>
+  </div>
+</div>
+<div class="foot">
+  <div class="l"><img src="voyager-mark-black.svg" alt=""><span class="m">We stay for the long journey.</span></div>
+  <div>Thank you, XYZ Company. © 2026 Voyager</div>
+</div>
+</body></html>
