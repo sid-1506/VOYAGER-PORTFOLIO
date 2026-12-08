@@ -55,11 +55,18 @@ export const seo = {
   ogAlt: "Voyager builds custom CRMs, HRMS, business web apps and websites in Mumbai.",
 } as const;
 
-export const nav = [
+export type NavItem = {
+  label: string;
+  href: string;
+  /** Desktop bar: this item is the pill button at the end, with this wording. */
+  cta?: string;
+};
+
+export const nav: NavItem[] = [
   { label: "Work", href: "/#work" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-] as const;
+  { label: "Contact", href: "/contact", cta: "Let’s talk" },
+];
 
 /** Interface wording (buttons, menus, accessibility labels). */
 export const ui = {
@@ -95,77 +102,148 @@ export type Service = {
   summary: string;
   /** One paragraph, used on the About page. */
   detail: string;
+  /** `stack` is the third spec row; a group can relabel it (see `specLabel`). */
   specs: { scope: string; timeline: string; stack: string };
 };
 
-export const services: Service[] = [
+export type ServiceGroup = {
+  name: string;
+  /** Short line shown opposite the group name. */
+  note: string;
+  /** Replaces the "Stack" spec label on the About page where a stack makes no sense. */
+  specLabel?: string;
+  services: Service[];
+};
+
+/** Add a service by adding an entry to its group; every list on the site picks it up. */
+export const serviceGroups: ServiceGroup[] = [
   {
-    name: "CRM systems",
-    summary: "A CRM built around how your sales team already works.",
-    detail:
-      "We map your pipeline, hand-offs and the reports your managers actually read, then build a CRM that fits them. Leads, deals, follow-ups and customer history sit in one place, connected to the tools you already use.",
-    specs: {
-      scope: "Pipeline, contacts, tasks, reports, email and WhatsApp integration", // TODO: confirm
-      timeline: "8–14 weeks", // TODO: confirm
-      stack: "React, Node.js, PostgreSQL", // TODO: confirm
-    },
+    name: "Software",
+    note: "The systems your business runs on",
+    services: [
+      {
+        name: "CRM systems",
+        summary: "A CRM built around how your sales team already works.",
+        detail:
+          "We map your pipeline, hand-offs and the reports your managers actually read, then build a CRM that fits them. Leads, deals, follow-ups and customer history sit in one place, connected to the tools you already use.",
+        specs: {
+          scope: "Pipeline, contacts, tasks, reports, email and WhatsApp integration", // TODO: confirm
+          timeline: "8–14 weeks", // TODO: confirm
+          stack: "React, Node.js, PostgreSQL", // TODO: confirm
+        },
+      },
+      {
+        name: "HRMS",
+        summary: "Hiring, attendance, leave and payroll in one system your HR team controls.",
+        detail:
+          "An HR system shaped around your policies rather than a vendor’s defaults. Employee records, attendance, leave, payroll inputs and approvals, with the access rules and audit trail your company needs.",
+        specs: {
+          scope: "Employee records, attendance, leave, payroll inputs, approvals", // TODO: confirm
+          timeline: "10–16 weeks", // TODO: confirm
+          stack: "React, Node.js, PostgreSQL", // TODO: confirm
+        },
+      },
+      {
+        name: "Billing systems",
+        summary: "Invoices, payments and records, built around the way you bill.",
+        detail:
+          "Billing software that follows the way you actually charge: quotes, invoices, part payments, credit notes and reminders. Every payment is recorded against the right customer, so your accounts team can see what is due and what has come in without a spreadsheet.",
+        specs: {
+          scope: "Quotes, invoices, payment tracking, customer ledgers, reports", // TODO: confirm
+          timeline: "8–12 weeks", // TODO: confirm
+          stack: "React, Node.js, PostgreSQL", // TODO: confirm
+        },
+      },
+      {
+        name: "Mobile apps",
+        summary: "iOS and Android apps for your customers or your teams in the field.",
+        detail:
+          "Apps for customers or for staff on the move, built once for iOS and Android and connected to your existing systems. We handle store submission and keep the app current as the platforms change.",
+        specs: {
+          scope: "iOS and Android app, admin panel, store submission", // TODO: confirm
+          timeline: "8–12 weeks", // TODO: confirm
+          stack: "React Native, Node.js", // TODO: confirm (React Native or Flutter?)
+        },
+      },
+      {
+        name: "AI-integrated apps",
+        summary: "Search, chat and automation added to software you already run.",
+        detail:
+          "We add AI where it saves real time: search across your records, assistants inside your tools, and automations that draft, sort and summarise. It is added to the software you already run, with clear limits on what it can see.",
+        specs: {
+          scope: "AI search, in-app assistant, workflow automation", // TODO: confirm
+          timeline: "4–8 weeks", // TODO: confirm
+          stack: "OpenAI and Anthropic APIs, Node.js, Python", // TODO: confirm
+        },
+      },
+      {
+        name: "Custom AI on your data",
+        summary: "AI that answers from your own documents and records, privately.",
+        detail:
+          "Assistants that answer from your company’s own documents, policies and records, so replies sound like your team and cite where they came from. Your data stays in an environment you control.",
+        specs: {
+          scope: "Data preparation, retrieval or fine-tuning, evaluation, hosting", // TODO: confirm
+          timeline: "6–12 weeks", // TODO: confirm
+          stack: "Python, PostgreSQL with pgvector, hosted or open models", // TODO: confirm
+        },
+      },
+      {
+        name: "Websites",
+        summary: "Fast, considered websites that explain what you do and bring in enquiries.",
+        detail:
+          "Websites that load quickly, read clearly and are easy for your team to update. Design, copy structure, development and launch, plus the analytics to see what is working.",
+        specs: {
+          scope: "Design, development, CMS, analytics, launch", // TODO: confirm
+          timeline: "3–6 weeks", // TODO: confirm
+          stack: "Next.js, Vercel", // TODO: confirm
+        },
+      },
+    ],
   },
   {
-    name: "HRMS",
-    summary: "Hiring, attendance, leave and payroll in one system your HR team controls.",
-    detail:
-      "An HR system shaped around your policies rather than a vendor’s defaults. Employee records, attendance, leave, payroll inputs and approvals, with the access rules and audit trail your company needs.",
-    specs: {
-      scope: "Employee records, attendance, leave, payroll inputs, approvals", // TODO: confirm
-      timeline: "10–16 weeks", // TODO: confirm
-      stack: "React, Node.js, PostgreSQL", // TODO: confirm
-    },
-  },
-  {
-    name: "Mobile apps",
-    summary: "iOS and Android apps for your customers or your teams in the field.",
-    detail:
-      "Apps for customers or for staff on the move, built once for iOS and Android and connected to your existing systems. We handle store submission and keep the app current as the platforms change.",
-    specs: {
-      scope: "iOS and Android app, admin panel, store submission", // TODO: confirm
-      timeline: "8–12 weeks", // TODO: confirm
-      stack: "React Native, Node.js", // TODO: confirm (React Native or Flutter?)
-    },
-  },
-  {
-    name: "AI-integrated apps",
-    summary: "Search, chat and automation added to software you already run.",
-    detail:
-      "We add AI where it saves real time: search across your records, assistants inside your tools, and automations that draft, sort and summarise. It is added to the software you already run, with clear limits on what it can see.",
-    specs: {
-      scope: "AI search, in-app assistant, workflow automation", // TODO: confirm
-      timeline: "4–8 weeks", // TODO: confirm
-      stack: "OpenAI and Anthropic APIs, Node.js, Python", // TODO: confirm
-    },
-  },
-  {
-    name: "Custom AI on your data",
-    summary: "AI that answers from your own documents and records, privately.",
-    detail:
-      "Assistants that answer from your company’s own documents, policies and records, so replies sound like your team and cite where they came from. Your data stays in an environment you control.",
-    specs: {
-      scope: "Data preparation, retrieval or fine-tuning, evaluation, hosting", // TODO: confirm
-      timeline: "6–12 weeks", // TODO: confirm
-      stack: "Python, PostgreSQL with pgvector, hosted or open models", // TODO: confirm
-    },
-  },
-  {
-    name: "Websites",
-    summary: "Fast, considered websites that explain what you do and bring in enquiries.",
-    detail:
-      "Websites that load quickly, read clearly and are easy for your team to update. Design, copy structure, development and launch, plus the analytics to see what is working.",
-    specs: {
-      scope: "Design, development, CMS, analytics, launch", // TODO: confirm
-      timeline: "3–6 weeks", // TODO: confirm
-      stack: "Next.js, Vercel", // TODO: confirm
-    },
+    name: "Brand & presence",
+    note: "How the world sees you",
+    specLabel: "You get",
+    services: [
+      {
+        name: "Brand identity & cards",
+        summary: "Logo, colours and visiting cards that give your company its look.",
+        detail:
+          "A logo, colour palette and typeface chosen for your company, then applied to the things people actually hold and see: visiting cards, letterheads and email signatures. You get the files and a short guide, so everything made later looks like it belongs.",
+        specs: {
+          scope: "Logo, colour palette, typography, visiting cards, stationery", // TODO: confirm
+          timeline: "2–4 weeks", // TODO: confirm
+          stack: "Logo files, brand guide, print-ready card artwork", // TODO: confirm
+        },
+      },
+      {
+        name: "Brand posts & creatives",
+        summary: "Posts, carousels and creatives designed in your brand colours and fonts.",
+        detail:
+          "Posts, carousels and campaign creatives designed in your colours and fonts, so everything you publish looks like one company. We set up templates your team can reuse, or design each piece for you.",
+        specs: {
+          scope: "Post templates, carousels, launch and campaign creatives", // TODO: confirm
+          timeline: "Monthly, or per campaign", // TODO: confirm
+          stack: "Ready-to-post exports and editable source files", // TODO: confirm
+        },
+      },
+      {
+        name: "X & LinkedIn handling",
+        summary: "Regular posting and replies on X and LinkedIn, handled for you.",
+        detail:
+          "We plan, write and publish for your company on X and LinkedIn, and reply to the comments and messages that come in. You approve the plan each month and see what reached people.",
+        specs: {
+          scope: "Content plan, writing, posting, replies", // TODO: confirm
+          timeline: "Ongoing, month to month", // TODO: confirm
+          stack: "Monthly content plan and a reach summary", // TODO: confirm
+        },
+      },
+    ],
   },
 ];
+
+/** Every service in display order, across the groups. */
+export const services: Service[] = serviceGroups.flatMap((g) => g.services);
 
 export type Project = {
   slug: string;
@@ -225,74 +303,15 @@ export const projects: Project[] = [
   },
 ];
 
-/** Closing quote at the end of the home and About pages. */
+/** The closing line at the end of the home and About pages. */
 export const closing = {
-  quote:
-    "Voyager 1 left Earth in 1977 and is still sending signals home. We build software the same way, and we stay with you long after launch.",
   lead: "Have a project in mind?",
   cta: { label: "Let’s talk", href: "/contact" },
 } as const;
 
-export type CreditedImage = {
-  src: string;
-  width: number;
-  height: number;
-  /** Kept for reuse; in the footer wordmark the imagery is decorative. */
-  alt: string;
-  /** Official NASA/JPL page the original was downloaded from (original in brand/photos/sources/voyager/). */
-  source: string;
-  credit: string;
-  /**
-   * Output levels, 0–1 (0 black, 1 white), baked into the wordmark strip by
-   * scripts/build-wordmark-strip.mjs: black in the image becomes `floor`, white
-   * becomes `ceiling`. Evens out brightness across
-   * the set, and a floor well above the footer's ink keeps every part of every
-   * letter visible.
-   */
-  tone: { floor: number; ceiling: number };
-};
-
 export const footer = {
   labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Social" },
   copyright: `© ${site.year} Voyager`,
-  /** Credits the wordmark imagery; shown at the bottom of the About page. No NASA logo and no implied endorsement. */
-  imageCredit: "Spacecraft imagery: NASA and NASA/JPL-Caltech",
-  /**
-   * Voyager 1 imagery that fills the footer wordmark, left to right as one strip.
-   * The strip is pre-built: after changing these, run
-   * `pnpm wordmark:strip`.
-   * All three: NASA/JPL works, not marked as third-party copyright.
-   * Terms: nasa.gov/nasa-brand-center/images-and-media and jpl.nasa.gov/jpl-image-use-policy.
-   */
-  wordmarkImages: [
-    {
-      src: "/images/voyager/voyager-1-interstellar.jpg",
-      width: 2400,
-      height: 1350,
-      alt: "Artist’s concept of the Voyager 1 spacecraft entering interstellar space, its white dish antenna facing a field of stars.",
-      source: "https://science.nasa.gov/photojournal/voyager-1-entering-interstellar-space-artist-concept/", // PIA17462
-      credit: "NASA/JPL-Caltech",
-      tone: { floor: 0.38, ceiling: 1 },
-    },
-    {
-      src: "/images/voyager/voyager-1-kennedy-1977.jpg",
-      width: 1886,
-      height: 2400,
-      alt: "Black-and-white photo of the Voyager 1 spacecraft, dish antenna above its instrument bus, at Kennedy Space Center in August 1977.",
-      source: "https://images.nasa.gov/details/101-KSC-77P-229",
-      credit: "NASA",
-      tone: { floor: 0.2, ceiling: 0.72 },
-    },
-    {
-      src: "/images/voyager/voyager-artist-concept.jpg",
-      width: 2400,
-      height: 1984,
-      alt: "Artist’s concept of a Voyager spacecraft in deep space, its dish antenna pointed back towards Earth.",
-      source: "https://science.nasa.gov/photojournal/artists-concept-of-voyager/", // PIA04495
-      credit: "NASA/JPL",
-      tone: { floor: 0.38, ceiling: 1 },
-    },
-  ] satisfies CreditedImage[],
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -319,6 +338,8 @@ export const home = {
   },
   build: {
     heading: "What we build",
+    intro:
+      "Everything a company needs to exist, run and be seen: the systems behind it and the brand in front of it.",
     link: { label: "About the studio", href: "/about" },
   },
   work: {

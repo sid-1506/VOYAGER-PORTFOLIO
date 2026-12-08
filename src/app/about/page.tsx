@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { Topo } from "@/components/brand/Topo";
 import { Footer } from "@/components/layout/Footer";
-import { ImageCredit } from "@/components/sections/about/ImageCredit";
 import { Intro } from "@/components/sections/about/Intro";
 import { People } from "@/components/sections/about/People";
 import { ServiceSpecs } from "@/components/sections/about/ServiceSpecs";
 import { Story } from "@/components/sections/about/Story";
 import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
-import { ClosingQuote } from "@/components/sections/ClosingQuote";
+import { Closing } from "@/components/sections/Closing";
 import { seo } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -16,13 +16,16 @@ export default function AboutPage() {
   return (
     <>
       <main>
-        <Intro />
-        <Story />
-        <ServiceSpecs />
-        <WorkAbroad />
-        <People />
-        <ClosingQuote />
-        <ImageCredit />
+        {/* Contour lines under everything that sits on paper, down to the closing line. */}
+        <div className="relative isolate">
+          <Topo />
+          <Intro />
+          <Story />
+          <ServiceSpecs />
+          <WorkAbroad />
+          <People />
+        </div>
+        <Closing />
       </main>
       <Footer />
     </>

@@ -37,7 +37,7 @@ website-mockups/
 photos/
   team/                   original team portraits
   projects/               original project screenshots
-  sources/                original space, Voyager and tech photos (credits in src/content/site.ts)
+  sources/                original space, Voyager and tech photos
 ```
 
 ## Naming

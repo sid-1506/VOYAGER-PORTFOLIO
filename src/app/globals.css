@@ -271,15 +271,62 @@
   transition: none;
 }
 
-/* Logo: on hover the ring turns a quarter, the dot stays where it is. */
-.vy-logo-ring {
-  transform-origin: 50px 50px;
-  transition: transform 0.6s var(--ease-out-power3);
+/* The nav's "Let's talk": the one filled button. An ink pill with paper text,
+   36px tall inside the link's 44px hit area. Hover, focus and the Contact page
+   itself show it as an outline. Over the home hero's field it is paper with ink
+   text instead. */
+.vy-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  --pill: var(--color-ink);
+  --pill-text: var(--color-paper);
+  background-color: var(--pill);
+  color: var(--pill-text);
+  box-shadow: inset 0 0 0 1px var(--pill);
+  transition:
+    background-color 0.3s var(--ease-out-power3),
+    color 0.3s var(--ease-out-power3),
+    box-shadow 0.3s var(--ease-out-power3);
+}
+
+.vy-navbar-field .vy-nav-cta {
+  color: var(--color-paper);
+}
+
+.vy-navbar-field .vy-pill {
+  --pill: var(--color-paper);
+  --pill-text: var(--color-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .vy-logo:hover .vy-logo-ring {
-    transform: rotate(90deg);
+  .vy-nav-cta:hover .vy-pill {
+    background-color: transparent;
+    color: var(--pill);
+  }
+}
+
+.vy-nav-cta:focus-visible .vy-pill,
+.vy-nav-cta[aria-current="page"] .vy-pill {
+  background-color: transparent;
+  color: var(--pill);
+}
+
+/* Logo: on hover the whole mark makes one turn, the dot riding in the gap of the
+   ring like a probe on its orbit, and comes to rest as the logo again. */
+.vy-logo-turn {
+  transform-origin: 50px 50px;
+  transition: transform 0.9s var(--ease-out-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vy-logo:hover .vy-logo-turn {
+    transform: rotate(360deg);
   }
 }
 
@@ -287,12 +334,51 @@
   .vy-nav-label::after {
     transition: none;
   }
-  .vy-logo-ring {
+  .vy-logo-turn {
     transition: none;
   }
-  .vy-logo:hover .vy-logo-ring {
+  .vy-logo:hover .vy-logo-turn {
     transform: none;
   }
+  .vy-pill {
+    transition: none;
+  }
+}
+
+/* ---------- Contour lines (components/brand/Topo.tsx) ---------- */
+
+/* Faint map contours under a section: ink lines at low opacity on the paper.
+   One seamless tile (public/patterns/topo.svg, built by `pnpm topo:pattern`),
+   repeated at its own size so the lines keep their weight at any width. It
+   fades into plain paper at the top and bottom, and runs half a section past
+   the bottom so the fade happens in the gap before the next section.
+   Decorative only. Use inside an element that is `relative isolate`. */
+.vy-topo {
+  --topo-fade: 220px;
+  position: absolute;
+  inset: 0 0 calc(var(--section) * -0.5) 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vy-topo::before,
+.vy-topo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.vy-topo::before {
+  background: url("/patterns/topo.svg") center top / 1600px 2000px repeat;
+  /* Kept very faint: body and muted text cross these lines and must stay clear. */
+  opacity: 0.05;
+}
+
+.vy-topo::after {
+  background:
+    linear-gradient(to bottom, var(--color-paper), transparent var(--topo-fade)),
+    linear-gradient(to top, var(--color-paper), transparent var(--topo-fade));
 }
 
 /* ---------- Mask rise (MaskText) ---------- */
@@ -460,7 +546,11 @@ body {
 
 /* ---------- Hero ---------- */
 /* Phones: the field fills the first screen and fades into the paper below.
-   Tablet and up: it rises from the top-right, behind the nav and the descriptor. */
+   Tablet and up: it rises from the top-right, behind the nav and the descriptor,
+   in three tones from left to right: a pale haze, signal blue, the dark core.
+   The headline is ink, so only the haze may sit behind it: the blue starts just
+   past the end of its first line ("Software that" ends near 67vw) and the core
+   further right still, around Voyager 1. Keep that when moving the blobs. */
 .vy-hero-field {
   inset: 0 0 -160px 0;
   /* Phones: the dark turns signal blue before it fades, so it leaves into the
@@ -480,10 +570,20 @@ body {
     background: transparent;
     mask-image: linear-gradient(to bottom, #000 68%, transparent);
   }
-  .vy-hero-field .b-blue { left: auto; right: -23.6vw; top: -9.7vw; width: 76.4vw; height: 62.5vw; filter: blur(6.6vw); transform: rotate(-10deg); }
-  .vy-hero-field .b-core { left: auto; right: -13.9vw; top: -5.6vw; width: 52.8vw; height: 38.9vw; filter: blur(5.6vw); transform: rotate(-10deg); }
-  .vy-hero-field .b-soft { display: block; right: -9.7vw; top: -18vw; width: 36.1vw; height: 26.4vw; background: var(--color-signal-soft); filter: blur(6.25vw); opacity: 0.55; }
+  /* The haze: wide and pale, reaching left under the headline. */
+  .vy-hero-field .b-soft { display: block; left: 44vw; top: -6vw; width: 60vw; height: 56vw; background: var(--color-signal-soft); filter: blur(8vw); opacity: 0.5; }
+  /* Tablet: the blue's edge leans, so it is under the nav links at the top and
+     clear of the headline's first line lower down. It drifts down, never left. */
+  .vy-hero-field .b-blue { --drift: 0 2vw; left: 68.6vw; top: -24.8vw; width: 60vw; height: 90vw; border-radius: 20vw; filter: blur(4.2vw); transform: rotate(-24deg); }
+  .vy-hero-field .b-core { left: 77vw; top: -12vw; width: 40vw; height: 40vw; filter: blur(3.6vw); transform: rotate(-24deg); }
   .vy-hero-field .b-band { display: none; }
+}
+
+/* Laptop and up: the blue's edge is near upright at 68vw, leaning a little so it
+   is fully under the descriptor at the bottom right. */
+@media (min-width: 1024px) {
+  .vy-hero-field .b-blue { left: 68vw; top: -14vw; width: 56vw; height: 70vw; border-radius: 22vw; transform: rotate(6deg); }
+  .vy-hero-field .b-core { left: 76vw; top: -12vw; width: 40vw; height: 46vw; transform: rotate(-10deg); }
 }
 
 /* ---------- Feature image: a soft blue haze it rises out of ---------- */
@@ -521,32 +621,145 @@ body {
   .vy-page-field .b-soft { display: block; right: -8vw; top: 0; width: 24vw; height: 15vw; background: var(--color-signal-soft); filter: blur(4.5vw); opacity: 0.5; }
 }
 
-/* ---------- Closing quote: the whole field, fading in from the paper ---------- */
-.vy-quote-field {
-  inset: 0;
-  background-color: var(--color-space);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 160px);
+/* ---------- Closing: the whole field, rising out of the paper ---------- */
+/* The change from paper to the field is spread over a long stretch (--closing-fade)
+   and eased at both ends, so there is no line to see while scrolling. What fades
+   in at the top is pure signal blue, never the dark: paper goes to pale blue, to
+   blue, and only then to deep space, never through grey. The fade needs length,
+   but length inside the section is an empty band above its one line. So the field
+   starts above the section (--closing-lead), as a faint tint under the end of
+   whatever comes before, and the section itself keeps only a short rise
+   (--closing-rise). At the bottom everything runs into solid deep space, exactly
+   what the footer starts with. */
+.vy-closing {
+  --closing-rise: 70px;
+  --closing-lead: 60px;
+  --closing-fade: calc(var(--closing-lead) + var(--section) * 0.8 + var(--closing-rise));
+  padding-top: calc(var(--section) + var(--closing-rise));
+  /* Less than a full section: the footer follows in the same dark, so a full
+     one reads as an empty screen. */
+  padding-bottom: calc(var(--section) * 0.55);
 }
-.vy-quote-field .b-blue { left: -21vw; top: 40px; width: 146vw; height: 95%; background: var(--color-signal); filter: blur(120px); transform: rotate(-8deg); }
-.vy-quote-field .b-soft { right: -16.7vw; top: -80px; width: 52.8vw; height: max(260px, 36vw); background: var(--color-signal-soft); filter: blur(120px); opacity: 0.7; }
-.vy-quote-field .b-core { left: -36vw; top: 25%; width: 104vw; height: calc(100% + 100px); background: var(--color-space); filter: blur(110px); transform: rotate(-8deg); }
-.vy-quote-field .b-band { left: -14vw; bottom: -250px; width: 128vw; height: 420px; background: var(--color-space); filter: blur(90px); }
-@media (max-width: 767px) {
-  .vy-quote-field .b-blue { left: -60vw; width: 220vw; filter: blur(70px); }
-  .vy-quote-field .b-core { left: -90vw; width: 180vw; filter: blur(70px); }
+/* Voyager 1 sits just above the closing line, where the field is already full. */
+.vy-closing-probe {
+  top: calc(var(--section) * 0.3 + var(--closing-rise));
 }
 @media (min-width: 768px) {
-  .vy-quote-field { mask-image: linear-gradient(to bottom, transparent 0, #000 240px); }
+  .vy-closing { --closing-rise: 90px; --closing-lead: 90px; }
+  .vy-closing-probe { top: calc(var(--section) * 0.55 + var(--closing-rise)); }
+}
+@media (min-width: 1280px) {
+  .vy-closing { --closing-rise: 100px; --closing-lead: 110px; }
 }
 
-/* ---------- Footer: blue light on the ink ---------- */
-.vy-foot-field { inset: 0; }
-.vy-foot-field .b-band { left: -200px; top: -260px; width: calc(100% + 400px); height: 440px; background: var(--color-space); filter: blur(90px); }
-.vy-foot-field .b-blue { left: -50vw; top: 200px; width: 150vw; height: 130vw; background: var(--color-signal); filter: blur(100px); opacity: 0.5; }
-.vy-foot-field .b-soft { right: -40vw; top: 120px; width: 90vw; height: 80vw; background: var(--color-signal-soft); filter: blur(110px); opacity: 0.28; }
-@media (min-width: 768px) {
-  .vy-foot-field .b-blue { left: -300px; top: 260px; width: 90vw; height: 760px; filter: blur(130px); opacity: 0.55; }
-  .vy-foot-field .b-soft { right: -13.9vw; top: 120px; width: 62.5vw; height: 600px; filter: blur(130px); opacity: 0.3; }
+.vy-closing-field {
+  inset: calc(var(--closing-lead) * -1) 0 0 0;
+  background-color: var(--color-signal);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 0.03) calc(var(--closing-fade) * 0.1),
+    rgb(0 0 0 / 0.1) calc(var(--closing-fade) * 0.2),
+    rgb(0 0 0 / 0.22) calc(var(--closing-fade) * 0.3),
+    rgb(0 0 0 / 0.35) calc(var(--closing-fade) * 0.4),
+    rgb(0 0 0 / 0.5) calc(var(--closing-fade) * 0.5),
+    rgb(0 0 0 / 0.65) calc(var(--closing-fade) * 0.6),
+    rgb(0 0 0 / 0.78) calc(var(--closing-fade) * 0.7),
+    rgb(0 0 0 / 0.9) calc(var(--closing-fade) * 0.8),
+    rgb(0 0 0 / 0.97) calc(var(--closing-fade) * 0.9),
+    #000 var(--closing-fade)
+  );
+}
+/* Into solid deep space at the bottom, eased the same way. */
+.vy-closing-field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: min(60%, 520px);
+  background: linear-gradient(
+    to top,
+    var(--color-space) 0,
+    color-mix(in srgb, var(--color-space) 97%, transparent) 10%,
+    color-mix(in srgb, var(--color-space) 90%, transparent) 20%,
+    color-mix(in srgb, var(--color-space) 78%, transparent) 30%,
+    color-mix(in srgb, var(--color-space) 65%, transparent) 40%,
+    color-mix(in srgb, var(--color-space) 50%, transparent) 50%,
+    color-mix(in srgb, var(--color-space) 35%, transparent) 60%,
+    color-mix(in srgb, var(--color-space) 22%, transparent) 70%,
+    color-mix(in srgb, var(--color-space) 10%, transparent) 80%,
+    color-mix(in srgb, var(--color-space) 3%, transparent) 90%,
+    transparent
+  );
+}
+.vy-closing-field .b-soft { right: -16.7vw; top: calc(var(--closing-fade) * 0.35); width: 62vw; height: max(300px, 40vw); background: var(--color-signal-soft); filter: blur(120px); opacity: 0.6; }
+.vy-closing-field .b-core { left: -40vw; top: calc(var(--closing-fade) + 60px); width: 108vw; height: 100%; background: var(--color-space); filter: blur(130px); transform: rotate(-8deg); }
+.vy-closing-field .b-blue,
+.vy-closing-field .b-band { display: none; }
+@media (max-width: 767px) {
+  .vy-closing-field .b-soft { right: -40vw; width: 120vw; filter: blur(80px); }
+  .vy-closing-field .b-core { left: -110vw; width: 190vw; filter: blur(90px); }
+}
+
+/* ---------- Footer: deep space, crossed by slanted light ---------- */
+/* Solid deep space (the colour the closing section ends in), with three soft bars
+   of signal blue slanting across it like light through a blind: each has one
+   crisp edge and one long falling one. They drift a little, sideways. The top
+   eases in from plain deep space, so there is no line where the closing section
+   and the footer meet; the bottom darkens again under the wordmark. */
+.vy-foot-field {
+  inset: 0;
+  background-color: var(--color-space);
+}
+.vy-foot-field::before,
+.vy-foot-field::after {
+  content: "";
+  position: absolute;
+}
+.vy-foot-field::before {
+  inset: -4% -14%;
+  background:
+    linear-gradient(143deg, transparent 24%, color-mix(in srgb, var(--color-signal) 34%, transparent) 30%, color-mix(in srgb, var(--color-signal) 13%, transparent) 40%, transparent 50%),
+    linear-gradient(143deg, transparent 54%, color-mix(in srgb, var(--color-signal) 52%, transparent) 57.5%, color-mix(in srgb, var(--color-signal) 18%, transparent) 64%, transparent 71%),
+    linear-gradient(143deg, transparent 75%, color-mix(in srgb, var(--color-signal) 24%, transparent) 81%, transparent 95%);
+  animation: vy-beam 18s ease-in-out infinite alternate;
+}
+@keyframes vy-beam {
+  to { transform: translate3d(6%, 0, 0); }
+}
+.vy-foot-field::after {
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--color-space) 0,
+      color-mix(in srgb, var(--color-space) 97%, transparent) 24px,
+      color-mix(in srgb, var(--color-space) 90%, transparent) 48px,
+      color-mix(in srgb, var(--color-space) 78%, transparent) 72px,
+      color-mix(in srgb, var(--color-space) 65%, transparent) 96px,
+      color-mix(in srgb, var(--color-space) 50%, transparent) 120px,
+      color-mix(in srgb, var(--color-space) 35%, transparent) 144px,
+      color-mix(in srgb, var(--color-space) 22%, transparent) 168px,
+      color-mix(in srgb, var(--color-space) 10%, transparent) 192px,
+      color-mix(in srgb, var(--color-space) 3%, transparent) 216px,
+      transparent 240px
+    ),
+    linear-gradient(to top, var(--color-space) 0, transparent 34%);
+}
+
+/* The wordmark: a tone above the dark, so the light behind shows on the letters
+   too. It fades downwards and is cut by the footer's edge just under the
+   baseline (the descenders go). */
+.vy-foot-word {
+  margin-top: -0.1em;
+  margin-bottom: -0.1em;
+  color: color-mix(in srgb, var(--color-signal) 52%, transparent);
+  mask-image: linear-gradient(to bottom, #000 28%, rgb(0 0 0 / 0.18) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-foot-field::before {
+    animation: none;
+  }
 }
 
 /* ---------- Mobile menu: ink, lit from below ---------- */
@@ -647,7 +860,7 @@ body {
   animation: vy-drift 18s ease-in-out infinite alternate;
 }
 @keyframes vy-drift {
-  to { translate: -2.5vw 1.5vw; }
+  to { translate: var(--drift, -2.5vw 1.5vw); }
 }
 
 @media (prefers-reduced-motion: reduce) {

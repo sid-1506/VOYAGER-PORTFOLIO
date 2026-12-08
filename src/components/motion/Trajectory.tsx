@@ -15,7 +15,7 @@ import { onWidthResize } from "@/lib/viewport";
  * Three gestures, measured from the live layout:
  *   start: a short line under the hero headline that turns into the rail
  *   loop:  one loop around the "Start a project" link under the work list
- *   exit:  under the closing quote it sweeps out past the right edge; the dot
+ *   exit:  under the closing line it sweeps out past the right edge; the dot
  *           keeps going and disappears, the line stays drawn
  *
  * Mount once as the last child of a `relative` <main>. Drawn with DrawSVG, the
@@ -24,7 +24,7 @@ import { onWidthResize } from "@/lib/viewport";
  * width changes, and once fonts and images have settled.
  * Reduced motion: the whole line, static, no dot.
  *
- * v2: where the closing quote's dark field starts, the line and the dot turn
+ * v2: where the closing section's field has half risen, the line and the dot turn
  * from ink to paper. And from the start of the line, a dotted signal line runs
  * up to Voyager 1 in the hero ([data-trajectory="probe"]), its dots travelling
  * home (CSS, .vy-signal).
@@ -138,7 +138,7 @@ export function Trajectory() {
         );
         marks.push(lengthNow());
 
-        // (c) exit: down the rail to under the quote, turn right, out of the screen.
+        // (c) exit: down the rail to under the closing line, turn right, out of the screen.
         const q = rel(exitEl);
         const after = nextRendered(exitEl);
         const afterTop = after ? rel(after).y : q.y + q.h + 120;
@@ -154,9 +154,18 @@ export function Trajectory() {
         svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
         /* ---------- v2: tone and signal ---------- */
-        // Ink on the paper, paper on the quote's field (which fades in over ~200px).
-        const quote = exitEl.closest("section");
-        const fieldY = quote ? rel(quote).y + 130 : H;
+        // Ink on the paper, paper on the closing field. The field starts a little
+        // above the section and rises to just short of its line; the rail changes
+        // tone where the field is half in.
+        const closing = exitEl.closest("section");
+        const field = closing?.querySelector<HTMLElement>(".vy-closing-field");
+        let fieldY = H;
+        if (closing) {
+          const top = rel(closing).y;
+          const fieldTop = field ? rel(field).y : top;
+          const lineY = top + (parseFloat(getComputedStyle(closing).paddingTop) || 280);
+          fieldY = fieldTop + (lineY - fieldTop) * 0.46;
+        }
         railGrad.setAttribute("y2", String(H));
         const [inkStop, paperStop] = Array.from(railGrad.querySelectorAll("stop"));
         inkStop.setAttribute("offset", String(Math.min(1, Math.max(0, (fieldY - 70) / H))));

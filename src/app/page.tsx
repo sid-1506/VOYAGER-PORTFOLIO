@@ -1,6 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Trajectory } from "@/components/motion/Trajectory";
-import { ClosingQuote } from "@/components/sections/ClosingQuote";
+import { Closing } from "@/components/sections/Closing";
 import { FeatureImage } from "@/components/sections/home/FeatureImage";
 import { Hero } from "@/components/sections/home/Hero";
 import { Process } from "@/components/sections/home/Process";
@@ -16,7 +16,7 @@ export default function Home() {
         <WhatWeBuild />
         <WorkList />
         <Process />
-        <ClosingQuote doodle />
+        <Closing doodle />
         <Trajectory />
       </main>
       <Footer />

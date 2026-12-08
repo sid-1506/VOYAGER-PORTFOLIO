@@ -25,8 +25,9 @@ import { scrollToId, scrollToTop } from "@/lib/scroll";
  * Reduced motion: a plain fade both ways.
  *
  * Desktop links: a 1px underline draws in on hover/focus and retracts on leave;
- * only the current page's link keeps it (globals.css, .vy-nav-*). The logo's
- * ring turns a quarter on hover.
+ * only the current page's link keeps it (globals.css, .vy-nav-*). The last item
+ * (Contact) is the pill button, "Let's talk": ink on paper, paper on the field
+ * (.vy-pill). The logo's ring turns a quarter on hover.
  */
 
 /** The nav item for the current page: exact path match. "Work" is a section of
@@ -189,21 +190,27 @@ export function Nav() {
             }}
           >
             {/* SVG at whole-pixel sizes, so the mark renders crisp at both breakpoints. */}
-            <LogoMark data-nav-mark ringClassName="vy-logo-ring" className="block size-[26px] shrink-0 md:size-[30px]" />
+            <LogoMark data-nav-mark turnClassName="vy-logo-turn" className="block size-[26px] shrink-0 md:size-[30px]" />
             <span className="text-[19px] font-medium leading-none md:text-[20px]">{site.name}</span>
           </Link>
 
-          <ul className="hidden items-center gap-10 md:flex">
+          <ul className="hidden items-center gap-9 md:flex">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   data-click-sound
                   onClick={(e) => onNavClick(e, item.href)}
-                  className="vy-nav-link flex h-11 items-center text-[17px] font-medium transition-colors duration-300"
+                  className={`flex h-11 items-center transition-colors duration-300 ${
+                    item.cta ? "vy-nav-cta" : "vy-nav-link text-[16px]"
+                  }`}
                   aria-current={isCurrent(item.href, pathname) ? "page" : undefined}
                 >
-                  <span className="vy-nav-label">{item.label}</span>
+                  {item.cta ? (
+                    <span className="vy-pill">{item.cta}</span>
+                  ) : (
+                    <span className="vy-nav-label">{item.label}</span>
+                  )}
                 </Link>
               </li>
             ))}

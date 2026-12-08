@@ -4,7 +4,7 @@ import { VoyagerProbe } from "@/components/brand/VoyagerProbe";
 /**
  * v2: the signal field. Deep space, signal blue and cream as blurred blobs,
  * the same composition as the brand banner. Positions and sizes live in
- * globals.css (.vy-hero-field, .vy-quote-field, …) so each placement can change
+ * globals.css (.vy-hero-field, .vy-closing-field, …) so each placement can change
  * shape per breakpoint. Purely decorative.
  *
  * Put a field inside an element that is `relative isolate`: the field sits at

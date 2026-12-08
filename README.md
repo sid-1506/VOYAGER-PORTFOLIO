@@ -65,7 +65,7 @@ If the three email variables are missing, the form still validates, but `/api/co
 src/                      application code (Next.js `src` layout; `@/*` points here)
   app/
     layout.tsx            fonts, metadata, nav
-    page.tsx              home: hero, feature image, what we build, work, how we work, closing quote
+    page.tsx              home: hero, feature image, what we build, work, how we work, closing line
     about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
     contact/page.tsx      contact
     api/contact/route.ts  POST handler (zod + Resend + .ics + rate limit + size cap)
@@ -75,13 +75,13 @@ src/                      application code (Next.js `src` layout; `@/*` points h
     brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx) as inline SVG components
     motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal
     layout/      Intro (page-load intro), ClickSound (installs the UI tick), Nav (+ mobile menu), Footer, Clock, BackToTop
-    sections/    home/*, about/*, ClosingQuote
+    sections/    home/*, about/*, Closing
     contact/     ContactForm, ServiceSelector (Doto)
     ui/          TextLink / TextButton (the one link style)
   content/site.ts         ALL editable content
   lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), click sound (Web Audio, `data-click-sound`), contact schema, ics, rate limit, site URL
 public/                   static files served as-is (favicons, optimised images)
-scripts/                  one-off build helpers (wordmark strip)
+scripts/                  one-off build helpers (contour pattern)
 brand/                    design work, not part of the build (see brand/README.md)
 archive/                  old duplicates kept for reference, not part of the build
 ```
@@ -98,5 +98,5 @@ archive/                  old duplicates kept for reference, not part of the bui
 - Native scrolling, 1:1 with the wheel or trackpad. In-page anchors use `scrollIntoView({ behavior: "smooth" })` (instant with reduced motion) and land below the 56px nav via `scroll-margin-top`.
 - Scroll-linked tweens use `scrub: true`, never a number. Reveal-on-enter tweens play once. No pinning.
 - Each section has at most one motion idea: the headline masks rise once (pure CSS), images open from a 12% clip as you scroll, the work list has a cursor-following preview.
-- **Trajectory** (`src/components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing quote it sweeps out under). Rebuilt on resize.
+- **Trajectory** (`src/components/motion/Trajectory.tsx`): one line down the home page, built from three marked elements: `data-trajectory="start"` (hero headline), `"loop"` (the link it circles) and `"exit"` (the closing line it sweeps out under). Rebuilt on resize.
 - Every animation has a `prefers-reduced-motion` fallback: static, fully drawn line and no dot; no clip reveal.

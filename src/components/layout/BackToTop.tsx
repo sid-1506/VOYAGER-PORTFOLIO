@@ -5,7 +5,7 @@ import { ui } from "@/content/site";
 import { scrollToTop } from "@/lib/scroll";
 
 /**
- * The probe at the end of the footer's bottom row: back to the top of the page
+ * The probe at the end of the footer's hairline row: back to the top of the page
  * (smooth, instant with reduced motion). 44×44 hit area at least. On hover or
  * keyboard focus it lifts 4px and tilts a little; reduced motion keeps it still.
  */

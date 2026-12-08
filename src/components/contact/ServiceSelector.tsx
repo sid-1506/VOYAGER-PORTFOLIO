@@ -54,7 +54,7 @@ export function ServiceSelector({
                   aria-hidden="true"
                   className={`size-3.5 shrink-0 border border-ink transition-colors duration-200 md:size-4 ${checked ? "bg-ink" : ""}`}
                 />
-                <span>{opt}</span>
+                <span className="text-balance">{opt}</span>
               </label>
             </li>
           );
