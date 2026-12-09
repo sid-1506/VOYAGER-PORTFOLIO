@@ -45,12 +45,12 @@ export const seo = {
   about: {
     title: "About",
     description:
-      "Why we named the studio after Voyager 1, what we build, our work abroad and the team in Mumbai.",
+      "Meet Voyager, a Mumbai software studio building CRMs, HRMS, apps and websites for clients in India, Canada and Europe, named after the Voyager 1 probe.",
   },
   contact: {
     title: "Contact",
     description:
-      "Tell us about your project. Voyager replies to every message within one working day.",
+      "Start a project with Voyager, a custom software studio in Mumbai. Tell us about your CRM, HRMS, app or website and we reply within one working day.",
   },
   ogAlt: "Voyager builds custom CRMs, HRMS, business web apps and websites in Mumbai.",
 } as const;

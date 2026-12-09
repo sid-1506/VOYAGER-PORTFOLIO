@@ -6,10 +6,14 @@ import { Hero } from "@/components/sections/home/Hero";
 import { Process } from "@/components/sections/home/Process";
 import { WhatWeBuild } from "@/components/sections/home/WhatWeBuild";
 import { WorkList } from "@/components/sections/home/WorkList";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { seo } from "@/content/site";
+import { pageGraph } from "@/lib/structured-data";
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={pageGraph({ path: "/", name: seo.home.title, description: seo.home.description })} />
       <main className="relative">
         <Hero />
         <FeatureImage />

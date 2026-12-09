@@ -4,14 +4,25 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { Footer } from "@/components/layout/Footer";
 import { MaskText } from "@/components/motion/MaskText";
 import { TitleStroke } from "@/components/motion/TitleStroke";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { contact, seo, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { pageGraph } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({ path: "/contact", ...seo.contact });
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd
+        data={pageGraph({
+          path: "/contact",
+          type: "ContactPage",
+          name: `${seo.contact.title} | ${site.name}`,
+          description: seo.contact.description,
+          breadcrumb: seo.contact.title,
+        })}
+      />
       <main className="px-page pb-section">
         <section className="relative isolate pt-[calc(var(--nav-h)+clamp(56px,10svh,128px))]">
           {/* v2: a small signal field at the right of the title, Voyager 1 pinging in its dark core. */}

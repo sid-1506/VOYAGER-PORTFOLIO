@@ -31,13 +31,17 @@ export function pageMetadata({
       url: path,
       title: fullTitle,
       description,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: seo.ogAlt }],
+      images: [
+        { url: "/opengraph-image", width: 1200, height: 630, type: "image/png", alt: seo.ogAlt },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [{ url: "/twitter-image", alt: seo.ogAlt }],
+      images: [
+        { url: "/twitter-image", width: 1200, height: 630, type: "image/png", alt: seo.ogAlt },
+      ],
     },
   };
 }

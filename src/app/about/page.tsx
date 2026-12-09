@@ -7,14 +7,25 @@ import { ServiceSpecs } from "@/components/sections/about/ServiceSpecs";
 import { Story } from "@/components/sections/about/Story";
 import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
 import { Closing } from "@/components/sections/Closing";
-import { seo } from "@/content/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { seo, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { pageGraph } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({ path: "/about", ...seo.about });
 
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={pageGraph({
+          path: "/about",
+          type: "AboutPage",
+          name: `${seo.about.title} | ${site.name}`,
+          description: seo.about.description,
+          breadcrumb: seo.about.title,
+        })}
+      />
       <main>
         {/* Contour lines under everything that sits on paper, down to the closing line. */}
         <div className="relative isolate">
