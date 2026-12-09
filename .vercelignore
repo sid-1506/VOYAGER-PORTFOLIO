@@ -6,7 +6,8 @@ node_modules
 .DS_Store
 
 # Brand and design work (logos, cards, brochures, source photos). The site uses
-# the optimised copies in /public.
-brand
+# the optimised copies in /public. The leading slash matters: without it the
+# rule also drops src/components/brand and the build cannot find those files.
+/brand
 # Old duplicates kept for reference, not part of the build
-archive
+/archive
