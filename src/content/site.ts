@@ -309,6 +309,25 @@ export const closing = {
   cta: { label: "Let’s talk", href: "/contact" },
 } as const;
 
+/**
+ * 404 (app/not-found.tsx): "signal lost". The digits are a constellation on the
+ * signal field; the logo's ring closes over `seconds` and the page heads home.
+ */
+export const notFound = {
+  title: "Page not found",
+  digits: "404",
+  kicker: "Error 404. Signal lost.",
+  headline: ["Lost in", "deep space."],
+  lead: "This page drifted out of range. The link may be old, or the address mistyped.",
+  probeLine: "No signal from this address.",
+  hint: "Click anywhere to send a signal.",
+  seconds: 10,
+  countdown: (s: number) => `Heading home in ${s} s`,
+  stayed: "Staying here. Take your time.",
+  home: { label: "Take me home", href: "/" },
+  stay: "Stay here",
+} as const;
+
 export const footer = {
   labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Social" },
   copyright: `© ${site.year} Voyager`,

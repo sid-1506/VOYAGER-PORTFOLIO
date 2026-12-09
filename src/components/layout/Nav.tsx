@@ -173,7 +173,7 @@ export function Nav() {
       </a>
 
       <div
-        className={`text-meta fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color,backdrop-filter] duration-300 ${barTone}`}
+        className={`vy-bar text-meta fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color,backdrop-filter] duration-300 ${barTone}`}
       >
         <nav aria-label="Primary" className="px-page relative flex h-(--nav-h) items-center justify-between">
           <Link

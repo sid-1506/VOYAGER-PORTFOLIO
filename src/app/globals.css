@@ -871,3 +871,70 @@ body {
     animation: none;
   }
 }
+
+/* ---------- 404: signal lost (app/not-found.tsx) ---------- */
+/* One screen of deep space: signal blue rising from the top right behind the
+   constellation, a pale haze across the middle, and the dark core pooled at the
+   bottom left under the text, so the paper text there keeps its contrast. */
+.vy-lost-field {
+  inset: 0;
+  background-color: var(--color-space);
+}
+.vy-lost-field .b-blue { right: -50vw; top: -34vh; width: 130vw; height: 80vh; background: var(--color-signal); filter: blur(70px); opacity: 0.85; transform: rotate(-12deg); }
+.vy-lost-field .b-soft { left: -20vw; top: 22vh; width: 120vw; height: 40vh; background: var(--color-signal-soft); filter: blur(80px); opacity: 0.28; }
+.vy-lost-field .b-core { left: -40vw; bottom: -30vh; width: 140vw; height: 70vh; background: var(--color-space); filter: blur(60px); }
+@media (min-width: 768px) {
+  .vy-lost-field .b-blue { --drift: -3vw 2vw; right: -14vw; top: -22vw; width: 66vw; height: 54vw; border-radius: 24vw; filter: blur(6vw); opacity: 0.95; }
+  .vy-lost-field .b-soft { left: 14vw; top: 12vw; width: 64vw; height: 30vw; filter: blur(8vw); opacity: 0.32; }
+  .vy-lost-field .b-core { left: -24vw; bottom: -26vw; width: 84vw; height: 52vw; filter: blur(6vw); }
+}
+
+/* The countdown: the logo's ring drawing itself, the dot faint until it closes. */
+.vy-lost-arc {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.vy-lost-ring[data-phase="run"] .vy-lost-arc,
+.vy-lost-ring[data-phase="stay"] .vy-lost-arc,
+.vy-lost-ring[data-phase="home"] .vy-lost-arc {
+  animation: vy-lost-draw var(--lost-s) linear forwards;
+}
+.vy-lost-ring[data-phase="stay"] .vy-lost-arc {
+  animation-play-state: paused;
+}
+@keyframes vy-lost-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  0.5% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.vy-lost-dot {
+  opacity: 0.25;
+  transform-origin: 77.5px 29.1px;
+  transition: opacity 0.3s linear, transform 0.45s var(--ease-out-expo);
+}
+.vy-lost-ring[data-phase="home"] .vy-lost-dot {
+  opacity: 1;
+  transform: scale(1.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vy-lost-dot { transition: none; }
+  .vy-lost-ring[data-phase="home"] .vy-lost-dot { transform: none; }
+}
+
+/* The nav on the 404's dark: paper on clear, frosted deep space once scrolled.
+   HomeCountdown sets <html data-page-dark> while it is mounted. */
+html[data-page-dark] .vy-bar:not(.invert-section) {
+  color: var(--color-paper);
+  --hairline: color-mix(in srgb, var(--color-paper) 14%, transparent);
+  background-color: transparent;
+  border-color: transparent;
+}
+html[data-page-dark] .vy-bar.backdrop-blur-xl:not(.invert-section) {
+  background-color: color-mix(in srgb, var(--color-space) 72%, transparent);
+  border-color: var(--hairline);
+}
+html[data-page-dark] .vy-bar:not(.invert-section) .vy-pill {
+  --pill: var(--color-paper);
+  --pill-text: var(--color-ink);
+}
