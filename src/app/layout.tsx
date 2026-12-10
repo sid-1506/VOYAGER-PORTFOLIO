@@ -23,8 +23,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: site.name,
-  ...pageMetadata({ path: "/", ...seo.home, absoluteTitle: true }),
-  title: { default: seo.home.title, template: `%s | ${site.name}` },
+  ...pageMetadata({ path: "/", metaTitle: seo.home.metaTitle, description: seo.home.description }),
+  title: { default: seo.home.metaTitle, template: `%s | ${site.name}` },
   authors: [{ name: site.name, url: "/" }],
   creator: site.name,
   publisher: site.name,

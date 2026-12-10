@@ -9,7 +9,11 @@ import { contact, seo, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { pageGraph } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata({ path: "/contact", ...seo.contact });
+export const metadata: Metadata = pageMetadata({
+  path: "/contact",
+  metaTitle: seo.contact.metaTitle,
+  description: seo.contact.description,
+});
 
 export default function ContactPage() {
   return (
@@ -18,7 +22,7 @@ export default function ContactPage() {
         data={pageGraph({
           path: "/contact",
           type: "ContactPage",
-          name: `${seo.contact.title} | ${site.name}`,
+          name: seo.contact.metaTitle,
           description: seo.contact.description,
           breadcrumb: seo.contact.title,
         })}

@@ -5,6 +5,21 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/crew", destination: "/about", permanent: true }];
   },
+  // Baseline security headers on every response. HSTS already comes from Vercel.
+  // No Content-Security-Policy yet: inline JSON-LD and GSAP would need nonces first.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   images: {
     // AVIF where the browser takes it (roughly a third smaller than WebP), WebP otherwise.

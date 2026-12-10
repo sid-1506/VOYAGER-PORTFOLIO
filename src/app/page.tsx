@@ -13,7 +13,7 @@ import { pageGraph } from "@/lib/structured-data";
 export default function Home() {
   return (
     <>
-      <JsonLd data={pageGraph({ path: "/", name: seo.home.title, description: seo.home.description })} />
+      <JsonLd data={pageGraph({ path: "/", name: seo.home.metaTitle, description: seo.home.description })} />
       <main className="relative">
         <Hero />
         <FeatureImage />

@@ -9,19 +9,17 @@ import { seo, site } from "@/content/site";
  */
 export function pageMetadata({
   path,
-  title,
+  metaTitle,
   description,
-  absoluteTitle = false,
 }: {
   path: string;
-  title: string;
+  /** The full <title>, used as-is: it already carries the brand. */
+  metaTitle: string;
   description: string;
-  /** true for the home page, whose title is used as-is (no "| Voyager" suffix). */
-  absoluteTitle?: boolean;
 }): Metadata {
-  const fullTitle = absoluteTitle ? title : `${title} | ${site.name}`;
+  const fullTitle = metaTitle;
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: { absolute: metaTitle },
     description,
     alternates: { canonical: path },
     openGraph: {

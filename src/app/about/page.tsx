@@ -8,11 +8,15 @@ import { Story } from "@/components/sections/about/Story";
 import { WorkAbroad } from "@/components/sections/about/WorkAbroad";
 import { Closing } from "@/components/sections/Closing";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { seo, site } from "@/content/site";
+import { projects, seo } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { pageGraph } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata({ path: "/about", ...seo.about });
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
+  metaTitle: seo.about.metaTitle,
+  description: seo.about.description,
+});
 
 export default function AboutPage() {
   return (
@@ -21,9 +25,10 @@ export default function AboutPage() {
         data={pageGraph({
           path: "/about",
           type: "AboutPage",
-          name: `${seo.about.title} | ${site.name}`,
+          name: seo.about.metaTitle,
           description: seo.about.description,
           breadcrumb: seo.about.title,
+          work: projects,
         })}
       />
       <main>

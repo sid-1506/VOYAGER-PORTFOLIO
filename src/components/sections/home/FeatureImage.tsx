@@ -7,8 +7,9 @@ import { home } from "@/content/site";
  * About 8 columns wide, offset right, never wider than 900px (the source is
  * 1199px wide), with the caption beside it. Scroll-linked clip reveal.
  *
- * Preloaded: on phones it is the first image on screen (its top shows above the
- * fold under the hero); everything else loads lazily.
+ * Loaded eagerly at high priority: it is the page's largest paint, and on phones
+ * the first image on screen (its top shows above the fold under the hero).
+ * Next 16 recommends fetchPriority over `preload`; everything else loads lazily.
  *
  * v2: a soft blue haze rises behind it, so the hero's field carries on down.
  */
@@ -25,7 +26,8 @@ export function FeatureImage() {
             height={image.height}
             alt={image.alt}
             sizes="(min-width: 1280px) 900px, (min-width: 768px) 66vw, calc(100vw - 32px)"
-            preload
+            loading="eager"
+            fetchPriority="high"
             className="h-auto w-full"
           />
         </ClipReveal>

@@ -4,7 +4,7 @@ import { seo, site } from "@/content/site";
 /** Web app manifest: name, colours and icons for browsers and "Add to Home Screen". */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: seo.home.title,
+    name: `${site.name} | Custom software studio in ${site.city}`,
     short_name: site.name,
     description: seo.home.description,
     start_url: "/",

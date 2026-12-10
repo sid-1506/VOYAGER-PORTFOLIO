@@ -35,22 +35,30 @@ export const site = {
   socials: [] as { label: string; href: string }[],
 } as const;
 
-/** Per-page titles and descriptions. The layout appends "| Voyager" to page titles. */
+/**
+ * Per-page search metadata. `title` is the page's short name (breadcrumbs,
+ * structured data); `metaTitle` is the full <title>, used as-is. Titles stay
+ * within 60 characters and descriptions within 160, and both name services, so
+ * search results say what the studio builds, not just its name.
+ */
 export const seo = {
   home: {
-    title: "Voyager | Custom software studio in Mumbai",
+    title: "Home",
+    metaTitle: "Custom Software Studio in Mumbai: CRM, HRMS & Apps | Voyager",
     description:
-      "Voyager is a Mumbai studio building custom CRMs, HRMS, business web apps and websites. Named after Voyager 1, we stay with our clients long after launch.",
+      "Custom CRMs, HRMS, billing systems, mobile apps, AI-integrated apps and websites, built by a Mumbai studio that stays with your software long after launch.",
   },
   about: {
     title: "About",
+    metaTitle: "About Voyager | Software Studio in Mumbai",
     description:
-      "Meet Voyager, a Mumbai software studio building CRMs, HRMS, apps and websites for clients in India, Canada and Europe, named after the Voyager 1 probe.",
+      "A Mumbai software studio building CRMs, HRMS, apps and websites for clients in India, Canada and Europe. Why we are named after Voyager 1, and how we work.",
   },
   contact: {
     title: "Contact",
+    metaTitle: "Contact Voyager | Start a Software Project",
     description:
-      "Start a project with Voyager, a custom software studio in Mumbai. Tell us about your CRM, HRMS, app or website and we reply within one working day.",
+      "Tell us about your CRM, HRMS, app or website project. Custom software studio in Mumbai; we reply to every message within one working day.",
   },
   ogAlt: "Voyager builds custom CRMs, HRMS, business web apps and websites in Mumbai.",
 } as const;

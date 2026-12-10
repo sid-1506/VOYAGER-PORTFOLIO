@@ -1,4 +1,4 @@
-import { home, seo, serviceGroups, site } from "@/content/site";
+import { home, type Project, seo, serviceGroups, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 
 /**
@@ -23,6 +23,13 @@ export const ids = {
 
 const LANGUAGE = "en-IN";
 
+/** Where the studio works: the same list for the organisation and every service. */
+const areaServed: Node[] = [
+  { "@type": "Country", name: "India" },
+  { "@type": "Country", name: "Canada" },
+  { "@type": "Place", name: "Europe" },
+];
+
 /** The studio and the website. Rendered once, in the root layout. */
 export function siteGraph(): Graph {
   const sameAs = site.socials.map((s) => s.href);
@@ -33,7 +40,6 @@ export function siteGraph(): Graph {
     "@type": "ProfessionalService",
     "@id": ids.organization,
     name: site.name,
-    alternateName: `${site.name} Studio`,
     url: abs("/"),
     description: seo.home.description,
     slogan: site.tagline,
@@ -53,11 +59,7 @@ export function siteGraph(): Graph {
       addressRegion: "Maharashtra",
       addressCountry: "IN",
     },
-    areaServed: [
-      { "@type": "Country", name: "India" },
-      { "@type": "Country", name: "Canada" },
-      { "@type": "Place", name: "Europe" },
-    ],
+    areaServed,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",
@@ -78,9 +80,10 @@ export function siteGraph(): Graph {
           itemOffered: {
             "@type": "Service",
             name: service.name,
+            serviceType: service.name,
             description: service.detail,
             provider: { "@id": ids.organization },
-            areaServed: { "@type": "Place", name: "Worldwide" },
+            areaServed,
           },
         })),
       })),
@@ -108,6 +111,7 @@ export function pageGraph({
   name,
   description,
   breadcrumb,
+  work,
 }: {
   path: string;
   type?: "WebPage" | "AboutPage" | "ContactPage";
@@ -115,6 +119,8 @@ export function pageGraph({
   description: string;
   /** Visible name of this page in the breadcrumb; omit on the home page. */
   breadcrumb?: string;
+  /** Client projects shown on the page, listed as websites the studio made. */
+  work?: readonly Project[];
 }): Graph {
   const url = abs(path);
   const page: Node = {
@@ -144,6 +150,26 @@ export function pageGraph({
         { "@type": "ListItem", position: 1, name: site.name, item: abs("/") },
         { "@type": "ListItem", position: 2, name: breadcrumb, item: url },
       ],
+    });
+  }
+
+  if (work?.length) {
+    nodes.push({
+      "@type": "ItemList",
+      "@id": `${url}#work`,
+      name: "Selected work",
+      itemListElement: work.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "WebSite",
+          name: p.name,
+          url: p.url,
+          description: `${p.category}, ${p.location}.`,
+          creator: { "@id": ids.organization },
+          dateCreated: p.year,
+        },
+      })),
     });
   }
 
