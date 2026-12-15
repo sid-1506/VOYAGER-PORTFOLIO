@@ -31,8 +31,13 @@ export const site = {
   },
   /** Custom domain. Until set, lib/site-url.ts uses the Vercel URL. */
   domain: "[TODO: custom domain]",
-  /** Leave empty until the accounts exist; the footer hides the block when empty. */
-  socials: [] as { label: string; href: string }[],
+  /** Footer "Follow Voyager" row and the Organization sameAs list. `label` picks the icon (FooterSocials). */
+  socials: [
+    { label: "Instagram", handle: "@voyager.software", href: "https://www.instagram.com/voyager.software/" },
+    { label: "LinkedIn", handle: "voyager1977", href: "https://www.linkedin.com/company/voyager1977/" },
+    { label: "X", handle: "@voyager_studio_", href: "https://x.com/voyager_studio_" },
+    { label: "Facebook", handle: "Voyager", href: "https://www.facebook.com/profile.php?id=61597232747092" },
+  ] as { label: string; handle: string; href: string }[],
 } as const;
 
 /**
@@ -44,7 +49,7 @@ export const site = {
 export const seo = {
   home: {
     title: "Home",
-    metaTitle: "Custom Software Studio in Mumbai: CRM, HRMS & Apps | Voyager",
+    metaTitle: "Voyager software studio",
     description:
       "Custom CRMs, HRMS, billing systems, mobile apps, AI-integrated apps and websites, built by a Mumbai studio that stays with your software long after launch.",
   },
@@ -337,7 +342,7 @@ export const notFound = {
 } as const;
 
 export const footer = {
-  labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Social" },
+  labels: { email: "Email", studio: "Studio", pages: "Pages", social: "Follow Voyager" },
   copyright: `© ${site.year} Voyager`,
 } as const;
 

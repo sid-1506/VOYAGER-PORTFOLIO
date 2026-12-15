@@ -4,7 +4,8 @@ import { LogoMark } from "@/components/brand/Mark";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Clock } from "@/components/layout/Clock";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
-import { footer, isTodo, nav, site } from "@/content/site";
+import { FooterSocials } from "@/components/layout/FooterSocials";
+import { footer, nav, site } from "@/content/site";
 
 /* Touch: 44px tall links. Mouse/trackpad: set at the Studio column's line rhythm
    (12px under the label, 4px between lines), so the lists line up with it row
@@ -17,12 +18,11 @@ const listClass = "mt-1 can-hover:mt-3 can-hover:space-y-1";
  * (.vy-foot-field).
  *
  * Top: the mark and the tagline on the left, the small columns (email, studio,
- * pages) on the right. Then one hairline row (copyright, back to top), and the
- * giant wordmark, which runs off the bottom edge.
+ * pages) on the right. Then the "Follow Voyager" row of large social cells
+ * (FooterSocials), one hairline row (copyright, back to top), and the giant
+ * wordmark, which runs off the bottom edge.
  */
 export function Footer() {
-  const socials = site.socials.filter((s) => !isTodo(s.href));
-
   return (
     <footer className="invert-section relative isolate overflow-hidden px-page pt-16 md:pt-24">
       <Field className="vy-foot-field" blobs={[]} />
@@ -59,23 +59,10 @@ export function Footer() {
               ))}
             </ul>
           </nav>
-
-          {socials.length > 0 ? (
-            <div>
-              <p className="text-muted">{footer.labels.social}</p>
-              <ul className={listClass}>
-                {socials.map((s) => (
-                  <li key={s.href}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
         </div>
       </div>
+
+      <FooterSocials />
 
       <div className="grid-12 mt-14 md:mt-20">
         <div className="text-meta text-muted col-span-12 flex items-center justify-between gap-x-6 border-t border-hairline py-2 md:col-span-11 md:col-start-2">
