@@ -13,7 +13,7 @@ export function FooterSocials() {
 
   return (
     <div className="grid-12 mt-16 md:mt-24">
-      <div className="col-span-12 md:col-span-11 md:col-start-2">
+      <div className="col-span-12 md:col-span-10 md:col-start-2">
         <h2 className="text-meta text-muted">{footer.labels.social}</h2>
         <ul className="mt-4 grid grid-cols-2 border-r border-b border-hairline lg:grid-cols-4">
           {socials.map((s) => (

@@ -28,12 +28,12 @@ export function Footer() {
       <Field className="vy-foot-field" blobs={[]} />
 
       <div className="grid-12 gap-y-12">
-        <div className="col-span-12 md:col-span-5 md:col-start-2">
+        <div className="col-span-12 md:col-span-10 md:col-start-2 lg:col-span-5 lg:col-start-2">
           <LogoMark className="block size-7 md:size-8" />
           <p className="text-title mt-5 max-w-[13ch] md:mt-6">{site.tagline}</p>
         </div>
 
-        <div className="text-meta col-span-12 grid grid-cols-2 content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-3 md:col-span-6 md:col-start-7 md:pt-1">
+        <div className="text-meta col-span-12 grid grid-cols-2 content-start gap-x-(--gutter) gap-y-8 sm:grid-cols-[repeat(3,auto)] sm:justify-between md:col-span-10 md:col-start-2 lg:col-span-5 lg:col-start-7 lg:pt-1">
           <div className="col-span-2 sm:col-span-1">
             <p className="text-muted">{footer.labels.email}</p>
             <a href={`mailto:${site.contact.email}`} className={`${linkClass} mt-1 can-hover:mt-3`}>
@@ -65,7 +65,7 @@ export function Footer() {
       <FooterSocials />
 
       <div className="grid-12 mt-14 md:mt-20">
-        <div className="text-meta text-muted col-span-12 flex items-center justify-between gap-x-6 border-t border-hairline py-2 md:col-span-11 md:col-start-2">
+        <div className="text-meta text-muted col-span-12 flex items-center justify-between gap-x-6 border-t border-hairline py-2 md:col-span-10 md:col-start-2">
           <span>{footer.copyright}</span>
           <BackToTop />
         </div>
