@@ -464,12 +464,26 @@ html[data-intro-flight] [data-nav-mark] {
   visibility: hidden;
 }
 
-/* The mark is blended with `difference`. #f5f5f2 against ink (#0b0b0b) gives
-   exactly paper (#eaeae7), and against paper exactly ink, so it reads right over
-   the overlay and over the page, and lands as the ink nav logo. */
+/* For the flight the mark is blended with `difference`. #f5f5f2 against ink
+   (#0b0b0b) gives exactly paper (#eaeae7), and against paper exactly ink, so it
+   reads right over the overlay and over the page, and lands as the ink nav logo.
+   Before that it sits on plain ink, where the blend would look the same (paper)
+   but cost a full-screen blend on every frame of the writing, which is what made
+   phones drop frames: Intro.tsx adds .vy-blend once the word is written. */
 .vy-intro-marklayer {
+  color: var(--color-paper);
+}
+.vy-intro-marklayer.vy-blend {
   color: #f5f5f2;
   mix-blend-mode: difference;
+}
+
+/* Under the ink nothing on the page is seen, so its loops (the hero field's
+   blurred drift, the probes, the signal dots, the footer light) wait until the
+   intro starts clearing instead of making phones recomposite them every frame. */
+html[data-intro="play"] #main :is(.vy-drift, .vy-float, .vy-ping, .vy-signal),
+html[data-intro="play"] #main .vy-foot-field::before {
+  animation-play-state: paused;
 }
 
 /* Lockup centred on the screen like "hello": its ink box (V top to the bottom of

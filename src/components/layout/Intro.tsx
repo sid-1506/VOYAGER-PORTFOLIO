@@ -7,7 +7,7 @@ import { VOYAGER_LINE } from "@/components/brand/VoyagerLine";
 import { intro } from "@/content/site";
 import { introFont } from "@/lib/fonts";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
+import { INTRO_DONE_EVENT, introPhase, rearmIntroSafety, setIntroPhase } from "@/lib/intro";
 
 /**
  * Intro on every full page load (direct visits and reloads, any page); never on
@@ -27,6 +27,17 @@ import { INTRO_DONE_EVENT, introPhase, setIntroPhase } from "@/lib/intro";
  *
  * Any click, key, wheel or touch skips to a 0.4s exit. Reduced motion: the
  * finished lockup, still, for 0.6s, then a 0.3s fade.
+ *
+ * Phones: the sequence is JS, so it can only start once the page has hydrated,
+ * and the first frames after that are busy (effects, chunks, decoding). So it
+ * waits for the frames to settle before the ring starts (at most SETTLE_MS),
+ * and long stalls during it pause the pen instead of making it jump. If the page
+ * took so long to load that the intro would start after LATE_START_MS, the ink
+ * has already been up long enough: it goes straight to the short exit. Once it
+ * starts it re-arms the boot script's safety timeout for its own run, so a late
+ * start is never cut off mid-word. While it plays, the page under the ink keeps
+ * its looping animations paused (globals.css), and the mark only blends with
+ * `difference` from the end of the writing on, when it is about to fly.
  *
  * Size: "Voyager"'s cap height is --cap (globals.css, .vy-intro-layer); the
  * ring's outer diameter equals it, and everything else follows from it. Ring
@@ -67,6 +78,15 @@ const T = {
   reducedHold: 0.6,
   reducedFade: 0.3,
 } as const;
+
+/** The whole run, from the ring to the last column, plus room: the re-armed hard stop. */
+const RUN_MS = (T.exitAt + T.bands + T.bandStagger * 5 + T.flight + 2) * 1000;
+/** Longest wait for the frames to settle after hydration before the ring starts. */
+const SETTLE_MS = 500;
+/** Starting later than this after the document began: skip to the short exit. */
+const LATE_START_MS = 3000;
+/** A frame longer than this is a stall: the timeline treats it as one 33ms frame. */
+const STALL_MS = 100;
 
 /**
  * Column widths (%), left to right. Different widths so the retreating edge
@@ -155,6 +175,7 @@ export function Intro() {
         if (finished) return;
         finished = true;
         stopListening();
+        gsap.ticker.lagSmoothing(500, 33); // GSAP's default again
         html.removeAttribute("data-intro-flight");
         setIntroPhase("done"); // the boot script puts the previous scrollRestoration back
         // ScrollTrigger cached scrollRestoration when it loaded (while the intro had it
@@ -173,6 +194,7 @@ export function Intro() {
           setIntroPhase("reveal");
           gsap.to([el, layer], { autoAlpha: 0, duration: T.reducedFade, ease: "none", onComplete: finish });
         });
+        rearmIntroSafety(RUN_MS);
         const call = gsap.delayedCall(T.reducedHold, fade);
         const skip = () => {
           call.kill();
@@ -203,6 +225,7 @@ export function Intro() {
         exiting = true;
         tl?.kill();
         el.style.pointerEvents = "none";
+        layer.classList.add("vy-blend");
 
         const cols = bands();
         const colDur = fast ? 0.28 : T.bands;
@@ -239,7 +262,7 @@ export function Intro() {
       });
 
       tl = gsap
-        .timeline()
+        .timeline({ paused: true })
         .set(ring, { visibility: "visible" }, T.ringAt)
         .to(ring, { drawSVG: "0% 100%", duration: T.ring, ease: "power2.inOut" }, T.ringAt)
         .to(dot, { scale: 1, duration: T.dot, ease: "back.out(2.6)" }, T.ringAt + T.ring - 0.05)
@@ -253,9 +276,30 @@ export function Intro() {
           .to(stroke, { drawSVG: "0% 100%", duration: dur, ease: "power1.inOut" }, at);
         at += dur - T.overlap;
       });
+      // The writing is done and the mark still sits on ink: switch the blend on now,
+      // ahead of the exit, so the switch never lands on a frame where things move.
+      tl.call(() => layer.classList.add("vy-blend"), [], T.writeAt + T.write + 0.1);
       tl.add(() => exit(false), T.exitAt);
 
-      stopListening = listen(() => exit(true), finish);
+      const unlisten = listen(() => exit(true), finish);
+      gsap.ticker.lagSmoothing(STALL_MS, 33);
+      rearmIntroSafety(RUN_MS);
+
+      let cancelSettle = () => {};
+      if (performance.now() > LATE_START_MS) {
+        exit(true);
+      } else {
+        cancelSettle = whenSettled(() => {
+          if (exiting) return;
+          rearmIntroSafety(RUN_MS);
+          tl!.play(0);
+        });
+      }
+
+      stopListening = () => {
+        cancelSettle();
+        unlisten();
+      };
       return stopListening;
     },
     { dependencies: [] },
@@ -310,6 +354,23 @@ export function Intro() {
       </div>
     </>
   );
+}
+
+/**
+ * Calls `cb` once two frames in a row arrive on time (the post-hydration burst is
+ * over), or after SETTLE_MS at most. Returns a cancel.
+ */
+function whenSettled(cb: () => void) {
+  const start = performance.now();
+  let last = start;
+  let calm = 0;
+  let id = requestAnimationFrame(function step(now) {
+    calm = now - last < 34 ? calm + 1 : 0;
+    last = now;
+    if (calm >= 2 || now - start > SETTLE_MS) cb();
+    else id = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(id);
 }
 
 /**

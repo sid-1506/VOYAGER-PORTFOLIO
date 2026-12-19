@@ -20,8 +20,16 @@
 export const INTRO_ATTR = "data-intro";
 export const INTRO_REVEAL_EVENT = "voyager:intro-reveal";
 export const INTRO_DONE_EVENT = "voyager:intro-done";
-/** Hard stop: the overlay is removed this long after the document starts. */
+/**
+ * Hard stop: the overlay is removed this long after the document starts, unless
+ * the intro has started by then and re-armed it for its own run (rearmIntroSafety).
+ * The intro can only start once the page's JS has loaded and hydrated, which on a
+ * slow phone connection can take several seconds: counted from the document start
+ * alone, this used to cut a running intro off mid-word.
+ */
 export const INTRO_SAFETY_MS = 6000;
+/** Global the boot script leaves for re-arming its safety timeout. */
+const REARM = "__vyIntroRearm";
 
 export type IntroPhase = "play" | "reveal" | "done";
 
@@ -43,7 +51,8 @@ export const INTRO_BOOT_SCRIPT = [
   // Ends the intro now (safety timeout, bfcache restore) and tells listeners.
   `function end(){var p=d.getAttribute(${q(INTRO_ATTR)});if(p==='play'||p==='reveal'){d.setAttribute(${q(INTRO_ATTR)},'done');`,
   `dispatchEvent(new Event(${q(INTRO_REVEAL_EVENT)}));dispatchEvent(new Event(${q(INTRO_DONE_EVENT)}))}}`,
-  `setTimeout(end,${INTRO_SAFETY_MS});`,
+  `var t=setTimeout(end,${INTRO_SAFETY_MS});`,
+  `window[${q(REARM)}]=function(ms){clearTimeout(t);t=setTimeout(end,ms)};`,
   "addEventListener('pageshow',function(e){if(e.persisted)end()});",
   "})()",
 ].join("");
@@ -51,6 +60,11 @@ export const INTRO_BOOT_SCRIPT = [
 export function introPhase(): IntroPhase | null {
   if (typeof document === "undefined") return null;
   return document.documentElement.getAttribute(INTRO_ATTR) as IntroPhase | null;
+}
+
+/** Moves the boot script's hard stop to `ms` from now (no-op if it never ran). */
+export function rearmIntroSafety(ms: number) {
+  (window as unknown as Record<string, ((ms: number) => void) | undefined>)[REARM]?.(ms);
 }
 
 /** True while page entrances must wait (the intro still covers the page). */
