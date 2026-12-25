@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { Topo } from "@/components/brand/Topo";
 import { TextLink } from "@/components/ui/TextLink";
@@ -259,7 +260,13 @@ export function WhatWeBuild() {
                   </p>
                   <div className="vy-item-body">
                     <h3 data-near className="vy-item-name">
-                      {s.name}
+                      {s.slug ? (
+                        <Link href={`/services/${s.slug}`} className="underline-offset-[0.14em] decoration-1 hover:underline">
+                          {s.name}
+                        </Link>
+                      ) : (
+                        s.name
+                      )}
                     </h3>
                     <p className="vy-item-summary text-muted">{s.summary}</p>
                   </div>

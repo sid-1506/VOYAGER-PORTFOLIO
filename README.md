@@ -138,12 +138,14 @@ Animations run slower in `pnpm dev` than in a production build. Judge timing wit
 
 ## Editing content
 
-All text and data live in **`src/content/site.ts`**: copy, services, projects, contact form labels and UI wording. Components don't hard-code text.
+All text and data live in **`src/content/`**: `site.ts` has the copy, services, projects, contact form labels and UI wording; `service-pages.ts` has the text of the service pages; `guides.ts` has the guides. Components don't hard-code text.
 
 - Values marked `// TODO:` are guesses waiting for confirmation; strings starting with `[TODO` are unknown and hidden.
 - Use typographic punctuation in copy: ’ “ ” – and no em dashes between phrases.
 - **Add a project:** put a screenshot in `public/projects/`, then add an entry to `projects`. It appears in the home work list and in About, Work abroad (the first project is the large feature).
 - **Add a service:** add an entry to a group in `serviceGroups`. The home page, About page, contact form selector and `/llms.txt` all pick it up.
+- **Add a service page:** give the service a `slug` in `site.ts`, add an entry with the same slug to `service-pages.ts`, and copy one of the files in `src/app/services/`, changing its slug. The links, sitemap, llms.txt and structured data follow.
+- **Add a guide:** add an entry to `guides.ts` and copy one of the files in `src/app/guides/`. Change `updated` when the text really changes.
 - **Social links:** edit `site.socials`. The footer row, the mobile menu and the Organization `sameAs` list all read from it.
 
 ## Environment variables
@@ -181,6 +183,8 @@ src/                      application code (Next.js `src` layout; `@/*` points h
   app/
     layout.tsx            fonts, metadata, nav
     page.tsx              home: hero, feature image, what we build, work, how we work, closing line
+    services/             /services, and one small page file per service
+    guides/               one small page file per guide
     about/page.tsx        about (/crew permanently redirects here, see next.config.ts)
     contact/page.tsx      contact
     not-found.tsx         404: "signal lost", a constellation page that heads home in 10 s
@@ -192,11 +196,11 @@ src/                      application code (Next.js `src` layout; `@/*` points h
     brand/       logo mark + spinner, Voyager probe (footer back-to-top), "Voyager" in single pen strokes for the intro (VoyagerLine.tsx), topo and signal-field art, social glyphs
     motion/      Trajectory (home scroll line), TitleStroke (About/Contact), MaskText, ClipReveal, Doodle
     layout/      Intro (page-load intro), ClickSound (installs the UI tick), Nav (+ mobile menu), Footer (+ socials, wordmark), Clock, BackToTop
-    sections/    home/*, about/*, not-found/*, Closing
+    sections/    home/*, about/*, services/*, not-found/*, Closing
     contact/     ContactForm, ServiceSelector (Doto)
     seo/         JSON-LD
     ui/          TextLink / TextButton (the one link style)
-  content/site.ts         ALL editable content
+  content/                ALL editable content: site.ts, service-pages.ts, guides.ts
   lib/                    gsap setup, intro phase + boot script, native scroll helpers, fonts (Doto; the intro face), click sound (Web Audio, `data-click-sound`), contact schema, ics, rate limit, metadata, structured data, site URL
 public/                   static files served as-is (favicons, brand logos, optimised images, project screenshots)
 scripts/                  one-off build helpers (contour pattern)

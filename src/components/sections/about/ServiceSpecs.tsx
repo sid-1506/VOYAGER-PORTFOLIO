@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { about, serviceGroups } from "@/content/site";
 
 /**
@@ -26,7 +27,15 @@ export function ServiceSpecs() {
               {g.services.map((s) => (
                 <li key={s.name} className="grid-12 gap-y-6 pb-14">
                   <div aria-hidden="true" className="col-span-12 mb-0 border-t border-hairline md:col-span-11 md:col-start-2" />
-                  <h4 className="text-title col-span-12 md:col-span-4 md:col-start-2">{s.name}</h4>
+                  <h4 className="text-title col-span-12 md:col-span-4 md:col-start-2">
+                    {s.slug ? (
+                      <Link href={`/services/${s.slug}`} className="underline-offset-[0.2em] decoration-1 hover:underline">
+                        {s.name}
+                      </Link>
+                    ) : (
+                      s.name
+                    )}
+                  </h4>
                   <div className="col-span-12 md:col-span-6 md:col-start-7">
                     <p className="max-w-[60ch]">{s.detail}</p>
                     <dl className="text-meta mt-8 border-b border-hairline">

@@ -1,4 +1,4 @@
-import { home, type Project, seo, serviceGroups, site } from "@/content/site";
+import { home, type Project, seo, type Service, serviceGroups, site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
 
 /**
@@ -23,6 +23,8 @@ export const ids = {
 
 const LANGUAGE = "en-IN";
 
+const serviceId = (slug: string) => `${siteUrl}/services/${slug}#service`;
+
 /** Where the studio works: the same list for the organisation and every service. */
 const areaServed: Node[] = [
   { "@type": "Country", name: "India" },
@@ -39,7 +41,8 @@ export function siteGraph(): Graph {
     // both the company profile and the local, Mumbai-based service signal.
     "@type": "ProfessionalService",
     "@id": ids.organization,
-    name: site.name,
+    name: site.fullName,
+    alternateName: site.name,
     url: abs("/"),
     description: seo.home.description,
     slogan: site.tagline,
@@ -79,6 +82,11 @@ export function siteGraph(): Graph {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
+            // Services with a page of their own share its @id, so search engines
+            // read the catalogue entry and the page as one thing.
+            ...(service.slug
+              ? { "@id": serviceId(service.slug), url: abs(`/services/${service.slug}`) }
+              : {}),
             name: service.name,
             serviceType: service.name,
             description: service.detail,
@@ -95,7 +103,8 @@ export function siteGraph(): Graph {
     "@type": "WebSite",
     "@id": ids.website,
     url: abs("/"),
-    name: site.name,
+    name: site.fullName,
+    alternateName: site.name,
     description: home.hero.descriptor,
     inLanguage: LANGUAGE,
     publisher: { "@id": ids.organization },
@@ -111,14 +120,23 @@ export function pageGraph({
   name,
   description,
   breadcrumb,
+  parent,
+  service,
+  article,
   work,
 }: {
   path: string;
-  type?: "WebPage" | "AboutPage" | "ContactPage";
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
   name: string;
   description: string;
   /** Visible name of this page in the breadcrumb; omit on the home page. */
   breadcrumb?: string;
+  /** The page between the home page and this one in the breadcrumb. */
+  parent?: { name: string; path: string };
+  /** Service page: the service it is about. */
+  service?: Service;
+  /** Guide: headline and dates. */
+  article?: { headline: string; published: string; updated: string };
   /** Client projects shown on the page, listed as websites the studio made. */
   work?: readonly Project[];
 }): Graph {
@@ -131,7 +149,7 @@ export function pageGraph({
     description,
     inLanguage: LANGUAGE,
     isPartOf: { "@id": ids.website },
-    about: { "@id": ids.organization },
+    about: { "@id": service?.slug ? serviceId(service.slug) : ids.organization },
     primaryImageOfPage: {
       "@type": "ImageObject",
       url: abs("/opengraph-image"),
@@ -147,9 +165,39 @@ export function pageGraph({
       "@type": "BreadcrumbList",
       "@id": `${url}#breadcrumb`,
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: site.name, item: abs("/") },
-        { "@type": "ListItem", position: 2, name: breadcrumb, item: url },
-      ],
+        { name: site.name, item: abs("/") },
+        ...(parent ? [{ name: parent.name, item: abs(parent.path) }] : []),
+        { name: breadcrumb, item: url },
+      ].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+    });
+  }
+
+  if (service?.slug) {
+    nodes.push({
+      "@type": "Service",
+      "@id": serviceId(service.slug),
+      name: service.name,
+      serviceType: service.name,
+      description: service.detail,
+      url,
+      provider: { "@id": ids.organization },
+      areaServed,
+    });
+  }
+
+  if (article) {
+    nodes.push({
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: article.headline,
+      description,
+      datePublished: article.published,
+      dateModified: article.updated,
+      inLanguage: LANGUAGE,
+      image: abs("/opengraph-image"),
+      author: { "@id": ids.organization },
+      publisher: { "@id": ids.organization },
+      mainEntityOfPage: { "@id": `${url}#webpage` },
     });
   }
 

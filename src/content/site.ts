@@ -18,6 +18,8 @@ export const isTodo = (value: string | undefined | null) =>
 
 export const site = {
   name: "Voyager",
+  /** The name people search for (and the domain). Used in page titles and structured data. */
+  fullName: "Voyager Studio",
   city: "Mumbai",
   location: "Mumbai, India",
   timezone: "Asia/Kolkata",
@@ -77,6 +79,7 @@ export type NavItem = {
 
 export const nav: NavItem[] = [
   { label: "Work", href: "/#work" },
+  { label: "Services", href: "/services" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact", cta: "Let’s talk" },
 ];
@@ -111,6 +114,8 @@ export const intro = {
 
 export type Service = {
   name: string;
+  /** Address under /services, for services with their own page (content/service-pages.ts). */
+  slug?: string;
   /** One plain sentence, used on the home page. */
   summary: string;
   /** One paragraph, used on the About page. */
@@ -136,6 +141,7 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       {
         name: "CRM systems",
+        slug: "custom-crm-development",
         summary: "A CRM built around how your sales team already works.",
         detail:
           "We map your pipeline, hand-offs and the reports your managers actually read, then build a CRM that fits them. Leads, deals, follow-ups and customer history sit in one place, connected to the tools you already use.",
@@ -147,6 +153,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "HRMS",
+        slug: "custom-hrms-software",
         summary: "Hiring, attendance, leave and payroll in one system your HR team controls.",
         detail:
           "An HR system shaped around your policies rather than a vendor’s defaults. Employee records, attendance, leave, payroll inputs and approvals, with the access rules and audit trail your company needs.",
@@ -158,6 +165,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "Billing systems",
+        slug: "custom-billing-software",
         summary: "Invoices, payments and records, built around the way you bill.",
         detail:
           "Billing software that follows the way you actually charge: quotes, invoices, part payments, credit notes and reminders. Every payment is recorded against the right customer, so your accounts team can see what is due and what has come in without a spreadsheet.",
@@ -169,6 +177,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "Mobile apps",
+        slug: "mobile-app-development",
         summary: "iOS and Android apps for your customers or your teams in the field.",
         detail:
           "Apps for customers or for staff on the move, built once for iOS and Android and connected to your existing systems. We handle store submission and keep the app current as the platforms change.",
@@ -180,6 +189,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "AI-integrated apps",
+        slug: "ai-integration",
         summary: "Search, chat and automation added to software you already run.",
         detail:
           "We add AI where it saves real time: search across your records, assistants inside your tools, and automations that draft, sort and summarise. It is added to the software you already run, with clear limits on what it can see.",
@@ -191,6 +201,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "Custom AI on your data",
+        slug: "custom-ai-assistant",
         summary: "AI that answers from your own documents and records, privately.",
         detail:
           "Assistants that answer from your company’s own documents, policies and records, so replies sound like your team and cite where they came from. Your data stays in an environment you control.",
@@ -202,6 +213,7 @@ export const serviceGroups: ServiceGroup[] = [
       },
       {
         name: "Websites",
+        slug: "website-development",
         summary: "Fast, considered websites that explain what you do and bring in enquiries.",
         detail:
           "Websites that load quickly, read clearly and are easy for your team to update. Design, copy structure, development and launch, plus the analytics to see what is working.",
@@ -372,7 +384,7 @@ export const home = {
     heading: "What we build",
     intro:
       "Everything a company needs to exist, run and be seen: the systems behind it and the brand in front of it.",
-    link: { label: "About the studio", href: "/about" },
+    link: { label: "See all services", href: "/services" },
   },
   work: {
     heading: "Selected work",

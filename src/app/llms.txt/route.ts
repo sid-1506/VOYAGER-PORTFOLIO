@@ -1,4 +1,6 @@
 import { about, home, projects, seo, serviceGroups, site } from "@/content/site";
+import { guides } from "@/content/guides";
+import { servicesHub } from "@/content/service-pages";
 import { siteUrl } from "@/lib/site-url";
 
 /**
@@ -11,7 +13,13 @@ export function GET() {
     .map(
       (group) =>
         `### ${group.name}\n\n` +
-        group.services.map((s) => `- **${s.name}**: ${s.summary}`).join("\n"),
+        group.services
+          .map((s) =>
+            s.slug
+              ? `- [${s.name}](${siteUrl}/services/${s.slug}): ${s.summary}`
+              : `- **${s.name}**: ${s.summary}`,
+          )
+          .join("\n"),
     )
     .join("\n\n");
 
@@ -21,11 +29,11 @@ export function GET() {
 
   const process = home.process.phases.map((p) => `- **${p.title}**: ${p.body}`).join("\n");
 
-  const body = `# ${site.name}
+  const body = `# ${site.fullName}
 
 > ${seo.home.description}
 
-${site.name} is a custom software studio based in ${site.location} (${site.timezoneLabel}), working with clients in India, Canada and Europe. ${home.hero.lead}
+${site.fullName} (also called ${site.name}) is a custom software studio based in ${site.location} (${site.timezoneLabel}), working with clients in India, Canada and Europe. ${home.hero.lead}
 
 ${about.story.lead} ${about.story.body}
 
@@ -43,6 +51,10 @@ ${home.process.intro}
 
 ${process}
 
+## Guides
+
+${guides.map((g) => `- [${g.title}](${siteUrl}/guides/${g.slug}): ${g.description}`).join("\n")}
+
 ## Contact
 
 - Email: ${site.contact.email}
@@ -52,6 +64,7 @@ ${process}
 ## Pages
 
 - [Home](${siteUrl}/): ${seo.home.description}
+- [Services](${siteUrl}/services): ${servicesHub.description}
 - [About](${siteUrl}/about): ${seo.about.description}
 - [Contact](${siteUrl}/contact): ${seo.contact.description}
 `;
