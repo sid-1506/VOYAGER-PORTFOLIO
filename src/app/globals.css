@@ -826,6 +826,218 @@ body {
   }
 }
 
+/* ---------- What we build: the services in big type (WhatWeBuild.tsx) ---------- */
+/* Swipe mode by default (short screens, reduced motion, before JS): a native
+   scroller with snap points. Pinned mode (data-mode="pin", set by JS on wide
+   screens and upright phones): the stage sticks for the height of the runway and the page
+   scroll moves the row. */
+.vy-build-clip {
+  margin-top: clamp(40px, 6vw, 72px);
+}
+.vy-build-track {
+  display: flex;
+  margin: 0;
+  /* Top: room for the dots, which sit on the hairlines' top ends. */
+  padding: 4px var(--page-x) 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-x);
+  scrollbar-width: none;
+}
+.vy-build-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* One service: hung from a hairline, a dot at its top. No box. */
+.vy-item {
+  position: relative;
+  flex: none;
+  width: min(80vw, 340px);
+  padding: 0 clamp(24px, 3vw, 40px) 4px 20px;
+  border-left: 1px solid var(--hairline);
+  scroll-snap-align: start;
+  view-timeline: --vy-item inline;
+}
+.vy-item::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+@media (min-width: 768px) {
+  .vy-item {
+    width: clamp(290px, 27vw, 420px);
+    padding-left: 24px;
+  }
+}
+
+.vy-item-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: -0.3em;
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+}
+.vy-item-name {
+  margin-top: clamp(36px, 7vh, 88px);
+  font-size: clamp(2.375rem, 4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.vy-item-summary {
+  margin-top: clamp(16px, 1.6vw, 24px);
+  max-width: 30ch;
+}
+
+.vy-build-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.vy-build-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  overflow: hidden;
+  background: var(--hairline);
+}
+.vy-build-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  background: var(--color-ink);
+}
+.vy-build-arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 1.125rem;
+  transition: background-color 0.3s, opacity 0.3s;
+}
+.vy-build-arrow:disabled {
+  opacity: 0.3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vy-build-arrow:not(:disabled):hover {
+    background: var(--hairline);
+  }
+}
+
+/* Pinned: the stage holds still while the runway scrolls past; the row starts
+   at column 2 (column 1 is the trajectory's) and runs off the right edge. */
+.vy-build[data-mode="pin"] {
+  padding-top: calc(var(--section) * 0.4);
+}
+.vy-build[data-mode="pin"] .vy-build-runway {
+  height: calc(100svh + var(--build-run, 0px));
+}
+.vy-build[data-mode="pin"] .vy-build-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: var(--nav-h);
+}
+.vy-build[data-mode="pin"] .vy-build-clip {
+  --fade: 48px;
+  /* Column 2, less the fade, which the track's padding puts back. */
+  margin-left: calc(var(--page-x) + (100% - 2 * var(--page-x) - 11 * var(--gutter)) / 12 + var(--gutter) - var(--fade));
+  overflow: clip;
+  /* Type leaving past column 2 fades out instead of being cut through. */
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  /* Vertical pans scroll the page; sideways ones are read as a swipe (JS). */
+  touch-action: pan-y;
+}
+.vy-build[data-mode="pin"] .vy-build-track {
+  padding: 4px 0 0 var(--fade);
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
+.vy-build[data-mode="pin"] .vy-item-meta,
+.vy-build[data-mode="pin"] .vy-item-name {
+  will-change: transform;
+}
+/* Phones: no trajectory column, so the row starts at the page margin and runs off
+   both edges. Gaps and the names follow the screen height, so everything fits
+   between the nav and the bottom on small phones too (full size from ~670px). */
+@media (max-width: 767.98px) {
+  .vy-build[data-mode="pin"] .vy-build-stage > .grid-12:first-child {
+    row-gap: clamp(0px, 12svh - 56px, 24px);
+  }
+  .vy-build[data-mode="pin"] .vy-build-stage > .grid-12:first-child > :first-child {
+    row-gap: clamp(10px, 8svh - 33px, 20px);
+  }
+  .vy-build[data-mode="pin"] .vy-build-clip {
+    --fade: var(--page-x);
+    margin-top: clamp(12px, 15svh - 62px, 40px);
+    margin-left: 0;
+    mask-image: none;
+  }
+  .vy-build[data-mode="pin"] .vy-item-name {
+    margin-top: clamp(12px, 18svh - 78px, 56px);
+    font-size: clamp(1.75rem, 6.2svh, 2.375rem);
+  }
+  .vy-build[data-mode="pin"] .vy-item-summary {
+    margin-top: clamp(8px, 2.4svh, 16px);
+  }
+  .vy-build[data-mode="pin"] .vy-build-controls {
+    margin-top: clamp(0px, 18svh - 84px, 40px);
+  }
+}
+
+/* Swipe: the layering on scroll-driven animations, on the compositor. While a
+   service comes in from the right its number row lags and its name leads; both
+   are in line by the time it snaps into place at the left, and stay so as it
+   leaves. As the section passes the screen the name and sentence drift up a
+   little. No support: still type. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vy-build:not([data-mode="pin"]) {
+      view-timeline: --vy-build block;
+    }
+    .vy-build:not([data-mode="pin"]) .vy-item-meta {
+      animation: vy-item-far linear both;
+      animation-timeline: --vy-item;
+      animation-range: entry 0% exit 0%;
+    }
+    .vy-build:not([data-mode="pin"]) .vy-item-name {
+      animation: vy-item-near linear both;
+      animation-timeline: --vy-item;
+      animation-range: entry 0% exit 0%;
+    }
+    .vy-build:not([data-mode="pin"]) .vy-item-body {
+      animation: vy-item-rise linear both;
+      animation-timeline: --vy-build;
+    }
+  }
+}
+@keyframes vy-item-far {
+  from { translate: 18px 0; }
+  to { translate: 0 0; }
+}
+@keyframes vy-item-near {
+  from { translate: -10px 0; }
+  to { translate: 0 0; }
+}
+@keyframes vy-item-rise {
+  from { translate: 0 20px; }
+  to { translate: 0 -20px; }
+}
+
 /* ---------- Grain over everything ---------- */
 .vy-grain {
   position: fixed;
